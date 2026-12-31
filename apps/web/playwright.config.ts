@@ -80,7 +80,8 @@ export default defineConfig({
           },
         ]
       : {
-          command: "python ../../scripts/preview.py",
+          command:
+            "uv run --frozen --directory ../api python ../../scripts/preview.py",
           url,
           reuseExistingServer: !process.env.CI,
           timeout: 30000,

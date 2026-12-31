@@ -16,6 +16,7 @@
 !apps/web/src/**/*.svg
 !apps/web/src/**/*.ts
 !apps/web/src/**/*.tsx
+apps/web/src/app/watch/**
 !apps/web/src/data/scenarios.json
 !apps/web/scripts/pdf-assets.mjs
 !apps/web/scripts/replay-policy.mjs

@@ -28,11 +28,19 @@ if (stack === "browse" || stack === "imports") {
     ).toHaveAttribute("content", /script-src 'self' 'sha256-/);
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await expect(page.getByText("Local search")).toBeVisible();
+    await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
     const api = page.request;
     const endpoint = "./api/v1/";
     for (const path of [
       "demo/employee.json",
+      "demo/manager.json",
       "demo/hr_security.json",
+      "watch/",
+      "watch/index.html",
+      "watch/walkthrough.mp4",
+      "watch/walkthrough.webm",
+      "watch/cover.webp",
+      "watch/share.png",
       "build.json",
       ".env",
     ]) {

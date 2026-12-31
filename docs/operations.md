@@ -46,7 +46,11 @@ The default setup enables `CITEVAULT_RECORD_TRACES` in the local `.env`. Set it 
 
 The [public inventory](https://casperluket.github.io/CiteVault/build.json) lists the Git revision and SHA-256 digests of the exported files. During a local build the revision is null unless the build environment provides `GITHUB_SHA`. The [release check](../apps/api/src/citevault/site.py) compares the exported corpus and study with their original bytes, checks the persona files against the exporter output and rejects extra documents, source maps, symbolic links and known credential strings.
 
-Run `make verify-public` from a checkout of the deployed commit with uv and Python 3.12. This [independent check](../scripts/verify_pages.py) fetches the published index, all three persona bundles, the study and all twelve editions. It compares each file with the public inventory and checks the study and source documents against the checkout. This finds stale or mixed deployments. A manifest on the same origin cannot authenticate the publisher. Use the [deployment history](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) to trace a release.
+Run `make verify-public` from a checkout of the deployed commit with uv and Python 3.12. This [independent check](../scripts/verify_pages.py) fetches both entry pages, all three persona bundles, the study, all twelve editions and the two videos, poster and [link preview](walkthrough/share.png). It compares each file with the public inventory and checks the study, source documents and media against the checkout. This finds stale or mixed deployments. A manifest on the same origin cannot authenticate the publisher. Use the [deployment history](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) to trace a release.
+
+The [40-second walkthrough](https://casperluket.github.io/CiteVault/watch/) uses browser captures from [the published replay](https://github.com/CasperLukeT/CiteVault/commit/acddae37a46c). The cursor, framing and English captions guide the viewer through six scenes. The cuts omit loading time. Use the measured study for latency.
+
+The [player tests](../apps/web/e2e/walkthrough.spec.ts) check chapter jumps, MP4 byte ranges, WebM playback and the transcript. If both formats fail, selecting a chapter shows its text. With JavaScript disabled, the browser provides native video controls. Only the replay build copies the media into the site. Opening the workspace or study does not load it.
 
 ## Check evidence in a browser
 

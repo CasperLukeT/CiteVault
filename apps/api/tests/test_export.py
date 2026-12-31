@@ -24,16 +24,22 @@ def assert_purchase_evidence(inspection: Inspection) -> None:
         row = item.source
         assert row.document.version == branch.version
         matches = [p for p in branch.passages if p.source.section_id == row.section_id]
-        assert [p.source.passage_id for p in matches if p.selected == "direct"] == [row.passage_id]
+        direct = [p for p in matches if p.selected == "direct"]
+        assert [p.source.passage_id for p in direct] == [row.passage_id]
         rules = [
-            p.source
+            p
             for p in matches
             if p.selected == "sibling" and p.source.content.startswith("Use the purchase date")
         ]
         assert len(rules) == 1
-        assert rules[0].document == row.document
-        assert rules[0].page == row.page == 2
-        assert rules[0].bounds is not None and rules[0].bounds != row.bounds
+        rule = rules[0].source
+        assert rule.document == row.document
+        assert rule.page == row.page == 2
+        assert rule.bounds is not None and rule.bounds != row.bounds
+        if branch.version == 2 and inspection.trace.persona == Persona.EMPLOYEE:
+            # The README and the walkthrough show these exact X-Ray positions.
+            assert (direct[0].rrf_rank, direct[0].rerank_rank) == (1, 1)
+            assert (rules[0].rrf_rank, rules[0].rerank_rank) == (10, 2)
 
 
 async def test_public_replay_is_complete_reproducible_and_scoped(

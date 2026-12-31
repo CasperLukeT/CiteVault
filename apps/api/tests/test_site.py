@@ -5,7 +5,11 @@ import pytest
 
 from citevault.site import audit
 
-INPUTS = {"study.json": b"published study", "demo/source.pdf": b"verified source"}
+INPUTS = {
+    "study.json": b"published study",
+    "demo/source.pdf": b"verified source",
+    "watch/walkthrough.mp4": b"verified video",
+}
 POLICY = b'<meta http-equiv="Content-Security-Policy" content="default-src ...">'
 CHUNK = "_next/static/chunks/runtime.js"
 
@@ -14,6 +18,7 @@ CHUNK = "_next/static/chunks/runtime.js"
 def site(tmp_path: Path) -> Path:
     for name, value in {
         "index.html": POLICY,
+        "watch/index.html": POLICY.replace(b"...", b"media-src 'self';"),
         "404.html": POLICY,
         "404/index.html": POLICY,
         "_not-found/index.html": POLICY,
@@ -28,8 +33,19 @@ def site(tmp_path: Path) -> Path:
 
 def test_audit_hashes_the_exact_artifact(site: Path) -> None:
     hashes = audit(site, INPUTS, [])
-    assert len(hashes) == 7
+    assert len(hashes) == 9
     assert hashes["demo/source.pdf"] == hashlib.sha256(b"verified source").hexdigest()
+
+
+def test_require_same_origin_video_and_matching_recording(site: Path) -> None:
+    recording = site / "watch/walkthrough.mp4"
+    recording.write_bytes(b"stale video")
+    with pytest.raises(ValueError, match="differs"):
+        audit(site, INPUTS, [])
+    recording.write_bytes(INPUTS["watch/walkthrough.mp4"])
+    (site / "watch/index.html").write_bytes(POLICY)
+    with pytest.raises(ValueError, match="media"):
+        audit(site, INPUTS, [])
 
 
 @pytest.mark.parametrize(

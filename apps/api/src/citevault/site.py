@@ -24,10 +24,11 @@ KEYS = (
     "CITEVAULT_SESSION_SECRET",
     "CITEVAULT_GEMINI_API_KEY",
 )
-_PAGES = {"index.html", "404.html", "404/index.html", "_not-found/index.html"}
+_PAGES = {"index.html", "watch/index.html", "404.html", "404/index.html", "_not-found/index.html"}
+TOUR_ASSETS = ("cover.webp", "share.png", "walkthrough.mp4", "walkthrough.webm")
 _FRAMEWORK = re.compile(
     r"(?:_next/static/[\w./-]+\.(?:js|css|woff2|svg)"
-    r"|(?:_not-found/)?(?:__next\.[\w./-]+|index)\.txt|icon\.svg)"
+    r"|(?:(?:_not-found|watch)/)?(?:__next\.[\w./-]+|index)\.txt|icon\.svg)"
 )
 _PRIVATE = re.compile(
     rb"AIza[A-Za-z0-9_-]{33,}|github_pat_[A-Za-z0-9_]{25,}|gh[pousr]_[A-Za-z0-9]{25,}"
@@ -51,6 +52,8 @@ def inputs() -> dict[str, bytes]:
     for name in ("pdfjs/LICENSE.txt", "pdfjs/pdf.worker.min.mjs"):
         expected[name] = (WEB / "public" / name).read_bytes()
     expected["study.json"] = (ROOT / "data/eval/study.json").read_bytes()
+    for asset in TOUR_ASSETS:
+        expected["watch/" + asset] = (ROOT / "docs/walkthrough" / asset).read_bytes()
     return expected
 
 
@@ -79,6 +82,8 @@ def audit(
             raise ValueError(f"Public asset differs from the verified input at {name}")
         if name in _PAGES and b'http-equiv="Content-Security-Policy"' not in data:
             raise ValueError("Static page is missing its content security policy.")
+        if name == "watch/index.html" and b"media-src 'self';" not in data:
+            raise ValueError("The walkthrough must load media from this site only.")
         hashes[name] = hashlib.sha256(data).hexdigest()
     if (_PAGES | set(expected)) - hashes.keys():
         raise ValueError("Incomplete site. A page, recording, study or source is missing.")

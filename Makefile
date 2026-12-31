@@ -83,7 +83,7 @@ verify-public:
 	$(API) python ../../scripts/verify_pages.py
 
 demo: setup db replay
-	python scripts/preview.py
+	$(API) python ../../scripts/preview.py
 
 replay: models study
 	$(STUDY) python -m citevault.export replay

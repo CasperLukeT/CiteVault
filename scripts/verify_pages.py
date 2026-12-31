@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 from citevault.core.config import ROOT
 from citevault.domain.policy import Persona
 from citevault.seed import editions, source
+from citevault.site import TOUR_ASSETS
 
 PAGES = "https://casperluket.github.io/CiteVault/"
 
@@ -42,7 +43,14 @@ def verify(commit: str, root: Path) -> None:
         f"demo/{e.document_id}.{e.source_type.suffix}": digest(source(e)) for e in editions()
     }
     originals["study.json"] = digest((root / "data/eval/study.json").read_bytes())
-    files = ["index.html", *(f"demo/{p.value}.json" for p in Persona), *originals]
+    for asset in TOUR_ASSETS:
+        originals["watch/" + asset] = digest((root / "docs/walkthrough" / asset).read_bytes())
+    files = [
+        "index.html",
+        "watch/index.html",
+        *(f"demo/{p.value}.json" for p in Persona),
+        *originals,
+    ]
 
     def check(name: str) -> None:
         actual = digest(read(name, commit))

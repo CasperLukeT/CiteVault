@@ -7,6 +7,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
     async ({ page }) => {
       const violations: string[] = [];
       const origins = new Set<string>();
+      const tourRequests: string[] = [];
       await page.addInitScript(() => {
         document.addEventListener("securitypolicyviolation", (event) => {
           document.documentElement.setAttribute(
@@ -19,8 +20,10 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         if (msg.type() === "error") violations.push(msg.text());
       });
       page.on("request", (request) => {
-        if (/^https?:/.test(request.url()))
-          origins.add(new URL(request.url()).origin);
+        if (!/^https?:/.test(request.url())) return;
+        const url = new URL(request.url());
+        origins.add(url.origin);
+        if (url.pathname.includes("/watch/")) tourRequests.push(url.pathname);
       });
 
       await page.goto("./");
@@ -51,6 +54,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         page.getByText("Questions with complete evidence"),
       ).toBeVisible();
       expect([...origins]).toEqual([new URL(page.url()).origin]);
+      expect(tourRequests).toEqual([]);
       await expect(page.locator("html")).not.toHaveAttribute(
         "data-csp-blocked",
       );

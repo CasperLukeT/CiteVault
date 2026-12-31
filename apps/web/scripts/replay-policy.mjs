@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { glob, readFile, writeFile } from "node:fs/promises";
+import { copyFile, glob, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
 // GitHub Pages serves static HTML. Hash this build's inline Next.js bootstrap
 // bytes individually so the replay never needs a shared nonce or unsafe-eval.
-function constrain(html) {
+function constrain(html, tour) {
   const scriptHashes = new Set();
   const scripts = [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gis)];
   if (scripts.length !== (html.match(/<script\b/gi) ?? []).length)
@@ -27,6 +28,7 @@ function constrain(html) {
     "font-src 'self' data: blob:",
     "worker-src 'self'",
     "connect-src 'self'",
+    ...(tour ? ["media-src 'self'"] : []),
     "base-uri 'none'",
     "form-action 'none'",
     "object-src 'none'",
@@ -49,11 +51,25 @@ if (
   let count = 0;
   for await (const path of glob("out/**/*.html")) {
     const html = await readFile(path, "utf8");
-    await writeFile(path, constrain(html));
+    const tour =
+      process.env.CITEVAULT_REPLAY === "1" &&
+      path === join("out", "watch", "index.html");
+    await writeFile(path, constrain(html, tour));
     count++;
   }
   if (!count) throw new Error("No static pages found.");
   process.stdout.write(
     "Set content security policy on " + count + " exported pages.\n",
   );
+}
+
+if (process.env.CITEVAULT_REPLAY === "1") {
+  for (const asset of [
+    "cover.webp",
+    "share.png",
+    "walkthrough.mp4",
+    "walkthrough.webm",
+  ]) {
+    await copyFile("../../docs/walkthrough/" + asset, "out/watch/" + asset);
+  }
 }
