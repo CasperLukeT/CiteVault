@@ -64,6 +64,11 @@ test(
       await expect(
         page.getByRole("dialog", { name: "Benchmark source" }),
       ).toHaveCount(0);
+      await expect(
+        report.getByRole("button", {
+          name: /Device Security v1.*Lost or stolen equipment/,
+        }),
+      ).toBeFocused();
     }
     await report.getByRole("button", { name: "Phone ticket" }).click();
     await expect(
@@ -92,6 +97,7 @@ test(
     await expect(report.getByLabel("Find a case")).toHaveValue("phone");
     await report.getByRole("button", { name: "Back to workspace" }).click();
     await expect(report).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Results" })).toBeFocused();
     await expect(page.getByText("Partial evidence")).toBeVisible();
     if (!isMobile) await expect(page.getByTestId("highlight")).toBeVisible();
     await page.getByRole("link", { name: "Results" }).click();

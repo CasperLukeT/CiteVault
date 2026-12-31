@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useModal } from "@/lib/dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -534,17 +535,12 @@ function AddPolicy({
 
 export default function Imports(props: Props) {
   const { activity } = props;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useModal();
   const [history, setHistory] = useState(() =>
     activity.jobs.some(pendingImport),
   );
   const [target, setTarget] = useState("");
   const [formKey, setFormKey] = useState(0);
-  useEffect(() => {
-    const node = dialog.current;
-    node?.showModal();
-    return () => node?.close();
-  }, []);
   function go(recent: boolean, family?: string) {
     if (family !== undefined) {
       setTarget(family);

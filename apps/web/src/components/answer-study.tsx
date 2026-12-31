@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import type { Study, Summary, Sample } from "@/lib/study";
 import { replay, type Evidence } from "@/lib/policy";
+import { focusTrigger } from "@/lib/dialog";
 import "./answer-study.css";
 
 const labels = {
@@ -43,7 +44,8 @@ function ResultText({
               key={key}
               className="study-ref"
               aria-label={label}
-              onClick={() => open({ source, index })}
+              aria-haspopup="dialog"
+              onClick={focusTrigger(() => open({ source, index }))}
             >
               {text}
             </button>

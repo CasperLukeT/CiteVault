@@ -12,6 +12,9 @@ test("trace the increase in the nightly hotel cap", async ({
   await page.goto("./");
   await open(page, isMobile, "Hotel limit");
   await expect(page.getByText(/nightly limit rose by/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Try a purchase" }),
+  ).toHaveCount(0);
   await expect(page.getByText("$40", { exact: true })).toBeVisible();
   await expect(page.getByText("22.2%", { exact: true })).toBeVisible();
   await page

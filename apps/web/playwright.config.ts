@@ -14,6 +14,14 @@ const url =
   target ??
   (local ? "http://127.0.0.1:3000/" : "http://127.0.0.1:4173" + prefix + "/");
 
+const api = {
+  command:
+    "uv run --frozen --directory ../api uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log",
+  gracefulShutdown: { signal: "SIGTERM" as const, timeout: 10000 },
+  url: "http://127.0.0.1:8000/api/v1/health",
+  timeout: 60000,
+};
+
 if (imports || process.env.CITEVAULT_TEST_STACK) {
   const parsed = new URL(url);
   if (!local || !["127.0.0.1", "localhost"].includes(parsed.hostname))
@@ -23,6 +31,7 @@ if (imports || process.env.CITEVAULT_TEST_STACK) {
 }
 
 export default defineConfig({
+  ...(imports && !target ? { globalSetup: "./e2e/isolated-library.ts" } : {}),
   testDir: "./e2e",
   timeout: 35000,
   expect: { timeout: 10000 },
@@ -58,17 +67,7 @@ export default defineConfig({
     ? []
     : local
       ? [
-          {
-            command: imports
-              ? "uv run --frozen --directory ../api python tests/browser_app.py"
-              : "uv run --frozen --directory ../api uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log",
-            ...(imports
-              ? { env: { CITEVAULT_DB_NAME: "citevault_test" } }
-              : {}),
-            gracefulShutdown: { signal: "SIGTERM", timeout: 10000 },
-            url: "http://127.0.0.1:8000/api/v1/health",
-            timeout: 60000,
-          },
+          ...(imports ? [] : [api]),
           {
             command: "pnpm run dev",
             url,

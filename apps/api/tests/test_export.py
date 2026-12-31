@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from conftest import Databases
 
+from citevault.domain.events import Inspection
 from citevault.domain.policy import Persona
 from citevault.export import export_replays
 from citevault.seed import editions
@@ -16,6 +17,25 @@ def files_in(directory: Path) -> set[str]:
     return {entry.name for entry in directory.iterdir()}
 
 
+def assert_purchase_evidence(inspection: Inspection) -> None:
+    """Section expansion adds the date rule missing from both ranked rows."""
+    assert len(inspection.result.evidence) == 2
+    for item, branch in zip(inspection.result.evidence, inspection.trace.ranking, strict=True):
+        row = item.source
+        assert row.document.version == branch.version
+        matches = [p for p in branch.passages if p.source.section_id == row.section_id]
+        assert [p.source.passage_id for p in matches if p.selected == "direct"] == [row.passage_id]
+        rules = [
+            p.source
+            for p in matches
+            if p.selected == "sibling" and p.source.content.startswith("Use the purchase date")
+        ]
+        assert len(rules) == 1
+        assert rules[0].document == row.document
+        assert rules[0].page == row.page == 2
+        assert rules[0].bounds is not None and rules[0].bounds != row.bounds
+
+
 async def test_public_replay_is_complete_reproducible_and_scoped(
     databases: Databases, tmp_path: Path
 ) -> None:
@@ -23,6 +43,9 @@ async def test_public_replay_is_complete_reproducible_and_scoped(
     employee = (tmp_path / "employee.json").read_bytes()
     for role in Persona:
         body = (tmp_path / f"{role}.json").read_bytes()
+        comparison = json.loads(body)["scenarios"]["compare"]
+        comparison.pop("request")
+        assert_purchase_evidence(Inspection.model_validate(comparison))
         assert (b"Juniper" in body) == (role == Persona.HR_SECURITY)
         for doc in editions():
             visible = role.permits(doc.min_role)

@@ -24,7 +24,11 @@ From the cloned repository, run [`make up`](../README.md#run-locally). This star
 Return borrowed monitors by Friday.
 ```
 
-The [browser tests](../apps/web/e2e/imports.spec.ts) repeat this on desktop and mobile. They also import [two PDFs](../data/seed/docs/), compare the allowance rows and remove one source. CI uses a disposable schema in development and a separate, temporary database volume for the packaged app. Run `make e2e-imports` to test against the disposable schema.
+The [browser tests](../apps/web/e2e/imports.spec.ts) repeat this on desktop and mobile. They also import [two PDFs](../data/seed/docs/), compare the allowance rows and remove one source. A third file arrives while the reader is composing a question. The test checks that the original editions stay selected.
+
+With three or more editions, choose **Compare from** in the search scope and use **Later version** to choose the other edition. An older pair stays available even after publication. Open the current file from the historical notice to inspect it without moving either citation.
+
+Run `make e2e-imports` with the development servers stopped. Each viewport gets its own [disposable schema](../apps/api/tests/isolated.py). The [publication scenario](../apps/web/e2e/publication.spec.ts) replaces HR-104 while an employee is checking a purchase. After the catalog refresh the estimate disappears, the old comparison remains visible and **Current limit** reads the replacement. This scenario runs only when Playwright starts the test library itself. CI uses a separate, temporary database volume for the packaged app.
 
 ## Choose a reader
 

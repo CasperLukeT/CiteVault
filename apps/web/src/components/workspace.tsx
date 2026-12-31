@@ -34,6 +34,7 @@ import {
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { zPersona, zDepartment } from "@/lib/generated/zod.gen";
+import { focusTrigger } from "@/lib/dialog";
 import { openReport, useReportPosition } from "@/lib/report-navigation";
 import { activity, importsKey, pendingImport, type Job } from "@/lib/imports";
 import {
@@ -52,8 +53,11 @@ import {
   type Scenario,
 } from "@/lib/policy";
 import { Finding, RemoveEvidence } from "./finding";
+import { allowanceRules } from "@/lib/allowance";
+import { PurchaseCheck } from "./purchase-check";
 import { Inspector, type Selection } from "./inspector";
 import { SearchForm } from "./search-form";
+import { newerPolicy } from "@/lib/search-scope";
 import { Brand } from "./brand";
 import { QuickFind } from "./quick-find";
 import { usePanels } from "./panels";
@@ -133,7 +137,11 @@ function Navigation({
         <h2 className="nav-heading">Policy vault</h2>
         <span className="numeric">{items.length}</span>
         {library.upload && (
-          <button className="open-import" onClick={startImport}>
+          <button
+            className="open-import"
+            aria-haspopup="dialog"
+            onClick={focusTrigger(startImport)}
+          >
             <Upload size={14} />
             {running ? "Imports (" + running + ")" : "Import"}
           </button>
@@ -252,7 +260,8 @@ export function Workspace() {
           className="icon menu-button"
           aria-label="Open menu"
           disabled={!menu}
-          onClick={() => menu?.showModal()}
+          aria-haspopup="dialog"
+          onClick={focusTrigger(() => menu?.showModal())}
         >
           <Menu size={21} />
         </button>
@@ -264,12 +273,7 @@ export function Workspace() {
             aria-keyshortcuts="Control+k Meta+k"
             aria-haspopup="dialog"
             disabled={!menu}
-            onClick={(event) => {
-              // Some browsers leave a clicked button unfocused. Give the
-              // native dialog a return target before moving into search.
-              event.currentTarget.focus({ preventScroll: true });
-              setFinding(true);
-            }}
+            onClick={focusTrigger(() => setFinding(true))}
           >
             <Search size={16} /> <span>Quick find</span> <kbd>{keys}</kbd>
           </button>
@@ -286,6 +290,7 @@ export function Workspace() {
               )
                 return;
               event.preventDefault();
+              event.currentTarget.focus({ preventScroll: true });
               openReport(resultsHref);
             }}
           >
@@ -531,6 +536,17 @@ function Workbench({
     () => true,
   );
   const [full, setFull] = useState(false);
+  const sourcePanel = useRef<HTMLElement>(null);
+  const restoreExpand = useRef(false);
+  useEffect(() => {
+    // The full-size viewer replaces the sidebar, including its launch button.
+    if (!full && restoreExpand.current) {
+      restoreExpand.current = false;
+      sourcePanel.current
+        ?.querySelector<HTMLButtonElement>("button.expand")
+        ?.focus({ preventScroll: true });
+    }
+  }, [full]);
   const [inspect, setInspect] = useState(false);
   const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState<{
@@ -568,6 +584,14 @@ function Workbench({
     ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(-1);
+  const latest =
+    snapshot === catalog
+      ? newerPolicy(library.documents, active.request.scope)
+      : undefined;
+  const allowances =
+    active.slug === "compare" && answer.data
+      ? allowanceRules(answer.data, library.documents)
+      : undefined;
   const alternate =
     library.persona === "hr_security" ? "employee" : "hr_security";
   const focused =
@@ -651,7 +675,13 @@ function Workbench({
       }
       close={() => viewer.current?.close()}
       expanded={full}
-      onExpand={() => (full ? viewer.current?.close() : expand())}
+      onExpand={() => {
+        if (full) viewer.current?.close();
+        else {
+          restoreExpand.current = true;
+          expand();
+        }
+      }}
     />
   );
 
@@ -699,10 +729,7 @@ function Workbench({
               className="mobile-choice"
               aria-label="Quick find"
               aria-haspopup="dialog"
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                setFinding(true);
-              }}
+              onClick={focusTrigger(() => setFinding(true))}
             >
               <Search size={15} /> Quick find
             </button>
@@ -729,6 +756,18 @@ function Workbench({
               the time of your question.
             </p>
           )}
+          {latest && answer.data && (
+            <div className="snapshot-note older-edition" role="status">
+              <span>
+                {active.request.scope?.mode === "compare"
+                  ? "Both editions have been superseded."
+                  : "This edition has been superseded."}
+              </span>
+              <button onClick={focusTrigger(() => view({ doc: latest }))}>
+                Open current v{latest.version} <ArrowRight size={14} />
+              </button>
+            </div>
+          )}
           {answer.isError ? (
             <Failure
               error={answer.error}
@@ -750,6 +789,7 @@ function Workbench({
             <Finding
               result={answer.data.result}
               focusId={focused?.match?.source.passage_id}
+              action={allowances && <PurchaseCheck rules={allowances} />}
               item={active}
               onFocus={(match) => view({ doc: match.source.document, match })}
             />
@@ -782,14 +822,19 @@ function Workbench({
           )}
           {answer.data && (
             <div className="answer-inspect">
-              <button className="inspect-link" onClick={() => setInspect(true)}>
+              <button
+                className="inspect-link"
+                aria-haspopup="dialog"
+                onClick={focusTrigger(() => setInspect(true))}
+              >
                 <ScanSearch size={16} /> Retrieval X-Ray{" "}
                 <ArrowUpRight size={14} />
               </button>
               {answer.data.review && (
                 <button
                   className="inspect-link"
-                  onClick={() => setChecking(true)}
+                  aria-haspopup="dialog"
+                  onClick={focusTrigger(() => setChecking(true))}
                 >
                   <ListChecks size={16} />
                   Answer checks <ArrowUpRight size={14} />
@@ -818,6 +863,7 @@ function Workbench({
         {!replay && (
           <SearchForm
             documents={library.documents}
+            catalog={catalog}
             choose={choose}
             live={library.live}
           />
@@ -830,7 +876,9 @@ function Workbench({
         )}
       </article>
       {panels?.answer}
-      <aside className="source-panel">{!isSmall && !full && inspector}</aside>
+      <aside className="source-panel" ref={sourcePanel}>
+        {!isSmall && !full && inspector}
+      </aside>
       <dialog
         ref={viewer}
         className="source-modal"

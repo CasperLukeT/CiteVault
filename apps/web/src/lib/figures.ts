@@ -2,7 +2,7 @@ import type { Answer, RequestPayload, Evidence } from "./policy";
 
 const expense =
   /^Expense category: ([^|]+) \| Maximum: ([A-Z]{3}) ([0-9]{1,12}(?:\.[0-9]{1,2})?) \| Period: ([^|]+)$/;
-function cents(value: string): bigint {
+export function cents(value: string): bigint {
   const match = /^(-?)([0-9]{1,12})(?:\.([0-9]{1,2}))?$/.exec(value);
   if (!match) throw new Error("Unrecognized amount.");
   return BigInt(match[1] + (match[2] ?? "") + (match[3] ?? "").padEnd(2, "0"));

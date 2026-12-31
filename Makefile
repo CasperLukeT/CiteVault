@@ -146,4 +146,6 @@ e2e-api: models
 
 e2e-imports: models
 	$(TEST_DB) $(API) python -m citevault.adapters.db.bootstrap
-	CITEVAULT_TEST_LIVE=1 CITEVAULT_TEST_IMPORTS=1 $(WEB) run test:e2e imports.spec.ts --workers=1
+	# Publication replaces a seed document. Start a fresh schema for each viewport.
+	CITEVAULT_TEST_LIVE=1 CITEVAULT_TEST_IMPORTS=1 $(WEB) run test:e2e imports.spec.ts publication.spec.ts --workers=1 --project=desktop
+	CITEVAULT_TEST_LIVE=1 CITEVAULT_TEST_IMPORTS=1 $(WEB) run test:e2e imports.spec.ts publication.spec.ts --workers=1 --project=mobile

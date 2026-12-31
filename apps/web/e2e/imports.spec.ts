@@ -134,6 +134,11 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const scope = page.getByLabel("Search scope");
     await expect(scope).not.toContainText(title);
+    const consent = page.getByLabel(/Send this question/);
+    await consent.check();
+    await scope.selectOption({ label: "Remote Work Policy · v1 vs v2" });
+    await expect(consent).not.toBeChecked();
+    await scope.selectOption({ label: "All current policies" });
 
     // v1 appears between inventory load and the user's next search.
     await publish(1, "Monday");
@@ -150,6 +155,8 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await search.click();
     await expect(page.getByText("Live Gemini")).toBeVisible();
     await expect(answer).toContainText("Monday");
+    await expect(consent).not.toBeChecked();
+    await consent.check();
     await publish(2, "Thursday");
     await page.clock.fastForward(61000);
     await expect(scope).toContainText(title + " · v2 (current)");
@@ -243,6 +250,9 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await expect(first.getByText("Superseded")).toBeVisible();
     await shot(page, info, "published");
     await dialog.getByRole("button", { name: "Close imports" }).click();
+    await expect(
+      page.getByRole("button", { name: isMobile ? "Open menu" : /^Import/ }),
+    ).toBeFocused();
     await persona.selectOption("manager");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const scope = page.getByLabel("Search scope");
@@ -372,6 +382,9 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
       .fill("How did the remote work allowance change?");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page.locator(".citation").first()).toContainText(title);
+    await expect(
+      page.getByRole("button", { name: "Try a purchase" }),
+    ).toHaveCount(0);
     await expect(page.getByText("$200", { exact: true })).toBeVisible();
     await page
       .getByRole("button", { name: "Show citation 2 for version 2" })
@@ -388,5 +401,55 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await page.getByLabel("Remove v1 evidence").check();
     await expect(page.getByText("Partial evidence")).toBeVisible();
     await expect(page.getByText("$200", { exact: true })).toHaveCount(0);
+    await page.getByLabel("Remove v1 evidence").uncheck();
+    await expect(page.getByText("$200", { exact: true })).toBeVisible();
+
+    // The editor is composing another v1 vs v2 question while v3 publishes.
+    const input = page.getByLabel("Ask about a policy");
+    const question =
+      "How did the monthly remote-work allowance change from v1 to v2?";
+    await input.fill(question);
+    await open(page, isMobile);
+    await dialog.getByRole("button", { name: "New version" }).click();
+    await dialog
+      .getByLabel("Policy to update")
+      .selectOption(code.toLowerCase());
+    await dialog
+      .getByLabel("Policy file")
+      .setInputFiles(
+        markdown(
+          "# Benefits\n\n## Home office\n\nThe home office stipend requires a purchase order.",
+        ),
+      );
+    await dialog.getByLabel("Effective date").fill("2026-02-01");
+    await dialog.getByRole("button", { name: "Submit for import" }).click();
+    const third = dialog
+      .getByRole("listitem")
+      .filter({ hasText: title + " v3" });
+    await expect(third.getByRole("button", { name: "Open file" })).toBeVisible({
+      timeout: 20000,
+    });
+    await dialog.getByRole("button", { name: "Close imports" }).click();
+    const later = page.getByRole("combobox", { name: "Later version" });
+    await expect(later.locator("option:checked")).toHaveText("v2 · Previous");
+    await expect(input).toHaveValue(question);
+    const latest = page.getByRole("button", { name: "Open current v3" });
+    await expect(latest).toBeVisible();
+    await input.press("Enter");
+    await expect(
+      page.getByText("Both editions have been superseded."),
+    ).toBeVisible();
+    await expect(page.getByText("$200", { exact: true })).toBeVisible();
+    await shot(page, info, "historical-comparison");
+    await latest.click();
+    await expect(
+      page.getByRole("region", { name: "Markdown source" }),
+    ).toContainText("purchase order");
+    await expect(page.getByText("This answer does not cite v3.")).toBeVisible();
+    await page.getByRole("button", { name: "Return to cited v1" }).click();
+    await expect(page.getByTestId("highlight")).toBeVisible();
+    if (isMobile) await page.keyboard.press("Escape");
+    await later.selectOption({ label: "v3 · Current" });
+    await expect(later.locator("option:checked")).toHaveText("v3 · Current");
   });
 }

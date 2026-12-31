@@ -59,7 +59,7 @@ pnpm --dir apps/web exec playwright install --with-deps firefox webkit
 make e2e-browsers
 ```
 
-These scenarios check focus return, persona changes, policy history, rotated highlights, the results dialog and script restrictions. Mobile checks use a simulated touch viewport. They cannot establish compatibility with every physical device.
+These scenarios check focus return, persona changes, policy history, rotated highlights, the results dialog and script restrictions. The [purchase check](../apps/web/e2e/expense.spec.ts) measures the highlight relative to the rendered page, converts its four edges back to PDF points and checks them against each edition. That comparison includes a zoom change and a quarter turn. Mobile checks use a simulated touch viewport. They cannot establish compatibility with every physical device.
 
 ## Limits
 

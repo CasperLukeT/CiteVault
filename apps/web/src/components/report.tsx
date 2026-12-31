@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { people, replay, type Evidence } from "@/lib/policy";
+import { focusTrigger } from "@/lib/dialog";
 import {
   closeReport,
   reportSections,
@@ -256,7 +257,11 @@ function SourceProof({
     </>
   );
   return replay ? (
-    <button className="proof" onClick={() => open(evidence)}>
+    <button
+      className="proof"
+      aria-haspopup="dialog"
+      onClick={focusTrigger(() => open(evidence))}
+    >
       {inner}
     </button>
   ) : (
@@ -844,6 +849,7 @@ function Results({ study, position }: ReportProps & { study: Study }) {
           <Inspector
             key={proof.source.passage_id}
             selection={{ doc: proof.source.document, match: proof }}
+            backLabel="Back to results"
             expanded
             close={() => viewer.current?.close()}
             onExpand={() => viewer.current?.close()}

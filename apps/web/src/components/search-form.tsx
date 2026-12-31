@@ -1,62 +1,43 @@
 import { ArrowUp, ChevronDown, Layers } from "lucide-react";
-import { useState } from "react";
-import type { Policy, RequestPayload, Scenario } from "@/lib/policy";
-
-interface Option {
-  key: string;
-  label: string;
-  scope: NonNullable<RequestPayload["scope"]>;
-}
-
-function options(documents: Policy[]): Option[] {
-  const choices: Option[] = [
-    {
-      key: "current",
-      label: "All current policies",
-      scope: { mode: "current" },
-    },
-  ];
-  const current = new Map(
-    documents.filter((d) => d.status === "active").map((d) => [d.family, d]),
-  );
-  for (const doc of documents) {
-    const { id, family, version, title } = doc;
-    const active = current.get(family);
-    choices.push({
-      key: id,
-      label: title + " · v" + version + (active?.id === id ? " (current)" : ""),
-      scope: { mode: "version", family, version },
-    });
-    if (active && active.version > version) {
-      choices.push({
-        key: id + "-compare",
-        label: title + " · v" + version + " vs v" + active.version,
-        scope: {
-          mode: "compare",
-          family,
-          earlier: version,
-          later: active.version,
-        },
-      });
-    }
-  }
-  return choices;
-}
+import { useMemo, useState } from "react";
+import type { Policy, Scenario } from "@/lib/policy";
+import {
+  current,
+  resolveScope,
+  scopeOptions,
+  type ScopeSelection,
+} from "@/lib/search-scope";
 
 export function SearchForm({
   documents,
+  catalog,
   choose,
   live,
 }: {
   documents: Policy[];
+  catalog: string;
   choose: (value: Scenario) => void;
   live?: boolean | undefined;
 }) {
   const [input, setInput] = useState("");
-  const [scope, setScope] = useState("current");
-  const [send, setSend] = useState(false);
-  const choices = options(documents);
-  const target = choices.find((option) => option.key === scope);
+  const [selection, setSelection] = useState<ScopeSelection>(current);
+  const [permission, setPermission] = useState<string>();
+  const choices = useMemo(() => scopeOptions(documents), [documents]);
+  const { target, ends } = resolveScope(documents, choices, selection);
+  const end = ends.find((doc) => doc.id === target?.endId);
+  const label =
+    end && target?.scope.mode === "compare" && ends.length > 1
+      ? end.title + " · v" + target.scope.earlier
+      : target?.label;
+  const send = permission === catalog;
+  function change(option: ScopeSelection) {
+    setSelection(
+      option.endId
+        ? { key: option.key, endId: option.endId }
+        : { key: option.key },
+    );
+    setPermission(undefined);
+  }
   return (
     <form
       className="ask"
@@ -74,31 +55,68 @@ export function SearchForm({
           },
         });
         setInput("");
-        setSend(false);
+        setPermission(undefined);
       }}
     >
-      <label className="scope-picker">
-        <Layers size={14} />
-        <span>{target?.label ?? "Choose a policy"}</span>
-        <ChevronDown size={13} />
-        <select
-          aria-label="Search scope"
-          value={scope}
-          onChange={(event) => setScope(event.target.value)}
-        >
-          {choices.map((option) => (
-            <option value={option.key} key={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <section className="search-scopes" aria-label="Choose editions">
+        <label className="scope-picker">
+          <Layers size={14} />
+          <span>{label ?? "Choose a policy"}</span>
+          <ChevronDown size={13} />
+          <select
+            aria-label="Search scope"
+            value={target?.key ?? ""}
+            onChange={(event) => {
+              const next = choices.find(
+                (option) => option.key === event.target.value,
+              );
+              if (next) change(next);
+            }}
+          >
+            {!target && (
+              <option value="" disabled>
+                Choose a policy
+              </option>
+            )}
+            {choices.map((option) => (
+              <option value={option.key} key={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {end && target && ends.length > 1 && (
+          <label className="scope-picker scope-end">
+            <span>
+              vs v{end.version} ·{" "}
+              {end.status === "active" ? "Current" : "Previous"}
+            </span>
+            <ChevronDown size={13} />
+            <select
+              aria-label="Later version"
+              value={end.id}
+              onChange={(event) =>
+                change({ key: target.key, endId: event.target.value })
+              }
+            >
+              {ends.map((doc) => (
+                <option value={doc.id} key={doc.id}>
+                  v{doc.version} ·{" "}
+                  {doc.status === "active" ? "Current" : "Previous"}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </section>
       {live && (
         <label className="external-option">
           <input
             type="checkbox"
             checked={send}
-            onChange={(e) => setSend(e.target.checked)}
+            onChange={(e) =>
+              setPermission(e.target.checked ? catalog : undefined)
+            }
           />
           <span>
             Send this question and matching passages to Google Gemini. Use

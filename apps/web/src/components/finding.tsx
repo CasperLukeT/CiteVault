@@ -15,10 +15,13 @@ import {
   type Evidence,
   type Scenario,
 } from "@/lib/policy";
+import type { ReactNode } from "react";
+import { focusTrigger } from "@/lib/dialog";
 import { TableRow } from "./table-row";
 
 interface Props {
   item: Scenario;
+  action?: ReactNode;
   result: Answer;
   focusId: string | undefined;
   onFocus: (evidence: Evidence) => void;
@@ -40,7 +43,7 @@ const labels = {
   abstained: "Insufficient evidence",
 };
 
-export function Finding({ item, result, focusId, onFocus }: Props) {
+export function Finding({ item, result, focusId, onFocus, action }: Props) {
   const { status, evidence, difference } = result;
   const [before, after] = evidence;
   const delta = Number(difference?.change);
@@ -55,7 +58,7 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
     const { index, source, amount } = entry;
     if (!amount) return null;
     return (
-      <button className="figure" onClick={() => onFocus(entry)}>
+      <button className="figure" onClick={focusTrigger(() => onFocus(entry))}>
         <span className="figure-label">
           v{source.document.version} ·{" "}
           {source.document.effective_from.slice(0, 4)}
@@ -156,7 +159,10 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
 
       {evidence.length > 0 && (
         <div className="citations">
-          <h2>Check the evidence</h2>
+          <div className="evidence-heading">
+            <h2>Check the evidence</h2>
+            {action}
+          </div>
           {evidence.map((entry) => {
             const { document: doc, page, heading, passage_id } = entry.source;
             const active = focusId === passage_id;
@@ -165,7 +171,7 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
                 key={passage_id}
                 className="citation"
                 aria-pressed={active}
-                onClick={() => onFocus(entry)}
+                onClick={focusTrigger(() => onFocus(entry))}
               >
                 <span className="cite-ref">[{entry.index}]</span>
                 <span className="cite-info">

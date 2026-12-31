@@ -1,0 +1,89 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { zImportStatus } from "@/lib/generated/zod.gen";
+
+// This replaces a seed policy. Only run when Playwright starts its own
+// browser_app.py with an isolated schema. Never target a supplied server.
+if (
+  process.env.CITEVAULT_TEST_IMPORTS === "1" &&
+  !process.env.CITEVAULT_TEST_URL
+) {
+  test("withdraw an open estimate when HR replaces the underlying policy", async ({
+    page,
+    request,
+    isMobile,
+  }) => {
+    test.setTimeout(60000);
+    await page.clock.install();
+    await page.goto("./");
+    const launch = page.getByRole("button", { name: "Try a purchase" });
+    await launch.click();
+    await page.getByLabel("Purchase price").fill("313.12");
+    await expect(page.getByText("$13.12 over the cap")).toBeVisible();
+
+    // The request fixture has a cookie jar separate from the employee tab.
+    const api = "./api/v1/";
+    const session = await request.post(api + "demo/session", {
+      data: { persona: "hr_security" },
+    });
+    expect(session.status()).toBe(200);
+    const change = await request.post(api + "documents", {
+      headers: {
+        "X-CiteVault-Upload": "confirm",
+        "X-CiteVault-Expected-Persona": "hr_security",
+      },
+      multipart: {
+        metadata: JSON.stringify({
+          target: { mode: "edition", family: "remote-work" },
+          request_id: randomUUID(),
+          source_type: "markdown",
+          effective_from: "2026-03-01",
+        }),
+        file: {
+          name: "replacement.md",
+          mimeType: "text/markdown",
+          buffer: Buffer.from(
+            "# Remote Work Policy\n\n## Home office\n\nThe monthly remote-work allowance has been retired. Submit an itemized request for a review.",
+          ),
+        },
+      },
+    });
+    expect(change.status()).toBe(202);
+    const item = zImportStatus.parse(await change.json());
+    expect(item.version).toBe(3);
+    await expect
+      .poll(
+        async () => {
+          const job = await request.get(
+            api + "documents/" + item.document_id + "/status",
+          );
+          return zImportStatus.parse(await job.json()).state;
+        },
+        { timeout: 20000 },
+      )
+      .toBe("succeeded");
+
+    await page.clock.fastForward(61000);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByLabel("Demo persona")).toHaveValue("employee");
+    await expect(
+      page.getByText("Both editions have been superseded."),
+    ).toBeVisible();
+    await expect(launch).toHaveCount(0);
+    await expect(page.getByText("$200", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Open current v3" }).click();
+    await expect(
+      page.getByRole("region", { name: "Markdown source" }),
+    ).toContainText("retired");
+    await expect(page.getByText("This answer does not cite v3.")).toBeVisible();
+    if (isMobile) {
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Open menu" }).click();
+    }
+    await page.getByRole("button", { name: "Current limit" }).click();
+    const answer = page.getByRole("region", { name: "Policy answer" });
+    await expect(answer).toContainText("allowance has been retired");
+    await expect(answer).toContainText("Remote Work Policy v3");
+    await expect(answer).not.toContainText("$300");
+  });
+}

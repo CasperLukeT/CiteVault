@@ -1,8 +1,8 @@
 # CiteVault
 
-**Which reimbursement limit applies today?** Approving a claim from an old handbook can cost more than the current policy allows. CiteVault lets an employee or reviewer follow each figure to the exact row in the right PDF.
+**Which reimbursement limit applies to this receipt?** CiteVault helps employees and reviewers check the policy in force on the purchase date. Follow each figure to the exact row in the right PDF.
 
-At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $300** on January 1, 2026. A claim at the old limit would exceed the new cap by **$200 (40% of the old limit)**. This example measures a policy change. No business savings are assumed.
+At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $300 (−40%)** on January 1, 2026. A **$420** purchase on December 31 leaves $80 to spare. One day later it exceeds the new limit by **$120**. This example assumes no earlier spending that month.
 
 **[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Search study](https://casperluket.github.io/CiteVault/#results) · [Answer quality](https://casperluket.github.io/CiteVault/#results/answers) · [Engineering decisions](docs/architecture.md)
 
@@ -10,10 +10,12 @@ At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $3
 
 ## Try it in 40 seconds
 
-1. Select **$500** and **$300**. Check the highlighted row on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
-2. Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked.
-3. Select **Remove v1 evidence**. The current limit stays visible. Both the percentage and the dollar change disappear.
+1. Select **$500** and **$300**. Check the highlighted rows on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
+2. Select **Try a purchase** and switch between the two dates. Open **Why this date?** to see the rule above the table. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) checks the monthly limit. Claim approval requires a separate review.
+3. Close the estimate and select **Remove v1 evidence**. Only the current limit remains. The change and the calculator disappear.
 4. Choose **Restricted case** as Employee, then select **Try as HR & Security**. The same question now has a source.
+
+Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked.
 
 GitHub Pages replays a fixed set of PostgreSQL searches and recorded Gemini responses. Visitors need no key. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
 

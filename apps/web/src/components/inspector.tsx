@@ -35,7 +35,7 @@ const PdfPage = dynamic(() => import("./pdf-page"), {
 
 export interface Selection {
   doc: Policy;
-  match?: Evidence;
+  match?: Pick<Evidence, "source">;
 }
 
 interface VersionHistory {
@@ -47,6 +47,7 @@ interface VersionHistory {
 interface Props {
   selection: Selection | undefined;
   close: () => void;
+  backLabel?: string;
   expanded: boolean;
   onExpand: () => void;
   history?: VersionHistory | undefined;
@@ -100,6 +101,7 @@ function EditionMenu({
 export function Inspector({
   selection,
   close,
+  backLabel = "Back to answer",
   expanded,
   onExpand,
   history,
@@ -136,7 +138,7 @@ export function Inspector({
         <button
           onClick={close}
           className="icon mobile-close"
-          aria-label="Back to answer"
+          aria-label={backLabel}
         >
           <ArrowLeft size={18} />
         </button>

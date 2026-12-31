@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Check, ListChecks, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useModal } from "@/lib/dialog";
 import type { Inspection } from "@/lib/stream";
 import type { Evidence } from "@/lib/policy";
 import "./answer-checks.css";
@@ -39,12 +39,7 @@ interface Props {
 }
 
 export default function AnswerChecks({ inspection, close, show }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const node = dialog.current;
-    node?.showModal();
-    return () => node?.close();
-  }, []);
+  const dialog = useModal();
   const { review, trace, result } = inspection;
   if (!review) return null;
   const { response, verification, answer_origin: origin } = review;

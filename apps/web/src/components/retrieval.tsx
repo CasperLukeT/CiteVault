@@ -5,18 +5,21 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
+  CornerUpLeft,
   ChevronRight,
   ScanSearch,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { people, type Answer, type Evidence } from "@/lib/policy";
+import { useRef, useState } from "react";
+import { people, replay, type Answer, type Evidence } from "@/lib/policy";
 import type { Inspection, SearchTrace } from "@/lib/stream";
+import { focusTrigger, useModal } from "@/lib/dialog";
 import { Inspector } from "./inspector";
 import "./retrieval.css";
 
 type Search = SearchTrace["ranking"][number];
 type Candidate = Search["passages"][number];
+type Passage = Pick<Evidence, "source">;
 type Tab = "All passages" | "In context" | "Outside cut";
 
 function citation(result: Answer, hit: Candidate) {
@@ -30,6 +33,16 @@ function stage(hit: Candidate, index: number | undefined) {
   if (hit.selected === "direct") return "Section match";
   if (hit.selected === "sibling") return "Same section";
   return hit.rerank_rank === null ? "Outside cut" : "Not selected";
+}
+
+function snippet(source: Candidate["source"]) {
+  const { kind, content } = source;
+  if (kind === "table_row") {
+    const first = content.split(" | ", 1)[0] ?? "";
+    const sep = first.indexOf(": ");
+    if (sep > 0 && sep + 2 < first.length) return first.slice(sep + 2);
+  }
+  return content.length > 78 ? content.slice(0, 76).trimEnd() + "…" : content;
 }
 
 function Movement({ hit }: { hit: Candidate }) {
@@ -50,22 +63,26 @@ function Scores({
   hit,
   answer,
   open,
+  leader,
+  focus,
 }: {
   hit: Candidate;
   answer: Answer;
-  open: (e: Evidence) => void;
+  open: (passage: Passage) => void;
+  leader: Candidate | undefined;
+  focus: (candidate: Candidate) => void;
 }) {
   const source = hit.source;
   const doc = source.document;
   const ref = citation(answer, hit);
   const scores = [
-    ["Text match", source.fts_score],
+    ["FTS score", source.fts_score],
     ["Vector similarity", source.dense_score],
     ["Fusion score", hit.rrf_score],
     ["Reranker", hit.rerank_score],
   ] as const;
   return (
-    <section className="hit-card" aria-label="Passage details">
+    <div className="hit-card">
       <div className="hit-head">
         <span className={hit.selected ? "included" : ""}>
           {hit.selected && <Check size={14} />}
@@ -82,7 +99,8 @@ function Scores({
       <p className="hit-copy">{source.content}</p>
       <button
         className="text-link hit-open"
-        onClick={() => open(ref ?? { source, index: 0 })}
+        aria-haspopup="dialog"
+        onClick={focusTrigger(() => open({ source }))}
       >
         Inspect in {doc.source_type === "pdf" ? "PDF" : "Markdown"}
         <ArrowUpRight size={16} />
@@ -90,13 +108,22 @@ function Scores({
       <div className="hit-rule">
         <p>
           {hit.selected === "sibling"
-            ? "Another passage brought this section into context. Its other rows are available too."
+            ? "Another passage brought this section into context. Keeping the full section also included this " +
+              (source.kind === "table_row" ? "row." : "paragraph.")
             : hit.selected === "direct"
               ? "This was the highest reranked passage in one of the selected sections."
               : hit.rerank_rank === null
                 ? "This passage fell below the candidate cut before reranking."
                 : "Other sections ranked higher. This passage stayed outside the final context."}
         </p>
+        {leader && (
+          <button
+            className="text-link section-leader"
+            onClick={() => focus(leader)}
+          >
+            <CornerUpLeft size={14} /> Show the section match
+          </button>
+        )}
         <dl className="score-list">
           {scores.map(([key, score]) => (
             <div key={key}>
@@ -110,7 +137,7 @@ function Scores({
           answer is correct.
         </small>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -121,12 +148,12 @@ function EditionTable({
 }: {
   branch: Search;
   inspection: Inspection;
-  open: (e: Evidence) => void;
+  open: (passage: Passage) => void;
 }) {
   const { result, trace } = inspection;
   const [filter, setFilter] = useState<Tab>("All passages");
   const [focused, setFocused] = useState("");
-  const card = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
   const rows = branch.passages.toSorted(
     (a, b) => (a.rerank_rank ?? Infinity) - (b.rerank_rank ?? Infinity),
   );
@@ -145,6 +172,14 @@ function EditionTable({
     list.find((h) => h.source.passage_id === focused) ??
     list.find((h) => citation(result, h)) ??
     list[0];
+  const leader =
+    selected?.selected === "sibling"
+      ? list.find(
+          (h) =>
+            h.selected === "direct" &&
+            h.source.section_id === selected.source.section_id,
+        )
+      : undefined;
   const steps = [
     [candidates.length, "Unique matches"],
     [ranked.length, "Reranked"],
@@ -153,8 +188,16 @@ function EditionTable({
   ] as const;
   function show(hit: Candidate) {
     setFocused(hit.source.passage_id);
-    if (matchMedia("(max-width: 800px)").matches)
+    if (matchMedia("(max-width: 800px)").matches) {
+      card.current?.focus({ preventScroll: true });
       card.current?.scrollIntoView({ block: "start" });
+    }
+  }
+  function focusLead(hit: Candidate) {
+    setFocused(hit.source.passage_id);
+    const button = document.getElementById("passage-" + hit.source.passage_id);
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: "nearest" });
   }
   if (branch.omitted)
     return (
@@ -214,7 +257,9 @@ function EditionTable({
                 <thead>
                   <tr>
                     <th scope="col">Passage</th>
-                    <th scope="col">Text</th>
+                    <th scope="col" title="Full-text search rank">
+                      FTS<span> rank</span>
+                    </th>
                     <th scope="col">Vector</th>
                     <th scope="col">RRF</th>
                     <th scope="col">Final</th>
@@ -231,18 +276,22 @@ function EditionTable({
                       >
                         <th scope="row">
                           <button
+                            id={"passage-" + s.passage_id}
                             aria-pressed={selectedRow}
                             onClick={() => show(h)}
                           >
-                            <strong>
-                              {s.document.code} · §{" "}
-                              {s.section_path.split("~")[0]} ·{" "}
-                              {Number(s.section_path.split("~")[1] ?? 0) +
-                                s.ordinal +
-                                1}
-                            </strong>
-                            <span className={h.selected ? "included" : ""}>
-                              {stage(h, citation(result, h)?.index)}
+                            <strong title={s.content}>{snippet(s)}</strong>
+                            <span className="passage-location">
+                              <span>
+                                {s.document.code} · §{" "}
+                                {s.section_path.split("~")[0]} ·{" "}
+                                {Number(s.section_path.split("~")[1] ?? 0) +
+                                  s.ordinal +
+                                  1}
+                              </span>
+                              <span className={h.selected ? "included" : ""}>
+                                {stage(h, citation(result, h)?.index)}
+                              </span>
                             </span>
                           </button>
                         </th>
@@ -270,16 +319,29 @@ function EditionTable({
           )}
           <p className="trace-method">
             {trace.embedding !== "unavailable"
-              ? "Text and vector ranks are merged using reciprocal rank fusion (RRF, k = 60)."
-              : "No stored vector matches this question. Only text search contributed to fusion."}{" "}
+              ? "Reciprocal rank fusion (RRF, k = 60) combines PostgreSQL full-text search (FTS) with vector search."
+              : "No stored vector matches this question. Only PostgreSQL full-text search (FTS) contributed to fusion."}{" "}
             FlashRank reorders up to {trace.limit} passages per search. Arrows
             show the change from RRF to final rank. We keep up to{" "}
             {trace.sections_per_search} full sections.
           </p>
         </div>
-        <div className="trace-card" ref={card}>
-          {selected && <Scores hit={selected} answer={result} open={open} />}
-        </div>
+        <section
+          className="trace-card"
+          ref={card}
+          aria-label="Passage details"
+          tabIndex={-1}
+        >
+          {selected && (
+            <Scores
+              hit={selected}
+              answer={result}
+              open={open}
+              leader={leader}
+              focus={focusLead}
+            />
+          )}
+        </section>
       </div>
     </>
   );
@@ -297,18 +359,13 @@ export default function Retrieval({
   const { trace, durations } = inspection;
   const [index, setIndex] = useState(trace.ranking.length - 1);
   const branch = trace.ranking[index];
-  const [match, setMatch] = useState<Evidence>();
-  const modal = useRef<HTMLDialogElement>(null);
+  const [match, setMatch] = useState<Passage>();
+  const modal = useModal();
   const viewer = useRef<HTMLDialogElement>(null);
   function dismiss() {
     modal.current?.close();
     close();
   }
-  useEffect(() => {
-    const dialog = modal.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
   return (
     <dialog
       className="trace-modal"
@@ -364,6 +421,10 @@ export default function Retrieval({
         )}
         <footer className="trace-note">
           <span>
+            PostgreSQL row security · {people[trace.persona]} ·{" "}
+            {replay ? "Recorded search" : "Local session"}
+          </span>
+          <span>
             {trace.embedding === "recorded"
               ? "Recorded Gemini embedding"
               : trace.embedding === "live"
@@ -403,6 +464,7 @@ export default function Retrieval({
           <Inspector
             key={match.source.passage_id}
             selection={{ doc: match.source.document, match }}
+            backLabel="Back to retrieval"
             expanded
             close={() => viewer.current?.close()}
             onExpand={() => viewer.current?.close()}

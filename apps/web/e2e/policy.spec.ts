@@ -206,6 +206,7 @@ test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
 if (process.env.CITEVAULT_TEST_LIVE) {
   test("search the current library, a named edition and a comparison", async ({
     page,
+    isMobile,
   }) => {
     await page.goto("./");
     const input = page.getByRole("textbox", { name: "Ask about a policy" });
@@ -226,11 +227,23 @@ if (process.env.CITEVAULT_TEST_LIVE) {
       page.getByRole("button", { name: "Show citation 1 for version 1" }),
     ).toBeVisible();
     await expect(page.getByText(/USD 500/).first()).toBeVisible();
+    await expect(
+      page.getByText("This edition has been superseded."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Open current v2" }).click();
+    await expect(page.getByText("This answer does not cite v2.")).toBeVisible();
+    await expect(page.getByTestId("highlight")).toHaveCount(0);
+    await page.getByRole("button", { name: "Return to cited v1" }).click();
+    await expect(page.getByTestId("highlight")).toBeVisible();
+    if (isMobile) await page.keyboard.press("Escape");
     await selector.selectOption({ label: "Remote Work Policy · v1 vs v2" });
     await lookup(
       "How did the monthly remote-work allowance change from v1 to v2?",
     );
     await expect(page.getByText("40%", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Open current v2" }),
+    ).toHaveCount(0);
   });
 
   test("a second tab changing the cookie cannot silently escalate a query", async ({
@@ -307,6 +320,11 @@ test(
     await expect(mark).toBeInViewport();
     await expect(source).toHaveAttribute("href", current ?? "");
     await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("button", {
+        name: isMobile ? "Show citation 2 for version 2" : "Expand document",
+      }),
+    ).toBeFocused();
     await openQuestion(page, isMobile, "Current limit");
     await page
       .getByRole("button", { name: "Show citation 1 for version 2" })

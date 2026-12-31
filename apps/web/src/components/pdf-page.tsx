@@ -22,7 +22,7 @@ interface PageProps {
   doc: Policy;
   page: number;
   rotation: number;
-  match: Evidence | undefined;
+  match: Pick<Evidence, "source"> | undefined;
 }
 
 export default function PdfPage({ doc, page, rotation, match }: PageProps) {

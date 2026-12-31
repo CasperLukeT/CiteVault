@@ -424,10 +424,14 @@ export async function fetchSource(
 }
 
 export function effectiveDate(doc: Policy) {
+  return displayDate(doc.effective_from);
+}
+
+export function displayDate(iso: string) {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(doc.effective_from));
+  }).format(new Date(iso));
 }

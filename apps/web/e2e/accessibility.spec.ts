@@ -24,6 +24,10 @@ test("check the answer, expanded source and partial state with axe", async ({
   await page.evaluate(() => document.fonts.ready);
   if (!isMobile) await expect(page.getByTestId("highlight")).toBeVisible();
   await checkView(page);
+  await page.getByRole("button", { name: "Try a purchase" }).click();
+  await expect(page.getByText("$120 over the cap")).toBeVisible();
+  await checkView(page);
+  await page.keyboard.press("Escape");
   await page
     .getByRole("button", {
       name: isMobile ? "Show citation 2 for version 2" : "Expand document",

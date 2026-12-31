@@ -131,6 +131,18 @@ Workers publish a readiness timestamp on a temporary filesystem after queue chec
 
 [Startup order](https://docs.docker.com/compose/how-tos/startup-order/) · [Effective configuration checks](../scripts/check_stack.py) · [Reading with changed grants](../apps/api/tests/test_readiness.py) · [Browser tests](../apps/web/e2e/stack.spec.ts)
 
+## 013 · Use the purchase date only when the policy says to
+
+The two highlighted rows establish the amounts, currency and period. Neither row tells Finance which date to use. For the guided allowance question, expanding the retrieved section adds a sentence to each edition that explicitly ties the limit to the purchase date. **Try a purchase** lets a reader inspect both the row and this paragraph.
+
+The [calculation](../apps/web/src/lib/allowance.ts) applies a reviewed rule to the two HR-104 editions. It needs the complete verified comparison and a matching paragraph from the same section of each PDF. A matching passage outside the selected context is insufficient. New wording, a superseded second edition or an additional edition disables the calculator pending review. The date shortcuts use the actual effective date and the previous calendar day.
+
+The browser keeps purchase entries in memory, separately by month for prior spending. It compares calendar dates through today's local date and allocates integer cents. For example, with $50 already used under the $300 limit, only $250 of a $420 purchase fits and $170 exceeds the cap. This simulation assumes an approved remote employee. It cannot determine eligibility, check receipts, submit a claim or measure savings.
+
+In the local workspace, each comparison keeps both selected file IDs while a question is being composed. Publication can change the list of available editions. It cannot silently retarget a comparison. The browser flags historical results, links to the current file and clears pending provider consent when the inventory changes.
+
+[Selected context](../apps/api/tests/test_export.py) · [Calculation tests](../apps/web/src/lib/allowance.test.ts) · [PDF coordinates](../apps/web/e2e/expense.spec.ts) · [Publication with an open estimate](../apps/web/e2e/publication.spec.ts)
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.

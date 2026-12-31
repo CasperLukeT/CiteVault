@@ -17,33 +17,41 @@ async function checkContrast(page: Page) {
     .toEqual([]);
 }
 
-test("inspect the independent calculation, follow the first quote and remove the earlier edition", async ({
-  page,
-  isMobile,
-}, testInfo) => {
-  await page.goto("./");
-  await page.getByRole("button", { name: "Answer checks" }).click();
-  const dialog = page.getByRole("dialog", { name: "Answer checks" });
-  await expect(dialog.getByText("Calculated from both editions")).toBeVisible();
-  await expect(dialog.getByText("Gemini · recorded response")).toBeVisible();
-  await expect(dialog.getByText("Exact table row")).toHaveCount(2);
-  await expect(dialog.getByText(/− 500 = -200/)).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: testInfo.outputPath("checks.png") });
-  await checkContrast(page);
-  await dialog.getByRole("button", { name: /Open .* v1/ }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page.getByTestId("highlight")).toBeVisible();
-  if (isMobile) await page.keyboard.press("Escape");
-  await page.getByLabel("Remove v1 evidence").check();
-  await expect(page.getByText("Partial evidence")).toBeVisible();
-  await page.getByRole("button", { name: "Answer checks" }).click();
-  await expect(dialog.getByText("Read directly from the source")).toBeVisible();
-  await expect(dialog.getByText(/model declined/)).toBeVisible();
-  await expect(dialog.getByText(/500/)).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-});
+test(
+  "inspect the independent calculation, follow the first quote and remove the earlier edition",
+  { tag: "@compat" },
+  async ({ page, isMobile }, testInfo) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: "Answer checks" }).click();
+    const dialog = page.getByRole("dialog", { name: "Answer checks" });
+    await expect(
+      dialog.getByText("Calculated from both editions"),
+    ).toBeVisible();
+    await expect(dialog.getByText("Gemini · recorded response")).toBeVisible();
+    await expect(dialog.getByText("Exact table row")).toHaveCount(2);
+    await expect(dialog.getByText(/− 500 = -200/)).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: testInfo.outputPath("checks.png") });
+    await checkContrast(page);
+    await dialog.getByRole("button", { name: /Open .* v1/ }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId("highlight")).toBeVisible();
+    if (isMobile) await page.keyboard.press("Escape");
+    await page.getByLabel("Remove v1 evidence").check();
+    await expect(page.getByText("Partial evidence")).toBeVisible();
+    await page.getByRole("button", { name: "Answer checks" }).click();
+    await expect(
+      dialog.getByText("Read directly from the source"),
+    ).toBeVisible();
+    await expect(dialog.getByText(/model declined/)).toBeVisible();
+    await expect(dialog.getByText(/500/)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Answer checks" }),
+    ).toBeFocused();
+  },
+);
 
 test("compare answer controls, inspect a refusal and a retry", async ({
   page,
