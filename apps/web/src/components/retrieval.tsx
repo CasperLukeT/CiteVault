@@ -386,6 +386,11 @@ export default function Retrieval({
                 .join("  ·  ")}
             </span>
           )}
+          {inspection.traceId && (
+            <span className="trace-id">
+              Trace ID <code>{inspection.traceId}</code>
+            </span>
+          )}
         </footer>
       </div>
       <dialog

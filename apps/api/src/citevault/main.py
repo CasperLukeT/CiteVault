@@ -1,28 +1,34 @@
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AsyncExitStack, aclosing, asynccontextmanager
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid4
 
+import structlog
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.sse import EventSourceResponse
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.library import document_file, documents, family_by_id
 from citevault.adapters.db.session import DatabaseLogin, check_database, engine_for, read_scope
 from citevault.adapters.llm.gemini import open_gemini
 from citevault.adapters.llm.recordings import Recordings
+from citevault.api import problems
 from citevault.api.auth import CurrentSession, DemoSession, SessionCookie
 from citevault.api.consent import Capabilities, is_local, require_opt_in
+from citevault.api.diagnostics import RequestWindow, StreamRequest, admit_live, observe, record
 from citevault.api.stream import safe_stream
 from citevault.api.uploads import UPLOAD_CONTRACT, Intake, register_contract
 from citevault.application.query import LiveProvider, events, inspect_query
-from citevault.core.config import AppSettings, GeminiSettings, IntakeSettings
+from citevault.core.config import AppSettings, AuditSettings, GeminiSettings, IntakeSettings
+from citevault.domain.diagnostics import QueryTrace
 from citevault.domain.events import StreamEvent
 from citevault.domain.ingestion import ImportStatus
 from citevault.domain.policy import Department, Persona, SourceType
 from citevault.domain.search import Answer, Document, Question
 from citevault.evaluation.summary import AnswerCase, StudySummary, latest, published_answers
+from citevault.rag.guardrails import mentions_instructions, scope_conflict
 
 
 def create_app(
@@ -31,7 +37,18 @@ def create_app(
     build_engine: Callable[[DatabaseLogin], AsyncEngine] = engine_for,
 ) -> FastAPI:
     config = settings or AppSettings()
+    if config.db_name == "citevault_study" and config.enable_live:
+        raise ValueError("The study library is offline")
     engine = build_engine(config)
+    window = RequestWindow(config.search_rpm)
+    audit_db = (
+        build_engine(
+            AuditSettings(db_host=config.db_host, db_port=config.db_port, db_name=config.db_name)
+        )
+        if (config.record_traces or config.enable_live) and config.db_name != "citevault_study"
+        else None
+    )
+    trace_db = audit_db if config.record_traces else None
     intake_db = (
         build_engine(
             IntakeSettings(db_host=config.db_host, db_port=config.db_port, db_name=config.db_name),
@@ -50,6 +67,8 @@ def create_app(
         nonlocal provider, records
         async with AsyncExitStack() as stack:
             stack.push_async_callback(engine.dispose)
+            if audit_db is not None:
+                stack.push_async_callback(audit_db.dispose)
             if intake_db is not None:
                 stack.push_async_callback(intake_db.dispose)
             records = await asyncio.to_thread(Recordings.load)
@@ -58,21 +77,48 @@ def create_app(
             yield
             provider = None
 
-    def opt_in(request: Request, live: bool = False) -> bool:
+    async def begin_stream(
+        request: Request, response: Response, payload: Question, role: persona, live: bool = False
+    ) -> StreamRequest:
+        window.check(request)
+        trace = QueryTrace(role, "stream", payload.scope.mode)
         if live:
             require_opt_in(request, provider is not None)
-        return live
+            if mentions_instructions(payload.question) or scope_conflict(payload):
+                live = False
+            else:
+                await admit_live(audit_db, trace, config.live_query_limit)
+        response.headers["X-CiteVault-Trace-Id"] = str(trace.id)
+        return StreamRequest(payload, trace, live)
 
     app = FastAPI(title="CiteVault", version="0.1.0", lifespan=lifespan, servers=[{"url": "/"}])
-    api = APIRouter(prefix="/api/v1")
+    problems.install(app)
+    api = APIRouter(prefix="/api/v1", responses=problems.ERROR_RESPONSE)
 
     @app.middleware("http")
     async def privacy(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        response = await call_next(request)
+        request_id = str(uuid4())
+        try:
+            response = await call_next(request)
+        except Exception as error:
+            structlog.get_logger(__name__).error(
+                "request_failed", request_id=request_id, category=type(error).__name__
+            )
+            if isinstance(error, (SQLAlchemyError, OSError, TimeoutError)):
+                response = problems.problem(503, "The policy service is temporarily unavailable.")
+            else:
+                response = problems.problem(500, "The policy request could not be completed.")
+        response.headers["X-Request-Id"] = request_id
         response.headers["Cache-Control"] = "private, no-cache, no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        if request.url.path.startswith("/api/v1/"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+            )
         return response
 
     @api.get("/health")
@@ -163,20 +209,43 @@ def create_app(
             return await documents(conn, family)
 
     @api.post("/query")
-    async def answer(payload: Question, role: persona) -> Answer:
-        return (await inspect_query(engine, role, payload, records=records)).result
+    async def answer(
+        payload: Question, role: persona, request: Request, response: Response
+    ) -> Answer:
+        window.check(request)
+        trace = QueryTrace(role, "json", payload.scope.mode)
+        response.headers["X-CiteVault-Trace-Id"] = str(trace.id)
+        try:
+            result = await inspect_query(engine, role, payload, records=records)
+            trace.retrieved(result.trace)
+            trace.verified(result.result, result.review)
+            return result.result
+        except Exception:
+            trace.outcome = "internal_error"
+            raise
+        finally:
+            await record(trace_db, trace)
 
     @api.post("/query/stream", response_class=EventSourceResponse)
     async def stream(
-        payload: Question,
-        role: persona,
+        query: Annotated[StreamRequest, Depends(begin_stream)],
         request: Request,
-        external: Annotated[bool, Depends(opt_in)],
     ) -> AsyncIterator[StreamEvent]:
-        source = events(engine, role, payload, records=records, live=provider if external else None)
-        async for message in safe_stream(source, request.is_disconnected):
-            yield message
+        source = events(
+            engine,
+            query.trace.persona,
+            query.payload,
+            records=records,
+            live=provider if query.external else None,
+        )
+        frames = safe_stream(source, request.is_disconnected)
+        async with aclosing(observe(frames, trace_db, query.trace)) as messages:
+            async for message in messages:
+                yield message
 
     app.include_router(api)
     register_contract(app)
+    app.openapi()["components"]["schemas"]["RequestProblem"] = (
+        problems.RequestProblem.model_json_schema()
+    )
     return app

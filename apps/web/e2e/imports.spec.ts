@@ -1,5 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { zImportStatus } from "../src/lib/generated/zod.gen";
 import AxeBuilder from "@axe-core/playwright";
 
 async function open(page: Page, mobile: boolean) {
@@ -19,7 +21,149 @@ const markdown = (body: string) => ({
   buffer: Buffer.from(body),
 });
 
+async function allowanceFile(version: number, fullSize: boolean) {
+  const name = "remote-work-v" + version + ".pdf";
+  const path = "../../data/seed/docs/" + name;
+  if (!fullSize) return path;
+  // Keep the PDF objects and their byte offsets intact. Multipart framing
+  // makes the resulting request slightly larger than the 10 MiB file limit.
+  const content = await readFile(path);
+  const start = content.lastIndexOf("startxref");
+  expect(start).toBeGreaterThan(0);
+  const padding = Buffer.alloc(
+    10 * 1024 * 1024 - content.length,
+    " ".repeat(255) + "\n",
+  );
+  const buffer = Buffer.concat([
+    content.subarray(0, start),
+    padding,
+    content.subarray(start),
+  ]);
+  return { name, mimeType: "application/pdf", buffer };
+}
+
 if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
+  test("follow another publisher without replaying a one-off provider choice", async ({
+    page,
+    request,
+    isMobile,
+  }) => {
+    test.setTimeout(80000);
+    const code = "IT-" + randomInt(100000, 1000000);
+    const family = code.toLowerCase();
+    const name = isMobile ? "Riverton" : "Fairfield";
+    const title = name + " loan van " + code;
+    const question = "When must I return the " + name + " loan van?";
+    const endpoint = "./api/v1/";
+    const hr = await request.post(endpoint + "demo/session", {
+      data: { persona: "hr_security" },
+    });
+    expect(hr.ok()).toBe(true);
+
+    async function publish(version: number, day: string) {
+      const target =
+        version === 1
+          ? {
+              mode: "new",
+              family,
+              title,
+              min_role: "employee",
+              department: "it",
+              code,
+            }
+          : { mode: "edition", family };
+      const response = await request.post(endpoint + "documents", {
+        headers: {
+          "X-CiteVault-Upload": "confirm",
+          "X-CiteVault-Expected-Persona": "hr_security",
+        },
+        multipart: {
+          metadata: JSON.stringify({
+            target,
+            request_id: randomUUID(),
+            source_type: "markdown",
+            effective_from: "2026-0" + version + "-01",
+          }),
+          file: markdown(
+            "# " +
+              title +
+              "\n\n## Returns\n\nYou must return the " +
+              name +
+              " loan van by " +
+              day +
+              ".",
+          ),
+        },
+      });
+      expect(response.status()).toBe(202);
+      const { document_id } = zImportStatus.parse(await response.json());
+      await expect
+        .poll(
+          async () => {
+            const status = await request.get(
+              endpoint + "documents/" + document_id + "/status",
+            );
+            return zImportStatus.parse(await status.json()).state;
+          },
+          { timeout: 20000 },
+        )
+        .toBe("succeeded");
+    }
+
+    let external = 0;
+    let sessions = 0;
+    page.on("request", (r) => {
+      if (r.url().endsWith("/demo/session") && r.method() === "POST")
+        sessions++;
+    });
+    await page.route("**/api/v1/demo/capabilities", (route) =>
+      route.fulfill({
+        json: { live: true, upload: false, upload_embeddings: false },
+      }),
+    );
+    // Keep the search on our local API. Only the browser's choice is under test.
+    await page.route(/\/query\/stream\?live=true$/, async (route) => {
+      external++;
+      const offline = new URL(route.request().url());
+      offline.search = "";
+      const response = await route.fetch({ url: offline.href });
+      await route.fulfill({ response });
+    });
+    await page.clock.install();
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    const scope = page.getByLabel("Search scope");
+    await expect(scope).not.toContainText(title);
+
+    // v1 appears between inventory load and the user's next search.
+    await publish(1, "Monday");
+    const input = page.getByLabel("Ask about a policy");
+    const search = page.getByRole("button", { name: "Search", exact: true });
+    await input.fill(question);
+    await search.click();
+    const answer = page.locator(".answer-body");
+    await expect(answer).toContainText("Monday");
+    await expect(scope).toContainText(title + " · v1 (current)");
+
+    await input.fill(question);
+    await page.getByLabel(/Send this question/).check();
+    await search.click();
+    await expect(page.getByText("Live Gemini")).toBeVisible();
+    await expect(answer).toContainText("Monday");
+    await publish(2, "Thursday");
+    await page.clock.fastForward(61000);
+    await expect(scope).toContainText(title + " · v2 (current)");
+    await expect(answer).toContainText("The library changed");
+    await expect(answer).toContainText("Monday");
+    await expect(page.getByLabel(/Send this question/)).not.toBeChecked();
+    await input.fill(question);
+    await search.click();
+    await expect(answer).toContainText("Thursday");
+    await expect(answer).not.toContainText("Monday");
+    expect(external).toBe(1);
+    expect(sessions).toBe(1);
+  });
+
   test("publish two editions locally and honor their audience", async ({
     page,
     isMobile,
@@ -205,7 +349,9 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
       }
       await dialog
         .getByLabel("Policy file")
-        .setInputFiles("../../data/seed/docs/remote-work-v" + version + ".pdf");
+        .setInputFiles(
+          await allowanceFile(version, !isMobile && version === 2),
+        );
       await dialog
         .getByLabel("Effective date")
         .fill(version === 1 ? "2024-01-01" : "2026-01-01");

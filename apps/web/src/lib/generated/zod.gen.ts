@@ -250,6 +250,16 @@ export const zRejection = z.object({
 });
 
 /**
+ * RequestProblem
+ */
+export const zRequestProblem = z.object({
+    detail: z.string().max(240),
+    status: z.int().gte(400).lte(599),
+    title: z.string(),
+    type: z.literal('about:blank').optional().default('about:blank')
+});
+
+/**
  * Signal
  */
 export const zSignal = z.enum([
@@ -498,24 +508,6 @@ export const zStudySummary = z.object({
     total: z.int()
 });
 
-/**
- * ValidationError
- */
-export const zValidationError = z.object({
-    ctx: z.record(z.string(), z.unknown()).optional(),
-    input: z.unknown().optional(),
-    loc: z.array(z.union([z.string(), z.int()])),
-    msg: z.string(),
-    type: z.string()
-});
-
-/**
- * HTTPValidationError
- */
-export const zHttpValidationError = z.object({
-    detail: z.array(zValidationError).optional()
-});
-
 export const zVersion = z.int().gte(1).lte(2147483647);
 
 /**
@@ -676,6 +668,7 @@ export const zQuestion = z.object({
  */
 export const zTraceEvent = z.object({
     trace: zSearchTrace,
+    trace_id: z.uuid().nullish(),
     type: z.literal('trace').optional().default('trace')
 });
 

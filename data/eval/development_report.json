@@ -4989,7 +4989,7 @@
     }
   ],
   "embedding_model": "gemini-embedding-2",
-  "input_sha256": "7f53183df293c2b457fbd830ce67a702298768a26b62a615e06bbf358bfe6cbe",
+  "input_sha256": "3ac2fb7f8e48dbf88a58bca5545d81825df6a98542bd6fd95d7a90bd6104d5fd",
   "ranker_revision": "858a1ac046a05663a35367eac852d7f76feeefdd",
   "split": "development",
   "summaries": {

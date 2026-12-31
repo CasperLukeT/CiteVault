@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from conftest import Databases
 
+from citevault.domain.policy import Persona
 from citevault.export import export_replays
 from citevault.seed import editions
 
@@ -20,8 +21,13 @@ async def test_public_replay_is_complete_reproducible_and_scoped(
 ) -> None:
     await export_replays(databases.reader, tmp_path)
     employee = (tmp_path / "employee.json").read_bytes()
-    assert b"Juniper" not in employee
-    assert b"Juniper" in (tmp_path / "hr_security.json").read_bytes()
+    for role in Persona:
+        body = (tmp_path / f"{role}.json").read_bytes()
+        assert (b"Juniper" in body) == (role == Persona.HR_SECURITY)
+        for doc in editions():
+            visible = role.permits(doc.min_role)
+            for value in (str(doc.document_id), doc.title, doc.code, doc.sha256):
+                assert (value.encode() in body) == visible
     queries = json.loads(employee)["scenarios"]
     assert queries["compare"]["result"]["difference"]["percent"] == "-40.0"
     assert queries["compare-partial"]["result"]["difference"] is None

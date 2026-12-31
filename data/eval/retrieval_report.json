@@ -13303,7 +13303,7 @@
     }
   ],
   "embedding_model": "gemini-embedding-2",
-  "input_sha256": "7de1abaad69e0fd754ee6392b6b9e97ecd6033d7b051b7f425c39e1e8d3fe3af",
+  "input_sha256": "b63623c5746a14c59fac4aeb5598e7e59768a6b879d8ce85f77409bac5c1cd33",
   "ranker_revision": "858a1ac046a05663a35367eac852d7f76feeefdd",
   "split": "golden_dataset",
   "summaries": {

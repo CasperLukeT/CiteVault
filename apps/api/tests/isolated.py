@@ -12,7 +12,13 @@ from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from citevault.adapters.db.session import DatabaseLogin, database_url, engine_for
-from citevault.core.config import AppSettings, IntakeSettings, OwnerSettings, WorkerSettings
+from citevault.core.config import (
+    AppSettings,
+    AuditSettings,
+    IntakeSettings,
+    OwnerSettings,
+    WorkerSettings,
+)
 
 
 @dataclass(frozen=True)
@@ -20,12 +26,16 @@ class ImportDatabase:
     intake: AsyncEngine
     reader: AsyncEngine
     worker: AsyncEngine
+    audit: AsyncEngine
+    owner: AsyncEngine
 
     def for_api(self, login: DatabaseLogin) -> AsyncEngine:
         if isinstance(login, AppSettings):
             return self.reader
         if isinstance(login, IntakeSettings):
             return self.intake
+        if isinstance(login, AuditSettings):
+            return self.audit
         raise ValueError("Unexpected database role")
 
 
@@ -61,12 +71,18 @@ async def isolated() -> AsyncIterator[ImportDatabase]:
             },
         )
 
-    db = ImportDatabase(scoped(IntakeSettings()), scoped(AppSettings()), scoped(WorkerSettings()))
+    db = ImportDatabase(
+        scoped(IntakeSettings()),
+        scoped(AppSettings()),
+        scoped(WorkerSettings()),
+        scoped(AuditSettings()),
+        scoped(settings),
+    )
     try:
         async with owner.begin() as conn:
             await conn.exec_driver_sql(f"CREATE SCHEMA {schema}")
             await conn.exec_driver_sql(
-                f"GRANT USAGE ON SCHEMA {schema} TO citevault_intake,citevault_worker,citevault_app"
+                f"GRANT USAGE ON SCHEMA {schema} TO citevault_intake,citevault_worker,citevault_app,citevault_audit"
             )
             await conn.exec_driver_sql(f"SET LOCAL search_path TO {schema}, public")
             await conn.run_sync(_apply_all)
@@ -76,6 +92,8 @@ async def isolated() -> AsyncIterator[ImportDatabase]:
             async with owner.begin() as conn:
                 await conn.exec_driver_sql(f"DROP SCHEMA {schema} CASCADE")
     finally:
+        await db.owner.dispose()
+        await db.audit.dispose()
         await db.worker.dispose()
         await db.intake.dispose()
         await db.reader.dispose()

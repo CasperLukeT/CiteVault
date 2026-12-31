@@ -58,6 +58,7 @@ class StepEvent(Contract):
 
 class TraceEvent(Contract):
     type: Literal["trace"] = "trace"
+    trace_id: UUID | None = None
     trace: SearchTrace
 
 

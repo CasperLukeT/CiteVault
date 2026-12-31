@@ -82,6 +82,15 @@ def check_evidence(
     if answer.review and answer.review.verification:
         sources.extend(item.source for item in answer.review.verification.answer.evidence)
     sources.extend(p.source for branch in answer.trace.ranking for p in branch.passages)
+    if answer.review:
+        allowed = {
+            p.source.passage_id
+            for branch in answer.trace.ranking
+            for p in branch.passages
+            if p.selected
+        }
+        if not set(answer.review.submitted_sources).issubset(allowed):
+            raise ValueError("A model input is outside the visible replay context")
     if answer.trace.embedding != "recorded":
         raise ValueError("A guided query requires a recorded vector")
     for match in sources:

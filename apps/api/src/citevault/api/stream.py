@@ -1,6 +1,6 @@
 """Adapt application events to FastAPI's typed SSE response."""
 
-from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import aclosing
 
 import structlog
@@ -15,7 +15,7 @@ log = structlog.get_logger(__name__)
 async def safe_stream(
     source: AsyncGenerator[Event],
     disconnected: Callable[[], Awaitable[bool]],
-) -> AsyncIterator[StreamEvent]:
+) -> AsyncGenerator[StreamEvent]:
     try:
         async with aclosing(source):
             async for event in source:

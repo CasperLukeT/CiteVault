@@ -4,7 +4,7 @@ TEST_DB = CITEVAULT_DB_NAME=citevault_test
 STUDY = CITEVAULT_DB_NAME=citevault_study $(API)
 export NEXT_TELEMETRY_DISABLED = 1
 
-.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api e2e-imports models eval-smoke eval-answers evaluate refresh-study study worker worker-models worker-docling worker-check
+.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api e2e-imports models eval-smoke eval-answers evaluate refresh-study study worker worker-models worker-docling worker-check mcp mcp-example
 
 setup:
 	python scripts/configure.py
@@ -39,10 +39,23 @@ worker-check: worker-models
 	CITEVAULT_TEST_DOCLING=1 $(API) --group worker pytest -q tests/test_layout.py
 
 api: models
-	$(API) uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000
+	$(API) uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers
 
 web:
 	$(WEB) run dev
+
+mcp:
+	@$(API) --no-sync python -I -m citevault.mcp.server
+
+mcp-example: models study
+	$(API) python ../../scripts/mcp_walkthrough.py
+
+.PHONY: traces verify-public
+traces:
+	$(API) python -m citevault.traces
+
+verify-public:
+	$(API) python ../../scripts/verify_pages.py
 
 demo: setup db replay
 	python scripts/preview.py
@@ -50,6 +63,7 @@ demo: setup db replay
 replay: models study
 	$(STUDY) python -m citevault.export replay
 	CITEVAULT_REPLAY=1 $(WEB) run build
+	$(API) python -m citevault.site
 
 contracts:
 	$(API) python -m citevault.export openapi

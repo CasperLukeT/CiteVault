@@ -9,9 +9,9 @@
   },
   "scripts": {
     "dev": "node scripts/pdf-assets.mjs && next dev --hostname 127.0.0.1",
-    "build": "node scripts/pdf-assets.mjs && next build",
+    "build": "node scripts/pdf-assets.mjs && next build && node scripts/replay-policy.mjs",
     "contracts": "openapi-ts -i .artifacts/openapi.json -o src/lib/generated -p @hey-api/typescript zod",
-    "start": "next start",
+    "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "test": "vitest run",

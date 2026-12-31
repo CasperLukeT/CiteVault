@@ -26,12 +26,22 @@ class DatabaseSettings(BaseSettings):
     db_name: Literal["citevault", "citevault_test", "citevault_study"] = "citevault"
 
 
-class AppSettings(DatabaseSettings):
+class ReaderSettings(DatabaseSettings):
     app_password: SecretStr = Field(min_length=24)
+
+
+class AppSettings(ReaderSettings):
     session_secret: SecretStr = Field(min_length=32)
     enable_live: bool = False
     allow_upload: bool = False
     worker_embeddings: bool = False
+    record_traces: bool = False
+    search_rpm: int = Field(default=120, ge=1, le=1000)
+    live_query_limit: int = Field(default=12, ge=0, le=1000)
+
+
+class AuditSettings(DatabaseSettings):
+    audit_password: SecretStr = Field(min_length=24)
 
 
 class IntakeSettings(DatabaseSettings):
@@ -70,3 +80,4 @@ class BootstrapSettings(DatabaseSettings):
     worker_password: SecretStr = Field(min_length=24)
     app_password: SecretStr = Field(min_length=24)
     intake_password: SecretStr = Field(min_length=24)
+    audit_password: SecretStr = Field(min_length=24)

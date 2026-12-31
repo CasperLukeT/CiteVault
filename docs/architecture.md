@@ -86,6 +86,8 @@ The JSON endpoint, SSE stream and offline exporter all run the same [query pipel
 
 Each persona owns a new query cache. Switching personas aborts pending requests and unmounts the previous answer, document and ranking. The browser also checks the declared persona, edition filters, document identities, selected passage IDs, text, page and coordinates before showing a result. The [browser tests](../apps/web/e2e/persona.spec.ts) deliberately delay an HR response until after the switch to Employee.
 
+The local workspace refreshes its inventory every minute while visible and on return to a stale tab. A new publication can also appear between loading the inventory and the next query. An unfamiliar or changed edition stops that response and triggers a fresh inventory read under the existing cookie. If the inventory changed, the browser reruns local search. An answer from a one-off external request keeps its original snapshot and gains a warning. A new model call requires a new choice. [Two-session browser test](../apps/web/e2e/imports.spec.ts)
+
 ## 007 · Make a valid citation necessary and insufficient
 
 We assign source numbers **after** the database has applied role and edition filters. A [structured prompt](../apps/api/src/citevault/rag/prompts.py) includes the original question, policy scope and a bounded set of numbered records. Each record retains its edition and section. Inline instructions and sample attachments are marked untrusted. Gemini has no tools and cannot open a document or choose another role.
@@ -112,12 +114,27 @@ Workers claim jobs with short transactions and renew their leases during parsing
 
 [Two-edition walkthrough](imports.md) · [Grants and policies](../apps/api/alembic/versions/0004_ingestion.py) · [Concurrency tests](../apps/api/tests/test_ingestion.py)
 
+## 010 · Separate query diagnostics from the policy library
+
+The API assigns a random trace ID to a search. The [trace](../apps/api/src/citevault/domain/diagnostics.py) carries counts and bounded categories. A dedicated database role may append that summary and count today's admissions to external search. It has no access to the policy library or stored summaries. The owner can inspect a trace locally. The HTTP API exposes no history of queries.
+
+An unavailable diagnostics store should not prevent a local answer. An unavailable daily budget must prevent a new external request. The [operations guide](operations.md) distinguishes those failure modes and explains the timing and token counts.
+
+[Permissions](../apps/api/alembic/versions/0005_diagnostics.py) · [Concurrent admissions](../apps/api/tests/test_diagnostics.py) · [Request errors](../apps/api/tests/test_problems.py)
+
+## 011 · Give a connected assistant a fixed reading role
+
+The [stdio server](mcp.md) binds one persona at process start. Its two tools use the same transaction scope as a browser reader. A tool call cannot set a role, import a document or request an external model. A section lookup accepts only an accessible edition and an unambiguous heading or section path. This keeps evidence inspection separate from generation.
+
+[Boundary tests](../apps/api/tests/test_access_boundaries.py) · [Publication during retrieval](../apps/api/tests/test_snapshot.py)
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.
 - **Database.** The owner runs migrations, the worker publishes, and `citevault_app` can read scoped data. Row-level security follows the parent document down to the file, section, passage and vector. The role order is Employee → Manager → HR & Security. An unset scope returns no rows. The server is trusted to set the transaction context. Possession of database credentials is outside the protection offered by this design.
 - **Replay.** CI uses a fresh database and a public manifest. The study database denies connections from the intake login. Export validates each persona's library, source excerpts and coordinates against the checked-in files. A recorded selection has to match its exact question and version filters. The browser has access to every public recording and example PDF.
+- **Browser.** The [static build](../apps/web/scripts/replay-policy.mjs) hashes Next.js inline scripts per page and restricts fetch, worker and external script sources to the same origin. PDF.js renders local bytes with WebAssembly disabled. Inline styles are needed for measured highlights. The [content policy in HTML](https://www.w3.org/TR/CSP3/#meta-element) cannot set `frame-ancestors`. The local web server sends a separate anti-framing header. The API sets `nosniff` and returns no cross-origin read permission.
 - **Input.** The benchmark parser targets the numbered Northstar layout. [Local imports](imports.md#choose-a-reader) use separate, time-limited subprocesses. Scans and handwritten notes are outside the extraction contract. Markdown displays as plain text with no link or image loading. The supplier attachment illustrates safe rendering. The generation study counts how often the marker reached the model and whether it appeared in an answer.
-- **External processing.** The optional live endpoint is for isolated developer use. It requires the server flag, an explicit request header, loopback addresses and a local origin when present. Its request budget is process-local. These checks assume a trusted local machine and no public reverse proxy. The persona picker is unsuitable for an internet-facing service. [Provider setup](../data/fixtures/README.md#private-developer-mode)
+- **External processing.** The optional live endpoint is for isolated developer use. It requires the server flag, an explicit request header, loopback addresses and a local origin when present. A short search window is local to each process. PostgreSQL enforces a separate daily admission limit across API processes sharing the database and settings. These checks assume a trusted local machine and no public reverse proxy. The persona picker is unsuitable for an internet-facing service. [Provider setup](../data/fixtures/README.md#private-developer-mode)
 
 [Back to CiteVault](../README.md)

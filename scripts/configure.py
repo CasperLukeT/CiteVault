@@ -1,5 +1,6 @@
 """Write a new local development environment without overwriting existing secrets."""
 
+import os
 import secrets
 from pathlib import Path
 
@@ -9,15 +10,21 @@ target = root / ".env"
 
 if target.exists():
     existing = target.read_text(encoding="utf-8-sig")
-    if "CITEVAULT_INTAKE_PASSWORD" not in existing:
+    keys = {line.partition("=")[0].strip() for line in existing.splitlines()}
+    missing = [
+        key for key in ("CITEVAULT_INTAKE_PASSWORD", "CITEVAULT_AUDIT_PASSWORD") if key not in keys
+    ]
+    if missing:
         with target.open("a", encoding="utf-8") as output:
-            output.write("\nCITEVAULT_INTAKE_PASSWORD=" + secrets.token_hex(32) + "\n")
-        print("Added a password for the draft submission role. Existing values are unchanged.")
+            for key in missing:
+                output.write(f"\n{key}={secrets.token_hex(32)}\n")
+        print("Added missing role passwords. Existing values are unchanged.")
     else:
         print("Keeping existing .env")
     raise SystemExit(0)
 
-with target.open("x", encoding="utf-8") as output:
+descriptor = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+with os.fdopen(descriptor, "w", encoding="utf-8") as output:
     for line in example.read_text(encoding="utf-8").splitlines():
         if line.endswith(("_PASSWORD=", "_SECRET=")):
             line += secrets.token_hex(32)

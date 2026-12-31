@@ -243,8 +243,10 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
   test("reject a replay when a displayed delta contradicts its two valid rows", async ({
     page,
   }) => {
-    await page.route("**/demo/employee.json", async (route) => {
+    const snapshot = "**/demo/employee.json";
+    await page.route(snapshot, async (route) => {
       const response = await route.fetch();
+      expect(response.ok()).toBe(true);
       const original = await response.text();
       const altered = original.replace(
         /"change"\s*:\s*"-200"/g,
@@ -253,10 +255,23 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
       expect(altered).not.toBe(original);
       await route.fulfill({ response, body: altered });
     });
+    const received = page.waitForResponse(snapshot);
     await page.goto("./");
-    await expect(page.getByRole("alert")).toBeVisible();
+    const compromised = await received;
+    expect(await compromised.text()).toContain('"change":"-201"');
+    const retry = page
+      .getByRole("alert")
+      .getByRole("button", { name: "Try again" });
+    await expect(retry).toBeVisible();
+    await expect(
+      page.getByText("The recorded answers failed their evidence checks."),
+    ).toBeVisible();
     await expect(page.getByText("Amounts verified")).toHaveCount(0);
     await expect(page.getByText("$201", { exact: true })).toHaveCount(0);
     await expect(page.getByTestId("highlight")).toHaveCount(0);
+    await page.unroute(snapshot);
+    await retry.click();
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    await expect(page.getByText("$200", { exact: true })).toBeVisible();
   });
 }

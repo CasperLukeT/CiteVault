@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { zImportStatus, zSubmission } from "./generated/zod.gen";
+import {
+  zImportStatus,
+  zRequestProblem,
+  zSubmission,
+} from "./generated/zod.gen";
 import { api, replay, SessionChanged } from "./policy";
 
 export type Job = z.output<typeof zImportStatus>;
@@ -66,6 +70,7 @@ export async function submitFile({ file, submission }: Upload): Promise<Job> {
   const response = await fetch(api + "/documents", {
     method: "POST",
     body,
+    signal: AbortSignal.timeout(60000),
     cache: "no-store",
     headers: {
       ...headers,
@@ -77,9 +82,7 @@ export async function submitFile({ file, submission }: Upload): Promise<Job> {
   });
   if (response.status === 401) throw new SessionChanged();
   if (response.status === 409) {
-    const parsed = z
-      .object({ detail: z.string().max(180) })
-      .safeParse(await response.json());
+    const parsed = zRequestProblem.safeParse(await response.json());
     if (parsed.success && parsed.data.detail.includes("session"))
       throw new SessionChanged();
     throw new UploadError(

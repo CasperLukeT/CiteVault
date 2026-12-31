@@ -34,9 +34,9 @@ The [study](https://casperluket.github.io/CiteVault/#results) compares the same 
 
 With full sections, reranked hybrid search beat keyword search on **1** question, lost on **0** and tied on **29**. The paired change was +3.3 percentage points (95% group bootstrap interval 0.0 to 10.3).
 
-Reading whole sections increased the mean keyword context from 472 to 849 characters. The standard candidate cut and local reranker took 119 ms at p95 across 120 warm measurements on Windows AMD64. Embedding and generation time are excluded.
+Reading whole sections increased the mean keyword context from 472 to 849 characters. The standard candidate cut and local reranker took 134 ms at p95 across 120 warm measurements on Windows AMD64. Embedding and generation time are excluded.
 
-Access checks found **0/5** scenarios with forbidden passages in the retrieved sections. [Run `7de1abaad69e`](data/eval/retrieval_timings.json) · [Labels](data/eval/golden_dataset.json) · [Raw ranking results](data/eval/retrieval_report.json)
+Access checks found **0/5** scenarios with forbidden passages in the retrieved sections. [Run `b63623c5746a`](data/eval/retrieval_timings.json) · [Labels](data/eval/golden_dataset.json) · [Raw ranking results](data/eval/retrieval_report.json)
 
 ## Did the answer include every required fact?
 
@@ -93,6 +93,10 @@ To [publish a new policy](docs/imports.md), start `make worker` in a third termi
 
 For private developer testing, [live generation](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request. Keep the public demo keyless.
 
+To try a read-only assistant integration, run `make mcp-example`. An [MCP client](docs/mcp.md) follows both reimbursement rows into their complete policy sections. The server role is fixed at startup. [Access tests](apps/api/tests/test_access_boundaries.py) follow two restricted facts through SQL, the model inputs, the API, streamed claims and both tools.
+
+Run `make traces` to see recent outcomes and latency. Each local query has a [trace ID](docs/operations.md) for investigating a single result without storing the question or answer.
+
 ## Verify the result
 
 ```sh
@@ -104,5 +108,7 @@ make evaluate
 ```
 
 The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
+
+From the deployed revision, use `make verify-public` to [check the public files](docs/operations.md#verify-the-published-demo) against the current commit, report and source documents.
 
 Read the [decision record and trust boundaries](docs/architecture.md), the [row security tests](apps/api/tests/test_row_security.py) and the [browser scenarios](apps/web/e2e/policy.spec.ts). The Northstar Labs handbook is original synthetic material released under the [MIT license](data/seed/LICENSE).

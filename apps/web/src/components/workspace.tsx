@@ -4,7 +4,6 @@ import {
   QueryClient,
   QueryClientProvider,
   useQuery,
-  keepPreviousData,
 } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -31,7 +30,7 @@ import {
   LockKeyhole,
   X,
 } from "lucide-react";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { zPersona, zDepartment } from "@/lib/generated/zod.gen";
 import { activity, importsKey, pendingImport, type Job } from "@/lib/imports";
@@ -45,6 +44,7 @@ import {
   replay,
   scenarios,
   SessionChanged,
+  LibraryChanged,
   type Persona,
   type Recording,
   type Scenario,
@@ -327,7 +327,15 @@ function Session(props: SessionProps) {
   );
 }
 
-function Failure({ retry, error }: { retry: () => void; error: Error }) {
+function Failure({
+  retry,
+  error,
+  local = false,
+}: {
+  retry: () => void;
+  error: Error;
+  local?: boolean;
+}) {
   const expired = error instanceof SessionChanged;
   return (
     <div role="alert" className="loading">
@@ -342,7 +350,8 @@ function Failure({ retry, error }: { retry: () => void; error: Error }) {
         className="text-link"
         onClick={expired ? () => window.location.reload() : retry}
       >
-        <RotateCcw size={15} /> {expired ? "Reload library" : "Try again"}
+        <RotateCcw size={15} />{" "}
+        {expired ? "Reload library" : local ? "Use local search" : "Try again"}
       </button>
     </div>
   );
@@ -353,7 +362,16 @@ function Library(props: SessionProps) {
   const [importing, setImporting] = useState(false);
   const library = useQuery({
     queryKey: ["library", persona],
-    queryFn: ({ signal }) => openLibrary(persona, signal),
+    queryFn: ({ signal, client, queryKey }) => {
+      // Revalidate the inventory, never silently replace a cookie from another tab.
+      const current = client.getQueryData<Recording>(queryKey);
+      return current && !replay
+        ? refreshLibrary(current, signal)
+        : openLibrary(persona, signal);
+    },
+    staleTime: replay ? Infinity : 15000,
+    refetchOnWindowFocus: !replay,
+    refetchInterval: replay ? false : 60000,
   });
   const enabled = Boolean(library.data?.upload);
   const recent = useQuery({
@@ -366,24 +384,15 @@ function Library(props: SessionProps) {
     refetchInterval: ({ state }) =>
       state.data?.some(pendingImport) ? 1250 : importing ? 8000 : false,
   });
-  const changes =
-    recent.data
-      ?.filter(
-        (item) =>
-          item.state === "succeeded" &&
-          !library.data?.documents.some((doc) => doc.id === item.document_id),
-      )
-      .map((job) => job.document_id)
-      .sort() ?? [];
-  const published = useQuery({
-    queryKey: ["published", persona, changes],
-    queryFn: ({ signal }) => {
-      if (!library.data) throw new Error("Missing session");
-      return refreshLibrary(library.data, signal);
-    },
-    enabled: enabled && changes.length > 0,
-    placeholderData: keepPreviousData,
-  });
+  const missingPublication = recent.data?.some(
+    (item) =>
+      item.state === "succeeded" &&
+      !library.data?.documents.some((doc) => doc.id === item.document_id),
+  );
+  const refresh = library.refetch;
+  useEffect(() => {
+    if (missingPublication) void refresh({ cancelRefetch: false });
+  }, [missingPublication, refresh, recent.dataUpdatedAt]);
   if (library.isError)
     return (
       <Failure error={library.error} retry={() => void library.refetch()} />
@@ -394,11 +403,11 @@ function Library(props: SessionProps) {
         Opening the policy library…
       </div>
     );
-  const catalog = published.data ?? library.data;
   return (
     <Workbench
       {...props}
-      library={catalog}
+      library={library.data}
+      refresh={() => refresh({ cancelRefetch: false })}
       imports={
         enabled
           ? {
@@ -410,10 +419,9 @@ function Library(props: SessionProps) {
               },
               close: () => setImporting(false),
               jobs: recent.data ?? [],
-              error: recent.error ?? published.error,
+              error: recent.error,
               retry: () => {
                 void recent.refetch();
-                if (published.isError) void published.refetch();
               },
               loading: recent.isPending,
             }
@@ -466,10 +474,18 @@ function Workbench({
   menu,
   setMenu,
   library,
+  refresh,
   imports,
-}: SessionProps & { library: Recording; imports: ImportActivity | undefined }) {
+}: SessionProps & {
+  library: Recording;
+  refresh: () => Promise<unknown>;
+  imports: ImportActivity | undefined;
+}) {
   const [active, setActive] = useState<Scenario>(() => findScenario(selected));
-  const [selection, setSelection] = useState<Selection>();
+  const [selection, setSelection] = useState<{
+    source: Selection;
+    catalog: string;
+  }>();
   const viewer = useRef<HTMLDialogElement>(null);
   const article = useRef<HTMLElement>(null);
   const isSmall = useSyncExternalStore(
@@ -480,9 +496,15 @@ function Workbench({
   const [full, setFull] = useState(false);
   const [inspect, setInspect] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [progress, setProgress] = useState<Progress>();
-  const catalog = library.documents.map((doc) => doc.id).join(".");
+  const [progress, setProgress] = useState<{
+    snapshot: string;
+    value: Progress;
+  }>();
+  const catalog = library.documents
+    .map((doc) => doc.id + ":" + doc.status)
+    .join(".");
   const [externalCatalog, setExternalCatalog] = useState("");
+  const snapshot = active.external ? externalCatalog : catalog;
 
   const answer = useQuery({
     queryKey: [
@@ -490,15 +512,27 @@ function Workbench({
       library.persona,
       active.request,
       active.external,
-      active.external ? externalCatalog : catalog,
+      snapshot,
     ],
-    queryFn: ({ signal }) => ask(library, active, signal, setProgress),
+    queryFn: async ({ signal }) => {
+      try {
+        return await ask(library, active, signal, (value) =>
+          setProgress({ snapshot, value }),
+        );
+      } catch (reason) {
+        // A publisher may have committed between loading the vault and retrieval.
+        // A new inventory reruns only local queries. External consent is one-shot.
+        if (reason instanceof LibraryChanged && !signal.aborted && !replay)
+          await refresh();
+        throw reason;
+      }
+    },
     refetchOnReconnect: false,
     ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(-1);
   const focused =
-    selection ??
+    (selection?.catalog === snapshot ? selection.source : undefined) ??
     (primary ? { doc: primary.source.document, match: primary } : undefined);
   const sourceKey =
     focused?.match?.source.passage_id ?? focused?.doc.id ?? "none";
@@ -523,7 +557,7 @@ function Workbench({
 
   function view(source: Selection) {
     menu?.close();
-    setSelection(source);
+    setSelection({ source, catalog: snapshot });
     if (isSmall) expand();
   }
   function toggle() {
@@ -617,8 +651,17 @@ function Workbench({
           {answer.isError ? (
             <Failure
               error={answer.error}
+              local={Boolean(active.external)}
               retry={() => {
                 setProgress(undefined);
+                if (active.external) {
+                  choose({
+                    slug: active.slug,
+                    request: active.request,
+                    label: active.label,
+                  });
+                  return;
+                }
                 void answer.refetch();
               }}
             />
@@ -630,7 +673,11 @@ function Workbench({
               onFocus={(match) => view({ doc: match.source.document, match })}
             />
           ) : (
-            <Waiting progress={progress} />
+            <Waiting
+              progress={
+                progress?.snapshot === snapshot ? progress.value : undefined
+              }
+            />
           )}
           {!active.external && (
             <RemoveEvidence item={active} onToggle={toggle} />

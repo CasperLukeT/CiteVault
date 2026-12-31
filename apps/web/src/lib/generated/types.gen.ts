@@ -484,16 +484,6 @@ export type FamilyKey = string;
 export type Gate = 'ready' | 'partial' | 'blocked' | 'weak' | 'conflict' | 'too_long';
 
 /**
- * HTTPValidationError
- */
-export type HttpValidationError = {
-    /**
-     * Detail
-     */
-    detail?: Array<ValidationError>;
-};
-
-/**
  * ImportStatus
  */
 export type ImportStatus = {
@@ -711,6 +701,28 @@ export type Rejection = {
      */
     item: number;
     reason: Issue;
+};
+
+/**
+ * RequestProblem
+ */
+export type RequestProblem = {
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Status
+     */
+    status: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Type
+     */
+    type?: 'about:blank';
 };
 
 /**
@@ -1163,6 +1175,10 @@ export type Totals = {
 export type TraceEvent = {
     trace: SearchTrace;
     /**
+     * Trace Id
+     */
+    trace_id?: string | null;
+    /**
      * Type
      */
     type?: 'trace';
@@ -1184,34 +1200,6 @@ export type Usage = {
      * Total Tokens
      */
     total_tokens: number;
-};
-
-/**
- * ValidationError
- */
-export type ValidationError = {
-    /**
-     * Context
-     */
-    ctx?: {
-        [key: string]: unknown;
-    };
-    /**
-     * Input
-     */
-    input?: unknown;
-    /**
-     * Location
-     */
-    loc: Array<string | number>;
-    /**
-     * Message
-     */
-    msg: string;
-    /**
-     * Error Type
-     */
-    type: string;
 };
 
 /**
@@ -1258,6 +1246,15 @@ export type CapabilitiesApiV1DemoCapabilitiesGetData = {
     url: '/api/v1/demo/capabilities';
 };
 
+export type CapabilitiesApiV1DemoCapabilitiesGetErrors = {
+    /**
+     * Request failed before any event stream started.
+     */
+    default: RequestProblem;
+};
+
+export type CapabilitiesApiV1DemoCapabilitiesGetError = CapabilitiesApiV1DemoCapabilitiesGetErrors[keyof CapabilitiesApiV1DemoCapabilitiesGetErrors];
+
 export type CapabilitiesApiV1DemoCapabilitiesGetResponses = {
     /**
      * Successful Response
@@ -1273,6 +1270,15 @@ export type CurrentSessionApiV1DemoSessionGetData = {
     query?: never;
     url: '/api/v1/demo/session';
 };
+
+export type CurrentSessionApiV1DemoSessionGetErrors = {
+    /**
+     * Request failed before any event stream started.
+     */
+    default: RequestProblem;
+};
+
+export type CurrentSessionApiV1DemoSessionGetError = CurrentSessionApiV1DemoSessionGetErrors[keyof CurrentSessionApiV1DemoSessionGetErrors];
 
 export type CurrentSessionApiV1DemoSessionGetResponses = {
     /**
@@ -1292,9 +1298,9 @@ export type ChooseSessionApiV1DemoSessionPostData = {
 
 export type ChooseSessionApiV1DemoSessionPostErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type ChooseSessionApiV1DemoSessionPostError = ChooseSessionApiV1DemoSessionPostErrors[keyof ChooseSessionApiV1DemoSessionPostErrors];
@@ -1326,9 +1332,9 @@ export type LibraryApiV1DocumentsGetData = {
 
 export type LibraryApiV1DocumentsGetErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type LibraryApiV1DocumentsGetError = LibraryApiV1DocumentsGetErrors[keyof LibraryApiV1DocumentsGetErrors];
@@ -1354,6 +1360,15 @@ export type SubmitDocumentApiV1DocumentsPostData = {
     url: '/api/v1/documents';
 };
 
+export type SubmitDocumentApiV1DocumentsPostErrors = {
+    /**
+     * Request failed before any event stream started.
+     */
+    default: RequestProblem;
+};
+
+export type SubmitDocumentApiV1DocumentsPostError = SubmitDocumentApiV1DocumentsPostErrors[keyof SubmitDocumentApiV1DocumentsPostErrors];
+
 export type SubmitDocumentApiV1DocumentsPostResponses = {
     /**
      * Successful Response
@@ -1377,9 +1392,9 @@ export type FileApiV1DocumentsDocumentIdFileGetData = {
 
 export type FileApiV1DocumentsDocumentIdFileGetErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type FileApiV1DocumentsDocumentIdFileGetError = FileApiV1DocumentsDocumentIdFileGetErrors[keyof FileApiV1DocumentsDocumentIdFileGetErrors];
@@ -1405,9 +1420,9 @@ export type ImportStatusApiV1DocumentsDocumentIdStatusGetData = {
 
 export type ImportStatusApiV1DocumentsDocumentIdStatusGetErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type ImportStatusApiV1DocumentsDocumentIdStatusGetError = ImportStatusApiV1DocumentsDocumentIdStatusGetErrors[keyof ImportStatusApiV1DocumentsDocumentIdStatusGetErrors];
@@ -1435,9 +1450,9 @@ export type VersionsApiV1DocumentsDocumentIdVersionsGetData = {
 
 export type VersionsApiV1DocumentsDocumentIdVersionsGetErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type VersionsApiV1DocumentsDocumentIdVersionsGetError = VersionsApiV1DocumentsDocumentIdVersionsGetErrors[keyof VersionsApiV1DocumentsDocumentIdVersionsGetErrors];
@@ -1467,9 +1482,9 @@ export type PublicSampleApiV1EvalsAnswersCaseIdGetData = {
 
 export type PublicSampleApiV1EvalsAnswersCaseIdGetErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type PublicSampleApiV1EvalsAnswersCaseIdGetError = PublicSampleApiV1EvalsAnswersCaseIdGetErrors[keyof PublicSampleApiV1EvalsAnswersCaseIdGetErrors];
@@ -1490,6 +1505,15 @@ export type PublicEvaluationApiV1EvalsLatestGetData = {
     url: '/api/v1/evals/latest';
 };
 
+export type PublicEvaluationApiV1EvalsLatestGetErrors = {
+    /**
+     * Request failed before any event stream started.
+     */
+    default: RequestProblem;
+};
+
+export type PublicEvaluationApiV1EvalsLatestGetError = PublicEvaluationApiV1EvalsLatestGetErrors[keyof PublicEvaluationApiV1EvalsLatestGetErrors];
+
 export type PublicEvaluationApiV1EvalsLatestGetResponses = {
     /**
      * Successful Response
@@ -1505,6 +1529,15 @@ export type HealthApiV1HealthGetData = {
     query?: never;
     url: '/api/v1/health';
 };
+
+export type HealthApiV1HealthGetErrors = {
+    /**
+     * Request failed before any event stream started.
+     */
+    default: RequestProblem;
+};
+
+export type HealthApiV1HealthGetError = HealthApiV1HealthGetErrors[keyof HealthApiV1HealthGetErrors];
 
 export type HealthApiV1HealthGetResponses = {
     /**
@@ -1526,6 +1559,15 @@ export type RecentImportsApiV1ImportsGetData = {
     url: '/api/v1/imports';
 };
 
+export type RecentImportsApiV1ImportsGetErrors = {
+    /**
+     * Request failed before any event stream started.
+     */
+    default: RequestProblem;
+};
+
+export type RecentImportsApiV1ImportsGetError = RecentImportsApiV1ImportsGetErrors[keyof RecentImportsApiV1ImportsGetErrors];
+
 export type RecentImportsApiV1ImportsGetResponses = {
     /**
      * Response Recent Imports Api V1 Imports Get
@@ -1546,9 +1588,9 @@ export type AnswerApiV1QueryPostData = {
 
 export type AnswerApiV1QueryPostErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type AnswerApiV1QueryPostError = AnswerApiV1QueryPostErrors[keyof AnswerApiV1QueryPostErrors];
@@ -1576,9 +1618,9 @@ export type StreamApiV1QueryStreamPostData = {
 
 export type StreamApiV1QueryStreamPostErrors = {
     /**
-     * Validation Error
+     * Request failed before any event stream started.
      */
-    422: HttpValidationError;
+    default: RequestProblem;
 };
 
 export type StreamApiV1QueryStreamPostError = StreamApiV1QueryStreamPostErrors[keyof StreamApiV1QueryStreamPostErrors];

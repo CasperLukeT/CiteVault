@@ -14,6 +14,7 @@ export type Durations = Partial<Record<Step["node"], number>>;
 export type Inspection = {
   result: z.output<typeof zAnswer>;
   trace: SearchTrace;
+  traceId?: string | undefined;
   review?: z.output<typeof zReview> | null | undefined;
   durations?: Durations;
 };
@@ -73,6 +74,7 @@ export async function readInspection(
   validate?: (trace: SearchTrace) => void,
 ): Promise<Inspection> {
   let trace: SearchTrace | undefined;
+  let traceId: string | undefined;
   let result: Inspection["result"] | undefined;
   let review: Inspection["review"];
   let sources: string[] | undefined;
@@ -95,6 +97,7 @@ export async function readInspection(
         if (trace || result) throw new Error("Unexpected retrieval trace.");
         validate?.(event.trace);
         trace = event.trace;
+        traceId = event.trace_id ?? undefined;
         break;
       case "sources": {
         if (
@@ -156,5 +159,5 @@ export async function readInspection(
     throw new Interrupted(
       "The connection closed before the answer was confirmed.",
     );
-  return { trace, result, review, durations };
+  return { trace, traceId, result, review, durations };
 }

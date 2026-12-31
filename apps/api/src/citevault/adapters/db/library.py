@@ -19,7 +19,11 @@ _PASSAGE_COLUMNS = f"""
 """
 _SCOPE = """
     (CAST(:family AS text) IS NULL OR d.family_key = :family)
-    AND ((CAST(:version AS integer) IS NULL AND d.status = 'active') OR d.version = :version)
+    AND (
+        (CAST(:version AS integer) IS NULL AND
+            (d.status='active' OR (:history AND d.status='superseded')))
+        OR d.version = :version
+    )
 """
 
 
@@ -81,6 +85,7 @@ async def keyword_search(
     version: int | None,
     limit: int = 25,
     cover_density: bool = False,
+    include_superseded: bool = False,
 ) -> list[PassageMatch]:
     # Reuse PostgreSQL's lexemes so punctuation cannot inject query operators.
     rank_function = "ts_rank_cd" if cover_density else "ts_rank"
@@ -101,7 +106,13 @@ async def keyword_search(
             ORDER BY fts_score DESC, d.family_key, d.version DESC, s.ordinal, p.ordinal
             LIMIT :limit
         """),
-        {"question": question, "family": family, "version": version, "limit": limit},
+        {
+            "question": question,
+            "family": family,
+            "version": version,
+            "limit": limit,
+            "history": include_superseded,
+        },
     )
     return [_passage(row) for row in result.mappings()]
 
@@ -113,6 +124,7 @@ async def dense_search(
     family: str | None,
     version: int | None,
     limit: int = 25,
+    include_superseded: bool = False,
 ) -> list[PassageMatch]:
     # Exact cosine distance is the reference for a library of this size.
     result = await conn.execute(
@@ -130,6 +142,7 @@ async def dense_search(
         {
             "model": MODEL,
             "values": list(vector),
+            "history": include_superseded,
             "family": family,
             "version": version,
             "limit": limit,
@@ -139,7 +152,12 @@ async def dense_search(
 
 
 async def parent_passages(
-    conn: AsyncConnection, sections: set[UUID], *, family: str | None, version: int | None
+    conn: AsyncConnection,
+    sections: set[UUID],
+    *,
+    family: str | None,
+    version: int | None,
+    include_superseded: bool = False,
 ) -> dict[UUID, list[PassageMatch]]:
     if not sections:
         return {}
@@ -151,10 +169,38 @@ async def parent_passages(
         WHERE p.section_id=ANY(CAST(:sections AS uuid[])) AND {_SCOPE}
         ORDER BY s.id,p.ordinal
     """),
-        {"sections": list(sections), "family": family, "version": version},
+        {
+            "sections": list(sections),
+            "family": family,
+            "version": version,
+            "history": include_superseded,
+        },
     )
     result: dict[UUID, list[PassageMatch]] = {}
     for row in rows.mappings():
         match = _passage(row)
         result.setdefault(match.section_id, []).append(match)
     return result
+
+
+async def policy_section(
+    conn: AsyncConnection, document_id: UUID, section_query: str
+) -> list[PassageMatch]:
+    """An exact path takes precedence. A repeated heading is ambiguous across split sections."""
+    rows = (
+        await conn.execute(
+            text("""
+        SELECT s.id,s.section_path FROM sections s
+        WHERE s.document_id=:doc
+          AND (s.section_path=:query OR lower(s.heading)=lower(:query))
+        ORDER BY (s.section_path=:query) DESC,s.ordinal
+        LIMIT 2
+    """),
+            {"doc": document_id, "query": section_query},
+        )
+    ).all()
+    if not rows or (len(rows) > 1 and rows[0].section_path != section_query):
+        return []
+    key = rows[0].id
+    groups = await parent_passages(conn, {key}, family=None, version=None, include_superseded=True)
+    return groups.get(key, [])

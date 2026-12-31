@@ -83,6 +83,10 @@ async function send(
   expected?: Persona,
   external = false,
 ): Promise<Response> {
+  // React can subscribe, unsubscribe, then subscribe again in one turn.
+  // Drop the abandoned query before it can create a session or use search quota.
+  await Promise.resolve();
+  signal.throwIfAborted();
   const headers = new Headers();
   if (external) headers.set("X-CiteVault-External-Processing", "allow");
   if (expected) headers.set("X-CiteVault-Expected-Persona", expected);
@@ -95,6 +99,24 @@ async function send(
   const response = await fetch(url, options);
   if (response.status === 401 || response.status === 409)
     throw new SessionChanged();
+  if (response.status === 429) {
+    const wait = Number(response.headers.get("Retry-After"));
+    if (Number.isInteger(wait) && wait > 0 && wait <= 60)
+      throw new Interrupted(
+        "Too many searches. Try again in " +
+          wait +
+          (wait === 1 ? " second." : " seconds."),
+      );
+    throw new Interrupted(
+      external
+        ? "The daily limit for live searches has been reached."
+        : "Search is busy. Please try again shortly.",
+    );
+  }
+  if (external && !response.ok)
+    throw new Interrupted(
+      "Live search is unavailable. You can still search locally.",
+    );
   if (!response.ok) throw new Error("Unable to load policy data.");
   return response;
 }
@@ -104,6 +126,14 @@ async function json(...params: Parameters<typeof send>): Promise<unknown> {
 }
 
 export class SessionChanged extends Error {}
+
+export class LibraryChanged extends Interrupted {
+  constructor() {
+    super(
+      "A source does not match your policy library. Check the latest editions.",
+    );
+  }
+}
 
 const access = { employee: 0, manager: 1, hr_security: 2 } satisfies Record<
   Persona,
@@ -128,10 +158,25 @@ export async function openLibrary(
   signal: AbortSignal,
 ): Promise<Recording> {
   if (replay) {
-    const snapshot = replayData.parse(
-      await json(basePath + "/demo/" + persona + ".json", signal),
-    );
-    return validateLibrary(snapshot, persona);
+    const data = await json(basePath + "/demo/" + persona + ".json", signal);
+    try {
+      // Check the whole persona bundle before it enters the cache. Retrying
+      // a rejected bundle must fetch fresh bytes, not reuse the bad answer.
+      const snapshot = validateLibrary(replayData.parse(data), persona);
+      for (const example of scenarios) {
+        replayAnswer(snapshot, example);
+        if (example.request.scope?.mode === "compare")
+          replayAnswer(snapshot, {
+            ...example,
+            request: { ...example.request, omit_earlier_evidence: true },
+          });
+      }
+      return snapshot;
+    } catch {
+      throw new Interrupted(
+        "The recorded answers failed their evidence checks.",
+      );
+    }
   }
   const session = zDemoSession.parse(
     await json(api + "/demo/session", signal, { persona }),
@@ -212,9 +257,9 @@ function validateTrace(
     for (const { source, selected } of branch.passages) {
       const doc = source.document;
       const item = documents.get(doc.id);
+      if (!item || JSON.stringify(item) !== JSON.stringify(doc))
+        throw new LibraryChanged();
       if (
-        !item ||
-        JSON.stringify(item) !== JSON.stringify(doc) ||
         (scope?.family && doc.family !== scope.family) ||
         (branch.version === null
           ? doc.status !== "active"

@@ -2,6 +2,31 @@ import { expect, test } from "@playwright/test";
 
 const local = !!process.env.CITEVAULT_TEST_LIVE;
 
+if (local) {
+  test("opening a workspace creates one session and spends one search", async ({
+    page,
+  }) => {
+    const calls: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST") {
+        const path = new URL(request.url()).pathname;
+        if (path.startsWith("/api/v1/")) calls.push(path);
+      }
+    });
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    expect(calls).toEqual(["/api/v1/demo/session", "/api/v1/query/stream"]);
+    await page.getByLabel("Demo persona").selectOption("manager");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    expect(calls).toEqual([
+      "/api/v1/demo/session",
+      "/api/v1/query/stream",
+      "/api/v1/demo/session",
+      "/api/v1/query/stream",
+    ]);
+  });
+}
+
 test("discard a delayed HR response after a switch to Employee", async ({
   page,
   isMobile,
@@ -117,5 +142,50 @@ if (local) {
     await page.unroute("**/api/v1/query/stream");
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Partial evidence")).toBeVisible();
+  });
+}
+
+if (local) {
+  test("a daily limit offers local evidence without another provider request", async ({
+    page,
+  }) => {
+    let attempts = 0;
+    await page.route("**/api/v1/demo/capabilities", (route) =>
+      route.fulfill({
+        json: { live: true, upload: false, upload_embeddings: false },
+      }),
+    );
+    await page.route(/\/api\/v1\/query\/stream\?live=true$/, async (route) => {
+      attempts++;
+      expect(route.request().headers()["x-citevault-external-processing"]).toBe(
+        "allow",
+      );
+      await route.fulfill({
+        status: 429,
+        json: { detail: "Daily allowance exhausted." },
+      });
+    });
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    await page
+      .getByLabel("Ask about a policy")
+      .fill("What is the current monthly remote-work allowance?");
+    const consent = page.getByLabel(/Send this question/);
+    await consent.check();
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(
+      page.getByText("The daily limit for live searches has been reached."),
+    ).toBeVisible();
+    await expect(consent).not.toBeChecked();
+    const localSearch = page.waitForRequest(/\/api\/v1\/query\/stream$/);
+    await page.getByRole("button", { name: "Use local search" }).click();
+    expect(
+      (await localSearch).headers()["x-citevault-external-processing"],
+    ).toBeUndefined();
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    await expect(page.locator(".figure")).toContainText("$300");
+    await page.getByRole("button", { name: /Retrieval X-Ray/ }).click();
+    await expect(page.locator(".trace-id code")).toHaveText(/^[0-9a-f-]{36}$/);
+    expect(attempts).toBe(1);
   });
 }

@@ -324,6 +324,15 @@ html:has(.trace-modal[open]) {
   gap: 7px;
   flex-wrap: wrap;
 }
+.trace-id {
+  min-width: 0;
+  width: 100%;
+}
+.trace-id code {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 .trace-empty {
   padding: 30px 0;
   font-size: 15px;

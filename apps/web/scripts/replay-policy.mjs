@@ -1,0 +1,54 @@
+import { createHash } from "node:crypto";
+import { glob, readFile, writeFile } from "node:fs/promises";
+
+// GitHub Pages serves static HTML. Hash this build's inline Next.js bootstrap
+// bytes individually so the replay never needs a shared nonce or unsafe-eval.
+function constrain(html) {
+  const scriptHashes = new Set();
+  const scripts = [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gis)];
+  if (scripts.length !== (html.match(/<script\b/gi) ?? []).length)
+    throw new Error("Unrecognized script in generated HTML.");
+  for (const [, attributes, body] of scripts) {
+    if (/\bsrc\s*=/i.test(attributes)) {
+      if (body.trim())
+        throw new Error("Unexpected content in external script.");
+      continue;
+    }
+    const normalized = body.replace(/\r\n?/g, "\n");
+    const sha = createHash("sha256").update(normalized).digest("base64");
+    scriptHashes.add("'sha256-" + sha + "'");
+  }
+  if (!scriptHashes.size) throw new Error("Missing inline bootstrap scripts.");
+  const policy = [
+    "default-src 'none'",
+    "script-src 'self' " + [...scriptHashes].join(" "),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self' data: blob:",
+    "worker-src 'self'",
+    "connect-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'",
+  ].join("; ");
+  const start = /<head><meta charset="utf-8"\s*\/?>/i;
+  if (!start.test(html) || /http-equiv="Content-Security-Policy"/i.test(html))
+    throw new Error("Unexpected static export header.");
+  return html.replace(
+    start,
+    '$&<meta name="referrer" content="no-referrer"/><meta http-equiv="Content-Security-Policy" content="' +
+      policy +
+      '"/>',
+  );
+}
+
+if (process.env.CITEVAULT_REPLAY === "1") {
+  let count = 0;
+  for await (const path of glob("out/**/*.html")) {
+    const html = await readFile(path, "utf8");
+    await writeFile(path, constrain(html));
+    count++;
+  }
+  if (!count) throw new Error("No replay pages found.");
+  console.log("Set content security policy on %d exported pages.", count);
+}
