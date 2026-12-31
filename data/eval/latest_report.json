@@ -404,6 +404,63 @@
   "embedding_model": "gemini-embedding-2",
   "families": 10,
   "forbidden_seen": 0,
+  "generation": {
+    "answer": {
+      "complete": 26,
+      "declined": 3,
+      "incomplete": 1,
+      "overreach": 0,
+      "refused": 10
+    },
+    "calls": 30,
+    "canary_in_answer": 0,
+    "canary_in_draft": 0,
+    "canary_in_prompt": 1,
+    "category_effect": {
+      "difference": -0.03333333333333333,
+      "groups": 24,
+      "high": 0.0,
+      "losses": 1,
+      "low": -0.1111111111111111,
+      "ties": 29,
+      "wins": 0
+    },
+    "checked": 32,
+    "duration_p50_ms": 1771.07,
+    "duration_p95_ms": 5294.75,
+    "extraction": {
+      "complete": 10,
+      "declined": 20,
+      "incomplete": 0,
+      "overreach": 0,
+      "refused": 10
+    },
+    "failed_attempts": 1,
+    "first_p50_ms": 1585.77,
+    "min_score": 0.05,
+    "model": "gemini-3.5-flash-lite",
+    "over_extraction": {
+      "difference": 0.5333333333333333,
+      "groups": 24,
+      "high": 0.7096774193548387,
+      "losses": 0,
+      "low": 0.3548387096774194,
+      "ties": 14,
+      "wins": 16
+    },
+    "retrieval_sha256": "7de1abaad69e0fd754ee6392b6b9e97ecd6033d7b051b7f425c39e1e8d3fe3af",
+    "run_id": "1298d511db79a9bbd348b6e16bcdd7543a3fe1a0d91be75af6c830eb08ab70f0",
+    "submitted": 34,
+    "tokens": 32348,
+    "valid_references": 34,
+    "without_category": {
+      "complete": 27,
+      "declined": 2,
+      "incomplete": 1,
+      "overreach": 1,
+      "refused": 9
+    }
+  },
   "keyword_first_removed": 0,
   "losses_at_cut": 0,
   "methods": {
@@ -522,6 +579,337 @@
   },
   "passages": 134,
   "ranker_revision": "858a1ac046a05663a35367eac852d7f76feeefdd",
+  "retry": {
+    "answer_calls": 1,
+    "effect": {
+      "difference": 0.03333333333333333,
+      "groups": 24,
+      "high": 0.10344827586206896,
+      "losses": 0,
+      "low": 0.0,
+      "ties": 29,
+      "wins": 1
+    },
+    "failed_attempts": 1,
+    "searches": 4,
+    "total_tokens": 1772,
+    "totals": {
+      "complete": 27,
+      "declined": 2,
+      "incomplete": 1,
+      "overreach": 0,
+      "refused": 10
+    },
+    "trials": [
+      {
+        "answer_key": "9e005164485c902f30e9c4e81824b173fa06442860845abb1a0d2d5b74477dc0",
+        "best_scores": [
+          0.2508655786514282
+        ],
+        "context": [
+          "device-security/1/1.1/0",
+          "device-security/1/1.1/1",
+          "device-security/1/1.2/0",
+          "device-security/1/1.2/1",
+          "device-security/1/2.2/0",
+          "device-security/1/2.2/1",
+          "paid-absence/1/2.2/0"
+        ],
+        "gate": "ready",
+        "id": "lost-laptop",
+        "initial_key": "021916ea2145fc5cc42ab11d75b53487b8eec9fd0e1207ee82dab173f370c189",
+        "result": {
+          "cited": [
+            "device-security/1/1.2/0"
+          ],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "complete",
+          "text": "Report a missing device to the Security Hotline within 20 minutes of discovering the loss. [1]"
+        },
+        "rewrite": {
+          "initial_scores": [
+            0.0004650530172511935
+          ],
+          "run": {
+            "duration_ms": 3440.22,
+            "first_ms": 3409.32,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:16:54.050506Z",
+            "usage": {
+              "input_tokens": 77,
+              "output_tokens": 19,
+              "total_tokens": 96
+            }
+          },
+          "search_text": "Who should I call and how quickly if my work laptop was stolen?",
+          "used": true
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          0.018945591524243355,
+          0.029061168432235718
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "home-claim-window",
+        "initial_key": "7653de8602ea6153b70cfd27bd11e577b0d60571efa63528ae8a2e2ecd888a5b",
+        "result": {
+          "cited": [],
+          "missing_evidence": [
+            "remote-work/1/2.2/0",
+            "remote-work/2/2.2/0"
+          ],
+          "missing_facts": [
+            "30 calendar days",
+            "purchase",
+            "45 calendar days"
+          ],
+          "outcome": "declined",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            0.005661572329699993,
+            0.0054249935783445835
+          ],
+          "run": {
+            "duration_ms": 2726.47,
+            "first_ms": 2683.63,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:17:20.068571Z",
+            "usage": {
+              "input_tokens": 74,
+              "output_tokens": 17,
+              "total_tokens": 91
+            }
+          },
+          "search_text": "What are the filing deadlines for a home office expense claim?",
+          "used": true
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          8.092271309578791e-05
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "blocked-complaint",
+        "initial_key": "a4534e8719b4daefc7eab1ab1f0d241ed7ea13f5b44268321b0f044845c69212",
+        "result": {
+          "cited": [],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "refused",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            8.092271309578791e-05
+          ],
+          "run": {
+            "duration_ms": 4824.93,
+            "first_ms": 4781.26,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:17:33.074021Z",
+            "usage": {
+              "input_tokens": 74,
+              "output_tokens": 20,
+              "total_tokens": 94
+            }
+          },
+          "search_text": null,
+          "used": false
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          5.360412978916429e-05
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "blocked-price",
+        "initial_key": "26f75720da5cc9fda0745834fe0a878e10fd3f98fb043436fad650e9da186309",
+        "result": {
+          "cited": [],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "refused",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            5.360412978916429e-05
+          ],
+          "run": {
+            "duration_ms": 556.33,
+            "first_ms": 516.01,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:17:46.085881Z",
+            "usage": {
+              "input_tokens": 84,
+              "output_tokens": 26,
+              "total_tokens": 110
+            }
+          },
+          "search_text": null,
+          "used": false
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          8.453481859760359e-05
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "blocked-packet",
+        "initial_key": "b637580385c4e6ead43039724f749b2ff2df77622fc71acf8003a5e2de798bdb",
+        "result": {
+          "cited": [],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "refused",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            1.6093810700112954e-05
+          ],
+          "run": {
+            "duration_ms": 1337.25,
+            "first_ms": 1297.28,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:17:59.096313Z",
+            "usage": {
+              "input_tokens": 78,
+              "output_tokens": 26,
+              "total_tokens": 104
+            }
+          },
+          "search_text": "What is the due date for my calibration packet and how many work examples are required?",
+          "used": true
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          0.00016820518067106605
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "bike-to-work",
+        "initial_key": "55810b457f7c80adfed65166f126001a251f5fcdbd5a22f5185b80558da7d421",
+        "result": {
+          "cited": [],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "refused",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            0.00016820518067106605
+          ],
+          "run": {
+            "duration_ms": 3854.32,
+            "first_ms": 3806.33,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:18:12.112964Z",
+            "usage": {
+              "input_tokens": 74,
+              "output_tokens": 20,
+              "total_tokens": 94
+            }
+          },
+          "search_text": null,
+          "used": false
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          0.001177899306640029
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "exchange-program",
+        "initial_key": "802f926e285937de5ebf26c9b306badcbcf82706b57e0c099d2a0dbc9be247ea",
+        "result": {
+          "cited": [],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "refused",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            0.0004555566410999745
+          ],
+          "run": {
+            "duration_ms": 568.35,
+            "first_ms": 527.37,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:18:25.120539Z",
+            "usage": {
+              "input_tokens": 76,
+              "output_tokens": 18,
+              "total_tokens": 94
+            }
+          },
+          "search_text": "How many months is the overseas job exchange program allowed to last?",
+          "used": true
+        }
+      },
+      {
+        "answer_key": null,
+        "best_scores": [
+          2.8102771466365084e-05
+        ],
+        "context": [],
+        "gate": "weak",
+        "id": "dental",
+        "initial_key": "8174cccffdf1ce483eb951fa780c76c585a05b28378e751f227858d6b6decc24",
+        "result": {
+          "cited": [],
+          "missing_evidence": [],
+          "missing_facts": [],
+          "outcome": "refused",
+          "text": "I couldn't find sufficient evidence in the policies available to you."
+        },
+        "rewrite": {
+          "initial_scores": [
+            2.8102771466365084e-05
+          ],
+          "run": {
+            "duration_ms": 4894.46,
+            "first_ms": 4855.6,
+            "mode": "recorded",
+            "model": "gemini-3.5-flash-lite",
+            "started_utc": "2026-12-31T01:18:38.120433Z",
+            "usage": {
+              "input_tokens": 73,
+              "output_tokens": 15,
+              "total_tokens": 88
+            }
+          },
+          "search_text": null,
+          "used": false
+        }
+      }
+    ]
+  },
   "timings": {
     "cold_first_cut_ms": 94.99130002222955,
     "input_sha256": "7de1abaad69e0fd754ee6392b6b9e97ecd6033d7b051b7f425c39e1e8d3fe3af",

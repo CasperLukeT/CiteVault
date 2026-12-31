@@ -9,8 +9,10 @@ from httpx import ASGITransport, AsyncClient
 from citevault.domain.events import (
     DoneEvent,
     Event,
+    SourcesEvent,
     StepEvent,
     StreamEvent,
+    TokenEvent,
     TraceEvent,
     VerificationEvent,
 )
@@ -173,11 +175,22 @@ async def streamed(api: AsyncClient, request: Question) -> list[Event]:
     ]
     assert isinstance(events[-1], DoneEvent)
     assert isinstance(events[-2], VerificationEvent)
-    assert [
+    nodes = [
         event.node
         for event in events
         if isinstance(event, StepEvent) and event.status == "completed"
-    ] == ["retrieve", "rerank", "verify"]
+    ]
+    review = events[-2].review
+    assert review
+    if review.response:
+        assert nodes == ["retrieve", "rerank", "generate", "verify"]
+        [sent] = [e.passages for e in events if isinstance(e, SourcesEvent)]
+        assert sent == review.submitted_sources
+        assert all(1 <= e.source_slot <= len(sent) for e in events if isinstance(e, TokenEvent))
+        assert review.response.mode == "recorded"
+    else:
+        assert nodes == ["retrieve", "rerank", "verify"]
+        assert not any(isinstance(e, (SourcesEvent, TokenEvent)) for e in events)
     return events
 
 
@@ -190,6 +203,11 @@ async def test_stream_traces_scope_rank_and_selection(api: AsyncClient) -> None:
         [trace] = [e.trace for e in events if isinstance(e, TraceEvent)]
         [answer] = [e.result for e in events if isinstance(e, VerificationEvent)]
         assert trace.embedding == "recorded"
+        assert isinstance(events[-2], VerificationEvent)
+        assert events[-2].review and events[-2].review.response
+        if not omit:
+            assert events[-2].review.answer_origin == "calculation"
+            assert len([e for e in events if isinstance(e, TokenEvent)]) == 2
         assert [branch.version for branch in trace.ranking] == [1, 2]
         assert trace.ranking[0].omitted == omit
         assert bool(trace.ranking[0].passages) != omit

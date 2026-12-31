@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.library import documents
 from citevault.adapters.db.session import engine_for, read_scope
+from citevault.adapters.llm.recordings import Recordings
 from citevault.adapters.parsing import parse_public_source
 from citevault.application.query import inspect_query
 from citevault.core.config import ROOT, AppSettings
@@ -78,6 +79,8 @@ def check_evidence(
     answer: Inspection, visible: list[Document], parsed: dict[UUID, ParsedFile]
 ) -> None:
     sources = [item.source for item in answer.result.evidence]
+    if answer.review and answer.review.verification:
+        sources.extend(item.source for item in answer.review.verification.answer.evidence)
     sources.extend(p.source for branch in answer.trace.ranking for p in branch.passages)
     if answer.trace.embedding != "recorded":
         raise ValueError("A guided query requires a recorded vector")
@@ -102,6 +105,7 @@ def check_evidence(
 
 
 async def export_replays(engine: AsyncEngine, directory: Path) -> None:
+    records = await asyncio.to_thread(Recordings.load)
     library = {e.document_id: e for e in editions()}
     files = {key: source(e) for key, e in library.items()}
     parsed = {
@@ -119,7 +123,7 @@ async def export_replays(engine: AsyncEngine, directory: Path) -> None:
             comparisons = [False, True] if isinstance(example.request.scope, Compare) else [False]
             for omit in comparisons:
                 request = example.request.model_copy(update={"omit_earlier_evidence": omit})
-                answer = await inspect_query(engine, role, request)
+                answer = await inspect_query(engine, role, request, records=records)
                 check_evidence(answer, visible, parsed)
                 key = example.slug + ("-partial" if omit else "")
                 exports[key] = {

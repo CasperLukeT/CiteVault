@@ -1,6 +1,7 @@
 """Google Gen AI adapter. Never pass provider exception bodies to clients or logs."""
 
 import asyncio
+import json
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from time import monotonic
@@ -10,6 +11,7 @@ from google.genai import errors, types
 
 from citevault.core.config import GeminiSettings
 from citevault.domain.embedding import DIMENSIONS, MODEL, EmbeddingInput, Vector, normalize
+from citevault.domain.generation import Delta, Prompt, Usage
 
 
 class ProviderUnavailable(Exception):
@@ -44,9 +46,56 @@ class RequestPacer:
 
 
 class GeminiProvider:
-    def __init__(self, client: genai.Client, interval: float) -> None:
+    def __init__(
+        self, client: genai.Client, interval: float, generation_interval: float = 13
+    ) -> None:
         self.client = client
         self.embedding_pacer = RequestPacer(interval)
+        self.generation_pacer = RequestPacer(generation_interval)
+
+    async def generate(self, prompt: Prompt) -> AsyncIterator[Delta]:
+        await self.generation_pacer.wait()
+        yield Delta("", ready=True)
+        try:
+            response = await self.client.aio.models.generate_content_stream(
+                model=prompt.model,
+                contents=prompt.payload,
+                config=types.GenerateContentConfig(
+                    system_instruction=prompt.system,
+                    max_output_tokens=prompt.max_tokens,
+                    response_mime_type="application/json",
+                    response_json_schema=json.loads(prompt.output_schema),
+                    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+                ),
+            )
+            try:
+                async for chunk in response:
+                    metadata = chunk.usage_metadata
+                    usage = (
+                        Usage(
+                            input_tokens=metadata.prompt_token_count or 0,
+                            output_tokens=metadata.candidates_token_count or 0,
+                            total_tokens=metadata.total_token_count or 0,
+                        )
+                        if metadata
+                        else None
+                    )
+                    candidate = chunk.candidates[0] if chunk.candidates else None
+                    stop = (
+                        candidate.finish_reason.value
+                        if candidate and candidate.finish_reason
+                        else None
+                    )
+                    yield Delta(chunk.text or "", chunk.model_version, usage, stop)
+            finally:
+                if hasattr(response, "aclose"):
+                    await response.aclose()
+        except errors.APIError as exc:
+            if exc.code == 429:
+                self.generation_pacer.defer(65)
+            raise ProviderUnavailable(exc.code) from None
+        except Exception:
+            raise ProviderUnavailable() from None
 
     async def embed(self, batch: Sequence[EmbeddingInput]) -> list[Vector]:
         if not batch:
@@ -87,7 +136,7 @@ async def open_gemini(settings: GeminiSettings) -> AsyncIterator[GeminiProvider]
         ),
     )
     try:
-        yield GeminiProvider(client, settings.embedding_interval)
+        yield GeminiProvider(client, settings.embedding_interval, settings.generation_interval)
     finally:
         await client.aio.aclose()
         client.close()

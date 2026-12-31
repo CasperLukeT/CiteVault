@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { zEvidence, zPersona, zStudySummary } from "./generated/zod.gen";
+import {
+  zEvidence,
+  zPassageMatch,
+  zPersona,
+  zStudySummary,
+  zAnswerCase,
+} from "./generated/zod.gen";
 import { basePath } from "./policy";
 
 const firstPassage = z.object({
@@ -29,12 +35,62 @@ const entry = z.object({
 
 const study = z.object({
   summary: zStudySummary,
+  answers: z.array(zAnswerCase),
+  citations: z.record(z.string(), zPassageMatch),
   passages: z.record(z.string(), firstPassage),
   cases: z.array(entry).nonempty(),
 });
 export type Study = z.output<typeof study>;
 export type StudyCase = z.output<typeof entry>;
 export type Summary = Study["summary"];
+export type Sample = Study["answers"][number];
+
+function validateAnswers({ answers, summary, cases }: Study) {
+  const { generation, retry } = summary;
+  const trials = new Map(retry.trials.map((t) => [t.id, t]));
+  const applied = answers.map((a) => trials.get(a.id)?.result ?? a.answer);
+  if (
+    answers.length !== cases.length ||
+    generation.retrieval_sha256 !== summary.timings.input_sha256 ||
+    answers.some(
+      (a, i) =>
+        a.id !== cases[i]?.id ||
+        a.checked > a.valid_references ||
+        a.valid_references > a.submitted,
+    ) ||
+    answers.filter((a) => a.run).length !== generation.calls ||
+    trials.size !== retry.trials.length ||
+    retry.trials.some(
+      (t) => !answers.find((a) => a.id === t.id && a.gate === "weak"),
+    ) ||
+    retry.searches !== retry.trials.filter((t) => t.rewrite.used).length ||
+    retry.answer_calls !== retry.trials.filter((t) => t.answer_key).length
+  )
+    throw new Error("The answer cases do not match this retrieval run.");
+  for (const key of ["submitted", "valid_references", "checked"] as const) {
+    if (generation[key] !== answers.reduce((total, row) => total + row[key], 0))
+      throw new Error("The citation totals differ.");
+  }
+  for (const [scores, totals] of [
+    [applied, retry.totals],
+    [answers.map((a) => a.answer), generation.answer],
+    [answers.map((a) => a.extraction), generation.extraction],
+    [answers.map((a) => a.without_category), generation.without_category],
+  ] as const) {
+    for (const outcome of [
+      "complete",
+      "declined",
+      "refused",
+      "overreach",
+      "incomplete",
+    ] as const) {
+      if (
+        scores.filter((s) => s.outcome === outcome).length !== totals[outcome]
+      )
+        throw new Error("The answer outcomes differ.");
+    }
+  }
+}
 
 export const methods = [
   ["fts", "Keyword"],
@@ -52,6 +108,38 @@ export function methodKey(key: string, expand: boolean) {
 
 export function parseStudy(payload: unknown): Study {
   const data = study.parse(payload);
+  validateAnswers(data);
+  const scores = [
+    ...data.answers.flatMap((row) => [
+      row.answer,
+      row.without_category,
+      row.extraction,
+    ]),
+    ...data.summary.retry.trials.map((t) => t.result),
+  ];
+  for (const score of scores) {
+    const ids = new Set(
+      Array.from(score.text.matchAll(/\[(\d+)\]/g), (m) => Number(m[1])),
+    );
+    if (
+      ids.size !== score.cited.length ||
+      score.cited.some((key, i) => {
+        const source = data.citations[key];
+        return (
+          !ids.has(i + 1) ||
+          !source ||
+          key !==
+            [
+              source.document.family,
+              source.document.version,
+              source.section_path,
+              source.ordinal,
+            ].join("/")
+        );
+      })
+    )
+      throw new Error("Missing or mismatched answer citation.");
+  }
   const { summary, cases } = data;
   if (
     summary.total !== cases.length ||

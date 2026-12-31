@@ -1,0 +1,138 @@
+.checks-dialog {
+  margin: auto;
+  width: min(94vw, 560px);
+  max-height: min(91dvh, 830px);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 20px 85px #0e201c33;
+  overscroll-behavior: contain;
+}
+.checks-dialog > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  color: var(--deep);
+  font-weight: 600;
+  font-size: 14px;
+  background: var(--paper);
+  padding: 13px 20px 13px 26px;
+  border-bottom: 1px solid var(--rule);
+}
+.checks-dialog header button {
+  margin-left: auto;
+}
+.checks-body {
+  padding: 24px clamp(18px, 4vw, 32px) 28px;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.checks-body p {
+  margin: 8px 0;
+}
+.checks-body h2 {
+  color: var(--ink);
+  font: 500 30px/1.1 var(--serif);
+  letter-spacing: -0.03em;
+}
+.checks-body h3 {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.checks-rule {
+  border-top: 1px solid var(--rule);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+.checks-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  color: var(--muted);
+  line-height: 1.4;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.checks-stats dd {
+  font: 500 16px/1.65 var(--mono);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.checks-body small {
+  display: block;
+  font-size: 12px;
+  margin: 6px 0 16px;
+}
+.checked-claim {
+  background: #fff;
+  padding: 14px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  margin: 12px 0;
+  color: var(--ink);
+}
+.checked-claim > div,
+.checked-claim > div > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--deep);
+  font-size: 12px;
+  justify-content: space-between;
+  font-weight: 540;
+}
+.checked-claim > div > span:last-child {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 11px;
+}
+.checked-claim blockquote {
+  font-family: var(--serif);
+  font-size: 17px;
+  margin: 10px 0;
+  border-left: 2px solid #d5bd85;
+  padding: 0 12px;
+}
+.checked-claim button {
+  font-size: 13px;
+  padding: 4px 0;
+  text-align: left;
+}
+.checks-math {
+  padding: 14px 17px;
+  border-radius: 8px;
+  margin: 16px 0 0;
+  background: var(--wash);
+  color: var(--deep);
+}
+.checks-math span {
+  display: block;
+  font-size: 13px;
+}
+.checks-math strong,
+.checks-math span:last-of-type {
+  font-family: var(--mono);
+  letter-spacing: -0.04em;
+}
+.checks-math strong {
+  font-size: clamp(16px, 4.2vw, 20px);
+  line-height: 1.75;
+  font-weight: 550;
+}
+.check-warning {
+  background: #f8eed8;
+  color: #7a4918;
+  padding: 9px 14px;
+  border-radius: 5px;
+}
+@media (max-width: 390px) {
+  .checks-stats dd {
+    font-size: 14px;
+  }
+  .checks-stats dt {
+    font-size: 11px;
+  }
+}

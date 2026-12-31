@@ -16,7 +16,12 @@ flowchart LR
     Merge --> Rank[Local cross-encoder]
     Rank --> Parent[Expand distinct sections]
     Parent --> Gate[Check scope and evidence]
-    Gate --> UI
+    Gate -->|Exact question and sources| Model[Recorded Gemini or developer opt-in]
+    Gate --> Extract[Independent table extraction]
+    Model --> Review[Check source IDs, excerpts and fields]
+    Review --> Answer[Choose supported result]
+    Extract --> Answer
+    Answer --> UI
     DB --> File[Authorized file bytes]
     File --> View[SHA-256 check and PDF.js]
     View --> UI
@@ -79,11 +84,28 @@ The JSON endpoint, SSE stream and offline exporter all run the same [query pipel
 
 Each persona owns a new query cache. Switching personas aborts pending requests and unmounts the previous answer, document and ranking. The browser also checks the declared persona, edition filters, document identities, selected passage IDs, text, page and coordinates before showing a result. The [browser tests](../apps/web/e2e/persona.spec.ts) deliberately delay an HR response until after the switch to Employee.
 
+## 007 · Make a valid citation necessary and insufficient
+
+We assign source numbers **after** the database has applied role and edition filters. A [structured prompt](../apps/api/src/citevault/rag/prompts.py) includes the original question, policy scope and a bounded set of numbered records. Each record retains its edition and section. Inline instructions and sample attachments are marked untrusted. Gemini has no tools and cannot open a document or choose another role.
+
+The [verifier](../apps/api/src/citevault/rag/verification.py) checks every returned reference against that exact ordered list. A paragraph quote must reproduce the excerpt or a complete sentence within it. Different sentences in the same paragraph can share a citation. Duplicate claims, unsupported numeric spans, mismatched versions and untrusted instructions are excluded. This remains a mechanical check. A paraphrase can reverse a claim or drop a condition while keeping its numbers.
+
+A table statement must copy the complete row. For expense amounts, [independent extraction](../apps/api/src/citevault/rag/evidence.py) validates the requested category, currency and period. The application calculates changes with decimal arithmetic. If a reader removes the first edition, the model may decline. A single supported row can still appear with a partial label. A general allowance cannot establish eligibility for a more specific item. The conservative vocabulary check also rejects some legitimate paraphrases.
+
+The [stream](../apps/api/src/citevault/application/assistance.py) emits one preview event per complete claim that passes preliminary checks. The browser labels drafts and waits for final verification and completion. A dropped connection discards the preview. The [checks panel](../apps/web/src/components/answer-checks.tsx) shows the original generation time, token use, source number, quote and result origin. It distinguishes a recorded call from a new one.
+
+## 008 · Limit the second search
+
+When there is weak evidence, the private developer path may ask for one rewrite. A new search is unnecessary if independent extraction has already verified the figure, there are no selected passages, or a demonstration intentionally removes an edition. The rewrite request contains the question alone. No document text, retrieved scores or tool definitions are provided.
+
+[Validation](../apps/api/src/citevault/rag/rewrite.py) rejects identical output, changed numbers or edition mentions, links and instruction-like text. These checks cannot guarantee identical intent. The rewrite is only a search string. A new read snapshot covers all requested editions, the original question drives the final answer and no rows from the previous snapshot are carried forward. The maximum is two generation calls and two query embeddings, excluding transport retries. The [separate retry experiment](../data/eval/rewrite_report.json) tracks its incremental cost.
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.
 - **Database.** The owner runs migrations, the worker publishes, and `citevault_app` can read scoped data. Row-level security follows the parent document down to the file, section, passage and vector. The role order is Employee → Manager → HR & Security. An unset scope returns no rows. The server is trusted to set the transaction context. Possession of database credentials is outside the protection offered by this design.
 - **Replay.** CI uses a fresh database and a public manifest. Export validates each persona's library, source excerpts and coordinates against the checked-in files. A recorded selection has to match its exact question and version filters. The browser has access to every public recording and example PDF.
-- **Input.** The baseline parser targets the numbered Northstar layout. Scans, handwriting and arbitrary external files are outside this parser's contract. Markdown displays as plain text with no link or image loading. The supplier attachment illustrates safe rendering. Assessing model behavior requires a separate generation test.
+- **Input.** The baseline parser targets the numbered Northstar layout. Scans, handwriting and arbitrary external files are outside this parser's contract. Markdown displays as plain text with no link or image loading. The supplier attachment illustrates safe rendering. The generation study counts how often the marker reached the model and whether it appeared in an answer.
+- **External processing.** The optional live endpoint is for isolated developer use. It requires the server flag, an explicit request header, loopback addresses and a local origin when present. Its request budget is process-local. These checks assume a trusted local machine and no public reverse proxy. The persona picker is unsuitable for an internet-facing service. [Provider setup](../data/fixtures/README.md#private-developer-mode)
 
 [Back to CiteVault](../README.md)

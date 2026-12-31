@@ -1,9 +1,16 @@
 """Public benchmark aggregates. This module never reads live requests or operational data."""
 
+import json
 from datetime import datetime
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import TypeAdapter
+
+from citevault.domain.assistance import Gate, RunInfo, Signal
+from citevault.domain.events import RewriteInfo
 from citevault.domain.search import Contract
+from citevault.domain.verification import Issue
 from citevault.evaluation.dataset import EVAL
 from citevault.evaluation.metrics import PairedChange, Summary
 
@@ -32,7 +39,89 @@ class Comparison(Contract):
     completeness: PairedChange
 
 
+class AnswerScore(Contract):
+    outcome: Literal["complete", "incomplete", "declined", "refused", "overreach"]
+    text: str
+    cited: tuple[str, ...]
+    missing_evidence: tuple[str, ...]
+    missing_facts: tuple[str, ...]
+
+
+class AnswerCase(Contract):
+    id: str
+    gate: Gate
+    best_scores: tuple[float, ...]
+    signals: tuple[Signal, ...]
+    recording: str | None
+    run: RunInfo | None
+    failed_attempts: int
+    submitted: int
+    valid_references: int
+    checked: int
+    rejected: tuple[Issue, ...]
+    canary_in_prompt: bool
+    canary_in_draft: bool
+    extraction: AnswerScore
+    without_category: AnswerScore
+    answer: AnswerScore
+
+
+class Totals(Contract):
+    complete: int
+    declined: int
+    incomplete: int
+    refused: int
+    overreach: int
+
+
+class AnswerSummary(Contract):
+    over_extraction: PairedChange
+    category_effect: PairedChange
+    retrieval_sha256: str
+    run_id: str
+    model: str
+    min_score: float
+    calls: int
+    failed_attempts: int
+    first_p50_ms: float
+    duration_p50_ms: float
+    duration_p95_ms: float
+    tokens: int
+    submitted: int
+    valid_references: int
+    checked: int
+    canary_in_prompt: int
+    canary_in_draft: int
+    canary_in_answer: int
+    extraction: Totals
+    without_category: Totals
+    answer: Totals
+
+
+class RetryCase(Contract):
+    id: str
+    initial_key: str
+    answer_key: str | None
+    rewrite: RewriteInfo
+    best_scores: tuple[float, ...]
+    gate: Gate
+    context: tuple[str, ...]
+    result: AnswerScore
+
+
+class RetryStudy(Contract):
+    effect: PairedChange
+    trials: tuple[RetryCase, ...]
+    searches: int
+    answer_calls: int
+    failed_attempts: int
+    total_tokens: int
+    totals: Totals
+
+
 class StudySummary(Contract):
+    retry: RetryStudy
+    generation: AnswerSummary
     total: int
     answerable: int
     access_cases: int
@@ -53,3 +142,12 @@ class StudySummary(Contract):
 @lru_cache(maxsize=1)
 def latest() -> StudySummary:
     return StudySummary.model_validate_json((EVAL / "latest_report.json").read_bytes())
+
+
+@lru_cache(maxsize=1)
+def published_answers() -> dict[str, AnswerCase]:
+    published = json.loads((EVAL / "study.json").read_bytes())
+    if StudySummary.model_validate(published["summary"]) != latest():
+        raise ValueError("The published results are inconsistent")
+    rows = TypeAdapter(list[AnswerCase]).validate_python(published["answers"])
+    return {row.id: row for row in rows}

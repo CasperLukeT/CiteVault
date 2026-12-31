@@ -1,5 +1,6 @@
 .local/
 .models/
+data/fixtures/**/*.json.tmp
 AGENTS.md
 CLAUDE.md
 .env

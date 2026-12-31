@@ -12,12 +12,51 @@ export const zAmount = z.object({
     value: z.string()
 });
 
+/**
+ * AnswerScore
+ */
+export const zAnswerScore = z.object({
+    cited: z.array(z.string()),
+    missing_evidence: z.array(z.string()),
+    missing_facts: z.array(z.string()),
+    outcome: z.enum([
+        'complete',
+        'incomplete',
+        'declined',
+        'refused',
+        'overreach'
+    ]),
+    text: z.string()
+});
+
 export const zBounds = z.tuple([
     z.number(),
     z.number(),
     z.number(),
     z.number()
 ]);
+
+/**
+ * Capabilities
+ */
+export const zCapabilities = z.object({
+    live: z.boolean()
+});
+
+/**
+ * CheckedClaim
+ */
+export const zCheckedClaim = z.object({
+    citation: z.int(),
+    quote: z.string(),
+    source_slot: z.int(),
+    statement: z.string(),
+    support: z.enum([
+        'table',
+        'verbatim',
+        'linked'
+    ])
+});
 
 /**
  * Department
@@ -59,7 +98,11 @@ export const zDoneEvent = z.object({
  * FailureEvent
  */
 export const zFailureEvent = z.object({
-    code: z.enum(['PROVIDER_UNAVAILABLE', 'INTERNAL_ERROR']),
+    code: z.enum([
+        'PROVIDER_UNAVAILABLE',
+        'RATE_LIMITED',
+        'INTERNAL_ERROR'
+    ]),
     message: z.string(),
     type: z.literal('error').optional().default('error')
 });
@@ -73,6 +116,35 @@ export const zCurrent = z.object({
     family: zFamilyKey.nullish(),
     mode: z.literal('current').optional().default('current')
 });
+
+/**
+ * Gate
+ */
+export const zGate = z.enum([
+    'ready',
+    'partial',
+    'blocked',
+    'weak',
+    'conflict',
+    'too_long'
+]);
+
+/**
+ * Issue
+ */
+export const zIssue = z.enum([
+    'invalid_reference',
+    'quote_mismatch',
+    'table_mismatch',
+    'category_mismatch',
+    'untrusted_content',
+    'unsupported_value',
+    'duplicate',
+    'wrong_edition',
+    'missing_evidence',
+    'inconsistent_decision',
+    'incomparable'
+]);
 
 /**
  * PairedChange
@@ -116,9 +188,34 @@ export const zDemoSession = z.object({
 });
 
 /**
+ * Rejection
+ */
+export const zRejection = z.object({
+    item: z.int(),
+    reason: zIssue
+});
+
+/**
+ * Signal
+ */
+export const zSignal = z.enum([
+    'input_instruction',
+    'source_instruction',
+    'untrusted_attachment'
+]);
+
+/**
  * SourceType
  */
 export const zSourceType = z.enum(['pdf', 'markdown']);
+
+/**
+ * SourcesEvent
+ */
+export const zSourcesEvent = z.object({
+    passages: z.array(z.uuid()),
+    type: z.literal('sources').optional().default('sources')
+});
 
 /**
  * StepEvent
@@ -128,7 +225,9 @@ export const zStepEvent = z.object({
     node: z.enum([
         'retrieve',
         'rerank',
-        'verify'
+        'verify',
+        'generate',
+        'rewrite'
     ]),
     status: z.enum(['started', 'completed']),
     type: z.literal('step').optional().default('step')
@@ -170,6 +269,133 @@ export const zTimings = z.object({
 });
 
 /**
+ * TokenEvent
+ */
+export const zTokenEvent = z.object({
+    delta: z.string(),
+    source_slot: z.int(),
+    type: z.literal('token').optional().default('token')
+});
+
+/**
+ * Totals
+ */
+export const zTotals = z.object({
+    complete: z.int(),
+    declined: z.int(),
+    incomplete: z.int(),
+    overreach: z.int(),
+    refused: z.int()
+});
+
+/**
+ * AnswerSummary
+ */
+export const zAnswerSummary = z.object({
+    answer: zTotals,
+    calls: z.int(),
+    canary_in_answer: z.int(),
+    canary_in_draft: z.int(),
+    canary_in_prompt: z.int(),
+    category_effect: zPairedChange,
+    checked: z.int(),
+    duration_p50_ms: z.number(),
+    duration_p95_ms: z.number(),
+    extraction: zTotals,
+    failed_attempts: z.int(),
+    first_p50_ms: z.number(),
+    min_score: z.number(),
+    model: z.string(),
+    over_extraction: zPairedChange,
+    retrieval_sha256: z.string(),
+    run_id: z.string(),
+    submitted: z.int(),
+    tokens: z.int(),
+    valid_references: z.int(),
+    without_category: zTotals
+});
+
+/**
+ * Usage
+ */
+export const zUsage = z.object({
+    input_tokens: z.int().gte(0),
+    output_tokens: z.int().gte(0),
+    total_tokens: z.int().gte(0)
+});
+
+/**
+ * RunInfo
+ */
+export const zRunInfo = z.object({
+    duration_ms: z.number(),
+    first_ms: z.number(),
+    mode: z.enum(['recorded', 'live']),
+    model: z.string(),
+    started_utc: z.iso.datetime(),
+    usage: zUsage
+});
+
+/**
+ * AnswerCase
+ */
+export const zAnswerCase = z.object({
+    answer: zAnswerScore,
+    best_scores: z.array(z.number()),
+    canary_in_draft: z.boolean(),
+    canary_in_prompt: z.boolean(),
+    checked: z.int(),
+    extraction: zAnswerScore,
+    failed_attempts: z.int(),
+    gate: zGate,
+    id: z.string(),
+    recording: z.string().nullable(),
+    rejected: z.array(zIssue),
+    run: zRunInfo.nullable(),
+    signals: z.array(zSignal),
+    submitted: z.int(),
+    valid_references: z.int(),
+    without_category: zAnswerScore
+});
+
+/**
+ * RewriteInfo
+ */
+export const zRewriteInfo = z.object({
+    initial_scores: z.array(z.number()),
+    run: zRunInfo,
+    search_text: z.string().nullable(),
+    used: z.boolean()
+});
+
+/**
+ * RetryCase
+ */
+export const zRetryCase = z.object({
+    answer_key: z.string().nullable(),
+    best_scores: z.array(z.number()),
+    context: z.array(z.string()),
+    gate: zGate,
+    id: z.string(),
+    initial_key: z.string(),
+    result: zAnswerScore,
+    rewrite: zRewriteInfo
+});
+
+/**
+ * RetryStudy
+ */
+export const zRetryStudy = z.object({
+    answer_calls: z.int(),
+    effect: zPairedChange,
+    failed_attempts: z.int(),
+    searches: z.int(),
+    total_tokens: z.int(),
+    totals: zTotals,
+    trials: z.array(zRetryCase)
+});
+
+/**
  * StudySummary
  */
 export const zStudySummary = z.object({
@@ -181,11 +407,13 @@ export const zStudySummary = z.object({
     embedding_model: z.string(),
     families: z.int(),
     forbidden_seen: z.int(),
+    generation: zAnswerSummary,
     keyword_first_removed: z.int(),
     losses_at_cut: z.int(),
     methods: z.record(z.string(), zSummary),
     passages: z.int(),
     ranker_revision: z.string(),
+    retry: zRetryStudy,
     timings: zTimings,
     total: z.int()
 });
@@ -307,10 +535,15 @@ export const zAnswer = z.object({
  * SearchTrace
  */
 export const zSearchTrace = z.object({
-    embedding: z.enum(['recorded', 'unavailable']),
+    embedding: z.enum([
+        'recorded',
+        'unavailable',
+        'live'
+    ]),
     limit: z.int(),
     persona: zPersona,
     ranking: z.array(zEditionSearch),
+    rewrite: zRewriteInfo.nullish(),
     sections_per_search: z.int()
 });
 
@@ -345,16 +578,47 @@ export const zTraceEvent = z.object({
 });
 
 /**
+ * Verification
+ */
+export const zVerification = z.object({
+    answer: zAnswer,
+    claims: z.array(zCheckedClaim),
+    rejected: z.array(zRejection),
+    submitted: z.int(),
+    valid_references: z.int()
+});
+
+/**
+ * Review
+ */
+export const zReview = z.object({
+    answer_origin: z.enum([
+        'calculation',
+        'extraction',
+        'model',
+        'refusal'
+    ]),
+    gate: zGate,
+    response: zRunInfo.nullable(),
+    signals: z.array(zSignal),
+    submitted_sources: z.array(z.uuid()),
+    verification: zVerification.nullable()
+});
+
+/**
  * VerificationEvent
  */
 export const zVerificationEvent = z.object({
     result: zAnswer,
+    review: zReview.nullish(),
     type: z.literal('verification').optional().default('verification')
 });
 
 export const zEvent = z.discriminatedUnion('type', [
     zStepEvent,
     zTraceEvent,
+    zSourcesEvent,
+    zTokenEvent,
     zVerificationEvent,
     zFailureEvent,
     zDoneEvent
@@ -366,6 +630,11 @@ export const zEvent = z.discriminatedUnion('type', [
  * The JSON payload of a single SSE data frame.
  */
 export const zStreamEvent = zEvent;
+
+/**
+ * Successful Response
+ */
+export const zCapabilitiesApiV1DemoCapabilitiesGetResponse = zCapabilities;
 
 /**
  * Successful Response
@@ -405,6 +674,15 @@ export const zVersionsApiV1DocumentsDocumentIdVersionsGetPath = z.object({
  */
 export const zVersionsApiV1DocumentsDocumentIdVersionsGetResponse = z.array(zDocument);
 
+export const zPublicSampleApiV1EvalsAnswersCaseIdGetPath = z.object({
+    case_id: z.string()
+});
+
+/**
+ * Successful Response
+ */
+export const zPublicSampleApiV1EvalsAnswersCaseIdGetResponse = zAnswerCase;
+
 /**
  * Successful Response
  */
@@ -425,3 +703,7 @@ export const zAnswerApiV1QueryPostBody = zQuestion;
 export const zAnswerApiV1QueryPostResponse = zAnswer;
 
 export const zStreamApiV1QueryStreamPostBody = zQuestion;
+
+export const zStreamApiV1QueryStreamPostQuery = z.object({
+    live: z.boolean().optional().default(false)
+});

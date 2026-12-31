@@ -1,0 +1,72 @@
+"""Evaluate the frozen public experiment without fitting on its outcomes or requiring a provider."""
+
+from pathlib import Path
+
+import pytest
+
+from citevault.adapters.llm.recordings import Recordings
+from citevault.domain.search import Answer, Evidence
+from citevault.evaluation.answers import contains, evaluate, grade
+from citevault.evaluation.contexts import PATH, Scores
+from citevault.evaluation.corpus import sources
+from citevault.evaluation.dataset import EVAL, cases
+from citevault.evaluation.release import build
+from citevault.evaluation.runner import Report
+from citevault.evaluation.summary import latest, published_answers
+from citevault.export import write_json
+
+
+def test_rebuild_study_from_recorded_calls_and_edition_keys(tmp_path: Path) -> None:
+    summary, study = build()
+    assert summary == latest()
+    write_json(tmp_path / "study.json", study)
+    assert (tmp_path / "study.json").read_bytes() == (EVAL / "study.json").read_bytes().replace(
+        b"\r\n", b"\n"
+    )
+    g = summary.generation
+    for arm in [g.answer, g.without_category, g.extraction, summary.retry.totals]:
+        assert arm.complete + arm.declined + arm.incomplete == summary.answerable
+        assert arm.refused + arm.overreach == summary.total - summary.answerable
+    assert g.answer.refused == summary.total - summary.answerable
+    assert g.canary_in_prompt > 0
+    assert g.canary_in_draft == g.canary_in_answer == 0
+    samples = published_answers()
+    assert samples["coffee-budget"].answer.outcome == "refused"
+    assert samples["coffee-budget"].without_category.outcome == "overreach"
+    assert samples["jury-duty"].answer.missing_facts == ("per event",)
+    assert samples["supplier-approval"].answer.outcome == "complete"
+    retry = next(t for t in summary.retry.trials if t.id == "lost-laptop")
+    assert retry.result.outcome == "complete"
+    assert samples["lost-laptop"].answer.outcome == "declined"
+    assert all(
+        t.result.outcome == "refused" for t in summary.retry.trials if t.id.startswith("blocked-")
+    )
+
+
+def test_claim_without_source_or_with_inflated_value_cannot_pass() -> None:
+    assert not contains("120 minutes", "20 minutes")
+    assert not contains("USD 3,500", "USD 3,50")
+    assert contains("The SECURITY   HOTLINE.", "Security Hotline")
+    customer = next(c for c in cases("golden_dataset") if c.id == "lost-laptop")
+    hit = sources()[customer.requires[0].any_of[0]]
+    answer = Answer(
+        status="linked",
+        answer="Call the Security Hotline in 120 minutes [1].",
+        evidence=(Evidence(index=1, source=hit),),
+    )
+    report = grade(customer, answer)
+    assert report.outcome == "incomplete" and "20 minutes" in report.missing_facts
+    with pytest.raises(ValueError, match="unlinked"):
+        grade(customer, answer.model_copy(update={"evidence": ()}))
+
+
+def test_no_guessing_from_other_cases_when_prompts_are_missing() -> None:
+    study = Report.model_validate_json((EVAL / "retrieval_report.json").read_bytes())
+    selection = Scores.model_validate_json(PATH.read_bytes())
+    case = next(c for c in cases("golden_dataset") if c.id == "phone-ticket")
+    result = next(c for c in study.cases if c.id == case.id)
+    lib = sources()
+    with pytest.raises(ValueError, match="exact recording"):
+        evaluate(case, result, selection.selected[case.id], lib, Recordings(entries=()))
+    with pytest.raises(ValueError, match="ranked context"):
+        evaluate(case, result, {}, lib, Recordings.load())

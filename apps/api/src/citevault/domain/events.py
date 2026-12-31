@@ -1,9 +1,11 @@
 """Public query events. Every ranking position is one-based and local to an edition search."""
 
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import Field, RootModel
 
+from citevault.domain.assistance import Review, RunInfo
 from citevault.domain.policy import Persona
 from citevault.domain.search import Answer, Contract, PassageMatch, Version
 
@@ -25,22 +27,31 @@ class EditionSearch(Contract):
     passages: tuple[Candidate, ...]
 
 
+class RewriteInfo(Contract):
+    run: RunInfo
+    used: bool
+    search_text: str | None
+    initial_scores: tuple[float, ...]
+
+
 class SearchTrace(Contract):
     persona: Persona
-    embedding: Literal["recorded", "unavailable"]
+    embedding: Literal["recorded", "unavailable", "live"]
     limit: int
     sections_per_search: int
     ranking: tuple[EditionSearch, ...]
+    rewrite: RewriteInfo | None = None
 
 
 class Inspection(Contract):
     result: Answer
     trace: SearchTrace
+    review: Review | None = None
 
 
 class StepEvent(Contract):
     type: Literal["step"] = "step"
-    node: Literal["retrieve", "rerank", "verify"]
+    node: Literal["retrieve", "rerank", "verify", "generate", "rewrite"]
     status: Literal["started", "completed"]
     latency_ms: float | None = None
 
@@ -50,14 +61,26 @@ class TraceEvent(Contract):
     trace: SearchTrace
 
 
+class SourcesEvent(Contract):
+    type: Literal["sources"] = "sources"
+    passages: tuple[UUID, ...]
+
+
+class TokenEvent(Contract):
+    type: Literal["token"] = "token"
+    source_slot: int
+    delta: str
+
+
 class VerificationEvent(Contract):
     type: Literal["verification"] = "verification"
     result: Answer
+    review: Review | None = None
 
 
 class FailureEvent(Contract):
     type: Literal["error"] = "error"
-    code: Literal["PROVIDER_UNAVAILABLE", "INTERNAL_ERROR"]
+    code: Literal["PROVIDER_UNAVAILABLE", "RATE_LIMITED", "INTERNAL_ERROR"]
     message: str
 
 
@@ -66,7 +89,13 @@ class DoneEvent(Contract):
 
 
 type Event = Annotated[
-    StepEvent | TraceEvent | VerificationEvent | FailureEvent | DoneEvent,
+    StepEvent
+    | TraceEvent
+    | SourcesEvent
+    | TokenEvent
+    | VerificationEvent
+    | FailureEvent
+    | DoneEvent,
     Field(discriminator="type"),
 ]
 

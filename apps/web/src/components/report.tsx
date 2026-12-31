@@ -28,6 +28,7 @@ import {
 } from "@/lib/study";
 import { Brand } from "./brand";
 import { Inspector } from "./inspector";
+import { AnswerStudy, SampleAnswer } from "./answer-study";
 import "./report.css";
 
 const repo = "https://github.com/CasperLukeT/CiteVault";
@@ -53,9 +54,11 @@ const ms = (value: number) => Math.round(value) + " ms";
 function StudyLead({
   summary,
   explore,
+  answers,
 }: {
   summary: Summary;
   explore: (id: string) => void;
+  answers: () => void;
 }) {
   const keyword = summary.methods.fts;
   const full = summary.methods.fts_parent;
@@ -72,7 +75,7 @@ function StudyLead({
   return (
     <section className="study-lead">
       <div>
-        <p className="eyebrow">Retrieval study · {date}</p>
+        <p className="eyebrow">Search & answer study · {date}</p>
         <h1>
           {improved > 0
             ? "The extra evidence was in the same section."
@@ -93,6 +96,9 @@ function StudyLead({
         </p>
         <button className="study-cta" onClick={() => explore("lost-laptop")}>
           Inspect the laptop case <ArrowRight size={17} />
+        </button>
+        <button className="answer-jump" onClick={answers}>
+          See answer results <ChevronRight size={16} />
         </button>
       </div>
       <div className="study-chart">
@@ -123,8 +129,9 @@ function StudyLead({
         ))}
         <p className="study-footnote">
           {summary.total} synthetic cases · {summary.total - summary.answerable}{" "}
-          expected refusals excluded. This measures retrieval. Answer accuracy
-          is a separate test.
+          expected refusals excluded. After generation and checks,{" "}
+          {summary.generation.answer.complete} answers included every labeled
+          fact and citation.
         </p>
       </div>
     </section>
@@ -141,7 +148,7 @@ function inspectCopy(entry: StudyCase) {
       return "The table gives the allowance and recipient. A separate sentence establishes that the limit applies per event. Both passages are required.";
     default:
       return entry.evidence.length === 0
-        ? "No accessible answer was expected. A nearby passage can still rank first. This run measures retrieval only."
+        ? "No accessible answer was expected. A nearby passage can still rank first. Check whether the system refused below."
         : "Compare the first retrieved passages with the required sources below. A relevant heading alone can miss a necessary detail.";
   }
 }
@@ -275,6 +282,17 @@ function CaseDetail({
       </div>
       <h3>{item.question}</h3>
       <p>{inspectCopy(item)}</p>
+      <button
+        className="jump-outcome"
+        onClick={(event) =>
+          event.currentTarget
+            .closest(".case-detail")
+            ?.querySelector(".sample-answer")
+            ?.scrollIntoView({ block: "start" })
+        }
+      >
+        Jump to the answer <ChevronDown size={14} />
+      </button>
       <div className="case-controls">
         <strong>First match by method</strong>
         <label>
@@ -316,6 +334,7 @@ function CaseDetail({
           </section>
         ))}
       </div>
+      <SampleAnswer study={study} id={item.id} open={open} />
       {item.evidence.length > 0 && (
         <div className="proofs">
           <h4>Required evidence</h4>
@@ -592,12 +611,16 @@ function Budget({ summary }: { summary: Summary }) {
   );
 }
 
-const tabs = ["Case explorer", "All methods", "Candidate budget"];
+const tabs = ["Case explorer", "All methods", "Candidate budget", "Answers"];
 function Results({ study }: { study: Study }) {
   const [selected, setSelected] = useState(
-    () => location.hash.split("/")[1] ?? "lost-laptop",
+    () =>
+      study.cases.find((c) => c.id === location.hash.split("/")[1])?.id ??
+      "lost-laptop",
   );
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(() =>
+    location.hash === "#results/answers" ? 3 : 0,
+  );
   const [generation, setGeneration] = useState(0);
   const [proof, setProof] = useState<Evidence>();
   const viewer = useRef<HTMLDialogElement>(null);
@@ -606,6 +629,14 @@ function Results({ study }: { study: Study }) {
   function select(id: string) {
     setSelected(id);
     window.history.replaceState(window.history.state, "", "#results/" + id);
+  }
+  function switchTab(index: number) {
+    setTab(index);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      "#results/" + (index === 3 ? "answers" : selected),
+    );
   }
   function explore(id: string) {
     setTab(0);
@@ -621,14 +652,21 @@ function Results({ study }: { study: Study }) {
   if (!current) return <p role="alert">No cases are available.</p>;
   return (
     <div className="study-body">
-      <StudyLead summary={summary} explore={explore} />
+      <StudyLead
+        summary={summary}
+        explore={explore}
+        answers={() => {
+          switchTab(3);
+          panel.current?.scrollIntoView({ block: "start" });
+        }}
+      />
       <div className="study-zone" ref={panel}>
         <nav className="study-tabs" aria-label="Report sections">
           {tabs.map((title, i) => (
             <button
               key={title}
               aria-pressed={tab === i}
-              onClick={() => setTab(i)}
+              onClick={() => switchTab(i)}
             >
               {title}
             </button>
@@ -660,6 +698,9 @@ function Results({ study }: { study: Study }) {
         </div>
         <div hidden={tab !== 2}>
           <Budget summary={summary} />
+        </div>
+        <div hidden={tab !== 3}>
+          <AnswerStudy summary={summary} explore={explore} />
         </div>
       </div>
       <footer className="study-notes">

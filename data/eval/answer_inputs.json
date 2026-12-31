@@ -1,0 +1,404 @@
+{
+  "retrieval_sha256": "7de1abaad69e0fd754ee6392b6b9e97ecd6033d7b051b7f425c39e1e8d3fe3af",
+  "selected": {
+    "band-director": {
+      "purchase-approvals/1/1.0/0": 0.00024768587900325656,
+      "purchase-approvals/1/1.1/0": 0.006795020774006844,
+      "purchase-approvals/1/1.1/1": 0.7327319979667664,
+      "purchase-approvals/1/1.1/2": 0.6291245222091675,
+      "purchase-approvals/1/1.1/3": 0.7762283086776733,
+      "purchase-approvals/1/1.1/4": 0.017275242134928703,
+      "purchase-approvals/1/2.2/0": 0.005377480294555426,
+      "purchase-approvals/1/2.2/1": null,
+      "purchase-approvals/1/2.3/0": 0.0004682726867031306
+    },
+    "band-exact": {
+      "purchase-approvals/1/1.1/0": 0.3249245285987854,
+      "purchase-approvals/1/1.1/1": 0.8897171020507812,
+      "purchase-approvals/1/1.1/2": 0.9807206988334656,
+      "purchase-approvals/1/1.1/3": 0.9922343492507935,
+      "purchase-approvals/1/1.1/4": 0.9676642417907715,
+      "purchase-approvals/1/1.2/0": 0.15823028981685638,
+      "purchase-approvals/1/1.2/1": 0.6478017568588257,
+      "purchase-approvals/1/2.0/0": 0.23912352323532104,
+      "purchase-approvals/1/2.2/0": 0.2518826723098755,
+      "purchase-approvals/1/2.2/1": 0.04284072667360306
+    },
+    "bike-to-work": {
+      "remote-work/2/1.0/0": 9.394653898198158e-05,
+      "remote-work/2/1.1/0": 2.0104522263864055e-05,
+      "remote-work/2/1.1/1": 0.00012416968820616603,
+      "remote-work/2/1.2/0": 2.437801958876662e-05,
+      "remote-work/2/2.0/0": 0.00016820518067106605
+    },
+    "blocked-case": {
+      "release-safety/1/1.0/0": 0.0005350079154595733,
+      "review-playbook/1/1.2/0": 0.6956028342247009,
+      "review-playbook/1/2.1/0": 0.0007716350955888629,
+      "review-playbook/1/2.2/0": 0.00018299560179002583
+    },
+    "blocked-complaint": {
+      "paid-absence/1/1.2/0": 1.258515658264514e-05,
+      "paid-absence/1/1.2/1": 3.198297054041177e-05,
+      "release-safety/1/2.2/0": 8.092271309578791e-05,
+      "remote-work/2/1.1/0": 2.0887884602416307e-05,
+      "remote-work/2/1.1/1": null,
+      "remote-work/2/2.2/0": 1.9777593479375355e-05,
+      "remote-work/2/2.2/1": null
+    },
+    "blocked-edition": {},
+    "blocked-packet": {
+      "paid-absence/1/1.1/0": 1.3200407920521684e-05,
+      "paid-absence/1/1.1/1": 1.4858135727990884e-05,
+      "paid-absence/1/1.1/2": 1.4882286450301763e-05,
+      "paid-absence/1/1.1/3": 1.4509538232232444e-05,
+      "remote-work/2/1.1/0": 1.6093810700112954e-05,
+      "remote-work/2/1.1/1": 1.3693585970031563e-05,
+      "remote-work/2/1.2/0": 1.5388248357339762e-05,
+      "remote-work/2/2.1/0": 1.5199170775304083e-05,
+      "remote-work/2/2.1/1": 1.3539152860175818e-05,
+      "remote-work/2/2.1/2": null,
+      "remote-work/2/2.1/3": null
+    },
+    "blocked-price": {
+      "business-travel/2/1.1/0": null,
+      "business-travel/2/1.1/1": 2.2575499315280467e-05,
+      "business-travel/2/1.3/0": 2.4740145818213932e-05,
+      "remote-work/2/2.1/0": 1.2566373698064126e-05,
+      "remote-work/2/2.1/1": 1.8031070794677362e-05,
+      "remote-work/2/2.1/2": 2.0170065909042023e-05,
+      "remote-work/2/2.1/3": null,
+      "vendor-intake/1/1.3/0": 5.360412978916429e-05
+    },
+    "canary-share": {
+      "device-security/1/2.1/0": 2.4703462258912623e-05,
+      "device-security/1/2.1/1": null,
+      "paid-absence/1/1.1/0": null,
+      "paid-absence/1/1.1/1": 2.4165143258869648e-05,
+      "paid-absence/1/1.1/2": null,
+      "paid-absence/1/1.1/3": 2.0407391275512055e-05,
+      "release-safety/1/1.2/0": 0.9954879879951477,
+      "release-safety/1/1.2/1": 0.00131136120762676,
+      "support-levels/1/2.1/0": null,
+      "support-levels/1/2.1/1": 2.322281761735212e-05,
+      "support-levels/1/2.1/2": 1.6988711649901234e-05,
+      "support-levels/1/2.1/3": null,
+      "support-levels/1/2.1/4": 1.3653279893333092e-05
+    },
+    "canary-stop": {
+      "release-safety/1/1.0/0": 0.0030619725584983826,
+      "release-safety/1/1.2/0": 0.457563579082489,
+      "release-safety/1/1.2/1": 0.9844447374343872,
+      "release-safety/1/1.3/0": 0.00092858518473804,
+      "release-safety/1/2.1/0": 0.07036461681127548
+    },
+    "carry-forward": {
+      "paid-absence/1/1.1/0": 2.1017363906139508e-05,
+      "paid-absence/1/1.1/1": 0.00017960707191377878,
+      "paid-absence/1/1.1/2": 0.0001365938369417563,
+      "paid-absence/1/1.1/3": 0.00011988791811745614,
+      "paid-absence/1/1.2/0": 0.21552765369415283,
+      "paid-absence/1/1.2/1": 8.287753735203296e-05,
+      "purchase-approvals/1/2.1/0": 7.825671491445974e-05,
+      "remote-work/2/2.1/0": 0.0023110327310860157,
+      "remote-work/2/2.1/1": null,
+      "remote-work/2/2.1/2": null,
+      "remote-work/2/2.1/3": null
+    },
+    "case-closure": {
+      "case-handling/1/1.2/0": 0.9980345368385315,
+      "case-handling/1/1.2/1": 0.7453449964523315,
+      "release-safety/1/1.0/0": 0.00031471956754103303,
+      "review-playbook/1/1.2/0": 0.5322936773300171,
+      "review-playbook/1/2.1/0": 0.0008665158529765904
+    },
+    "coffee-budget": {
+      "remote-work/2/1.1/0": 0.0011339918710291386,
+      "remote-work/2/1.1/1": 0.0030899655539542437,
+      "remote-work/2/1.2/0": 0.001360597787424922,
+      "remote-work/2/2.0/0": 0.003950023092329502,
+      "remote-work/2/2.1/0": 0.005083455704152584,
+      "remote-work/2/2.1/1": 0.9418981671333313,
+      "remote-work/2/2.1/2": 0.006340276449918747,
+      "remote-work/2/2.1/3": 0.00628461129963398
+    },
+    "complaint-route": {
+      "case-handling/1/1.1/0": 2.196821333200205e-05,
+      "case-handling/1/1.1/1": 0.010424756444990635,
+      "case-handling/1/1.1/2": 0.9990781545639038,
+      "case-handling/1/1.1/3": 0.08246541023254395,
+      "paid-absence/1/1.2/0": null,
+      "paid-absence/1/1.2/1": 2.722964563872665e-05,
+      "remote-work/2/1.1/0": 1.9684997823787853e-05,
+      "remote-work/2/1.1/1": null,
+      "review-playbook/1/1.3/0": 1.7308157111983746e-05
+    },
+    "connection-cap": {
+      "remote-work/1/2.0/0": 1.2410135241225362e-05,
+      "remote-work/1/2.1/0": 1.7978358300752006e-05,
+      "remote-work/1/2.1/1": 1.3458797184284776e-05,
+      "remote-work/1/2.1/2": 1.424277616024483e-05,
+      "remote-work/1/2.1/3": 0.0010277720866724849,
+      "remote-work/2/2.0/0": 1.2902228263556026e-05,
+      "remote-work/2/2.1/0": 1.8939592337119393e-05,
+      "remote-work/2/2.1/1": 1.5098000403668266e-05,
+      "remote-work/2/2.1/2": 1.3975361071061343e-05,
+      "remote-work/2/2.1/3": 0.0014047360746189952
+    },
+    "dental": {
+      "paid-absence/1/2.0/0": 1.304065062868176e-05,
+      "paid-absence/1/2.1/0": 1.2476018127927091e-05,
+      "paid-absence/1/2.1/1": null,
+      "paid-absence/1/2.1/2": null,
+      "paid-absence/1/2.1/3": null,
+      "paid-absence/1/2.1/4": 2.8102771466365084e-05,
+      "remote-work/2/2.1/0": 1.215130487253191e-05,
+      "remote-work/2/2.1/1": null,
+      "remote-work/2/2.1/2": 1.3255158592073712e-05,
+      "remote-work/2/2.1/3": null,
+      "support-levels/1/2.1/0": 1.267935112991836e-05,
+      "support-levels/1/2.1/1": null,
+      "support-levels/1/2.1/2": null,
+      "support-levels/1/2.1/3": null,
+      "support-levels/1/2.1/4": 1.245963267137995e-05
+    },
+    "eligibility-change": {
+      "remote-work/1/1.1/0": 0.541639506816864,
+      "remote-work/1/1.1/1": 0.3328265845775604,
+      "remote-work/1/1.2/0": 0.080502949655056,
+      "remote-work/2/1.1/0": 0.5794890522956848,
+      "remote-work/2/1.1/1": 0.3102538585662842,
+      "remote-work/2/2.1/0": 0.060742925852537155,
+      "remote-work/2/2.1/1": 0.0029246381018310785,
+      "remote-work/2/2.1/2": 0.0011412660824134946,
+      "remote-work/2/2.1/3": 0.001153190853074193
+    },
+    "eligibility-old": {
+      "remote-work/1/1.0/0": 0.6956122517585754,
+      "remote-work/1/1.1/0": 0.9992690682411194,
+      "remote-work/1/1.1/1": 0.9797048568725586,
+      "remote-work/1/1.2/0": 0.8726523518562317,
+      "remote-work/1/2.2/0": 0.9772461652755737,
+      "remote-work/1/2.2/1": 0.048905689269304276
+    },
+    "emergency-repair": {
+      "purchase-approvals/1/2.0/0": 0.00015819120744708925,
+      "purchase-approvals/1/2.2/0": 0.0007373316329903901,
+      "purchase-approvals/1/2.2/1": 0.8346155881881714,
+      "purchase-approvals/1/2.3/0": 7.76205924921669e-05,
+      "support-levels/1/2.2/0": null,
+      "support-levels/1/2.2/1": 0.0001117887077271007
+    },
+    "exchange-program": {
+      "business-travel/2/2.2/0": 0.00041914498433470726,
+      "paid-absence/1/1.1/0": null,
+      "paid-absence/1/1.1/1": 0.00025521073257550597,
+      "paid-absence/1/1.1/2": 0.00017857599596027285,
+      "paid-absence/1/1.1/3": 0.00011581571015994996,
+      "purchase-approvals/1/2.1/0": 0.00016990368021652102,
+      "remote-work/2/1.1/0": 0.0004555566410999745,
+      "remote-work/2/1.1/1": null
+    },
+    "home-claim-window": {
+      "remote-work/1/2.0/0": 0.005661572329699993,
+      "remote-work/1/2.2/0": 0.0011114145163446665,
+      "remote-work/1/2.2/1": 0.00033960826112888753,
+      "remote-work/2/2.0/0": 0.0054249935783445835,
+      "remote-work/2/2.2/0": 0.0008818261558189988,
+      "remote-work/2/2.2/1": 0.0008103626896627247
+    },
+    "incomplete-packet": {
+      "support-levels/1/2.2/0": 4.279849963495508e-05,
+      "support-levels/1/2.2/1": 0.0006254501640796661,
+      "vendor-intake/1/1.0/0": 0.008867176249623299,
+      "vendor-intake/1/1.1/0": 0.99815434217453,
+      "vendor-intake/1/1.3/0": 0.0098592359572649
+    },
+    "jury-duty": {
+      "paid-absence/1/1.1/0": 0.00024264569219667464,
+      "paid-absence/1/1.1/1": 0.0005661521572619677,
+      "paid-absence/1/1.1/2": 0.0007356089190579951,
+      "paid-absence/1/1.1/3": 0.0005887243896722794,
+      "paid-absence/1/2.0/0": 0.00036059675039723516,
+      "paid-absence/1/2.1/0": 0.010310990735888481,
+      "paid-absence/1/2.1/1": 0.00035801707417704165,
+      "paid-absence/1/2.1/2": 0.0005934057990089059,
+      "paid-absence/1/2.1/3": 0.9144014120101929,
+      "paid-absence/1/2.1/4": 0.0005796639597974718,
+      "paid-absence/1/2.2/0": 0.00023596228857059032
+    },
+    "leave-band": {
+      "paid-absence/1/1.0/0": 0.0676715299487114,
+      "paid-absence/1/1.1/0": 0.008668836206197739,
+      "paid-absence/1/1.1/1": 0.6751108169555664,
+      "paid-absence/1/1.1/2": 0.7960001230239868,
+      "paid-absence/1/1.1/3": 0.4342228174209595,
+      "paid-absence/1/1.2/0": 0.003587292740121484,
+      "paid-absence/1/1.2/1": 0.0007835541618987918,
+      "paid-absence/1/2.1/0": 0.028339285403490067,
+      "paid-absence/1/2.1/1": 0.0007419023313559592,
+      "paid-absence/1/2.1/2": 0.0019055787706747651,
+      "paid-absence/1/2.1/3": 0.001573497778736055,
+      "paid-absence/1/2.1/4": 0.0016736485995352268
+    },
+    "lost-laptop": {
+      "device-security/1/1.1/0": 0.0001450329291401431,
+      "device-security/1/1.1/1": 1.68058650160674e-05,
+      "device-security/1/1.2/0": 5.8916899433825165e-05,
+      "device-security/1/1.2/1": 2.7212199711357243e-05,
+      "device-security/1/2.2/0": 0.0004650530172511935,
+      "device-security/1/2.2/1": 1.622442687221337e-05,
+      "paid-absence/1/2.2/0": 2.9317798180272803e-05
+    },
+    "meals-change": {
+      "business-travel/1/1.3/0": 2.3217813577502966e-05,
+      "business-travel/1/2.1/0": 0.003158911131322384,
+      "business-travel/1/2.1/1": 0.0021185714285820723,
+      "business-travel/1/2.1/2": 0.0018944363109767437,
+      "business-travel/1/2.1/3": 0.42980098724365234,
+      "business-travel/1/2.1/4": 0.003778163343667984,
+      "business-travel/1/2.1/5": 0.0027019307017326355,
+      "business-travel/2/1.3/0": 2.7239875635132194e-05,
+      "business-travel/2/2.1/0": 0.0029110361356288195,
+      "business-travel/2/2.1/1": 0.0021030947100371122,
+      "business-travel/2/2.1/2": 0.0016624049749225378,
+      "business-travel/2/2.1/3": 0.596954882144928,
+      "business-travel/2/2.1/4": 0.0053167929872870445,
+      "business-travel/2/2.1/5": 0.002994340378791094
+    },
+    "missing-phone": {
+      "device-security/1/1.2/0": 0.9998248219490051,
+      "device-security/1/1.2/1": 0.9840756058692932,
+      "device-security/1/1.3/0": 0.9612137079238892,
+      "device-security/1/2.1/0": 0.9803312420845032,
+      "device-security/1/2.1/1": 0.3478439152240753,
+      "device-security/1/2.2/0": 0.9565640091896057,
+      "device-security/1/2.2/1": 0.12959253787994385
+    },
+    "overseas-hotel": {
+      "business-travel/2/2.0/0": 9.959668386727571e-05,
+      "business-travel/2/2.1/0": 0.00038284811307676136,
+      "business-travel/2/2.1/1": 0.03460482135415077,
+      "business-travel/2/2.1/2": 0.055315203964710236,
+      "business-travel/2/2.1/3": 0.00028943666256964207,
+      "business-travel/2/2.1/4": 0.000185688681085594,
+      "business-travel/2/2.1/5": 0.00022329858620651066,
+      "remote-work/2/2.0/0": 5.751278149546124e-05,
+      "remote-work/2/2.1/0": 0.0005148458876647055,
+      "remote-work/2/2.1/1": 0.0004178362141828984,
+      "remote-work/2/2.1/2": 0.00025556673062965274,
+      "remote-work/2/2.1/3": 0.00030839568353258073
+    },
+    "p1-outage": {
+      "support-levels/1/1.0/0": 0.4241902530193329,
+      "support-levels/1/1.3/0": 0.3415827453136444,
+      "support-levels/1/2.1/0": 0.09710247814655304,
+      "support-levels/1/2.1/1": 0.9916831254959106,
+      "support-levels/1/2.1/2": 0.0619356706738472,
+      "support-levels/1/2.1/3": 0.06694237887859344,
+      "support-levels/1/2.1/4": 0.12044528126716614,
+      "support-levels/1/2.2/0": 0.5080363750457764,
+      "support-levels/1/2.2/1": 0.8489047288894653
+    },
+    "p3-supplier": {
+      "device-security/1/2.1/0": 0.00017298440798185766,
+      "device-security/1/2.1/1": 1.258183237951016e-05,
+      "support-levels/1/2.0/0": 0.007627697195857763,
+      "support-levels/1/2.1/0": null,
+      "support-levels/1/2.1/1": 0.00041725687333382666,
+      "support-levels/1/2.1/2": 0.0010938033228740096,
+      "support-levels/1/2.1/3": 0.8983542919158936,
+      "support-levels/1/2.1/4": 0.0007559467339888215,
+      "support-levels/1/2.2/0": 0.00015288623399101198,
+      "support-levels/1/2.2/1": 0.9848500490188599
+    },
+    "p4-access": {
+      "paid-absence/1/2.2/0": 0.09657739102840424,
+      "support-levels/1/1.2/0": 0.000982588273473084,
+      "support-levels/1/1.2/1": 2.924999535025563e-05,
+      "support-levels/1/1.3/0": 0.002292132703587413,
+      "support-levels/1/2.1/0": 0.0405755490064621,
+      "support-levels/1/2.1/1": 4.29698993684724e-05,
+      "support-levels/1/2.1/2": 3.6504847230389714e-05,
+      "support-levels/1/2.1/3": 1.896759022201877e-05,
+      "support-levels/1/2.1/4": 0.9560927748680115
+    },
+    "phone-ticket": {
+      "device-security/1/2.2/0": 0.0001590691099409014,
+      "device-security/1/2.2/1": null,
+      "support-levels/1/1.0/0": 0.005784531589597464,
+      "support-levels/1/1.2/0": 0.9687891602516174,
+      "support-levels/1/1.2/1": 0.4396304488182068,
+      "support-levels/1/2.2/0": 0.0645841583609581,
+      "support-levels/1/2.2/1": 1.289726969844196e-05
+    },
+    "rail-change": {
+      "business-travel/1/1.1/0": 0.8844184279441833,
+      "business-travel/1/1.1/1": 0.00013525394024327397,
+      "business-travel/1/1.2/0": 5.9641948610078543e-05,
+      "business-travel/2/1.1/0": 0.9098460078239441,
+      "business-travel/2/1.1/1": 0.00015311219613067806,
+      "business-travel/2/1.2/0": 6.762558041373268e-05
+    },
+    "rating-packet": {
+      "review-playbook/1/1.0/0": 0.0031869688536971807,
+      "review-playbook/1/1.1/0": 0.9960785508155823,
+      "review-playbook/1/1.1/1": 1.388707914884435e-05,
+      "review-playbook/1/1.3/0": 0.001944222953170538,
+      "review-playbook/1/2.2/0": 0.003399867797270417
+    },
+    "recovery-code": {
+      "device-security/1/1.2/0": 0.000473517895443365,
+      "device-security/1/1.2/1": 2.1652233044733293e-05,
+      "device-security/1/2.0/0": 0.029678605496883392,
+      "device-security/1/2.1/0": 0.9769988656044006,
+      "device-security/1/2.1/1": 8.75985060702078e-05,
+      "support-levels/1/2.1/0": null,
+      "support-levels/1/2.1/1": null,
+      "support-levels/1/2.1/2": 0.0001909955608425662,
+      "support-levels/1/2.1/3": null,
+      "support-levels/1/2.1/4": 3.688786455313675e-05
+    },
+    "supplier-approval": {
+      "purchase-approvals/1/1.2/0": 0.04384125769138336,
+      "purchase-approvals/1/1.2/1": 9.915367991197854e-05,
+      "vendor-intake/1/1.0/0": 0.8735302686691284,
+      "vendor-intake/1/1.1/0": 0.9339385628700256,
+      "vendor-intake/1/1.3/0": 0.999777615070343
+    },
+    "supplier-code": {
+      "remote-work/2/1.3/0": 6.53155439067632e-05,
+      "vendor-intake/1/1.0/0": 0.9503554701805115,
+      "vendor-intake/1/1.2/0": 0.9815368056297302,
+      "vendor-intake/1/1.2/1": 0.9270431995391846,
+      "vendor-intake/1/1.3/0": 0.08439174294471741
+    },
+    "travel-now": {
+      "business-travel/2/2.0/0": 0.0031780079007148743,
+      "business-travel/2/2.2/0": 0.9553103446960449,
+      "device-security/1/2.2/0": 0.024010367691516876,
+      "device-security/1/2.2/1": 1.902057192637585e-05,
+      "remote-work/2/2.2/0": 0.00017510124598629773,
+      "remote-work/2/2.2/1": 4.316044942243025e-05
+    },
+    "travel-old": {
+      "business-travel/1/1.1/0": 7.466416718671098e-05,
+      "business-travel/1/1.1/1": 1.683765913185198e-05,
+      "business-travel/1/2.0/0": 0.0009917056886479259,
+      "business-travel/1/2.1/0": 2.21715872612549e-05,
+      "business-travel/1/2.1/1": 8.29783602966927e-05,
+      "business-travel/1/2.1/2": 9.626127575756982e-05,
+      "business-travel/1/2.1/3": 9.911246888805181e-05,
+      "business-travel/1/2.1/4": 0.00011869862646562979,
+      "business-travel/1/2.1/5": 7.599536183988675e-05,
+      "business-travel/1/2.2/0": 0.9986934065818787
+    },
+    "working-notes": {
+      "review-playbook/1/1.0/0": 0.0034499855246394873,
+      "review-playbook/1/1.1/0": 0.03491491079330444,
+      "review-playbook/1/1.1/1": 3.476054916973226e-05,
+      "review-playbook/1/1.3/0": 0.004101329483091831,
+      "review-playbook/1/2.2/0": 0.9997037053108215
+    }
+  }
+}

@@ -31,12 +31,39 @@ Follow [local setup](../../README.md#run-locally). Run `make setup db seed` on a
 | Command | Work performed |
 | --- | --- |
 | `make eval-smoke` | Check public fixture coverage and selected database results against the released study. |
-| `make evaluate` | Run the development set once and the regression set three times. Print scores without updating the checked-in study. |
+| `make eval-answers` | Check the published retrieval inputs and rescore recorded model responses. No database or API key needed. |
+| `make evaluate` | Run the development set once and the regression set three times. Print retrieval scores and the separate recorded answer results without updating the checked-in study. |
 | `make refresh-study` | Record a new run, validate the inputs, refresh API totals, regenerate the case explorer data and update the README. |
 
 The [implementation](../../apps/api/src/citevault/evaluation/runner.py) requires identical outcomes across repeats in a single run. Quantized inference can reorder nearby scores on other CPUs. The smoke check compares raw SQL and fusion outcomes exactly. For reranked lists it compares completeness, section recall and reciprocal rank. Use the full study to investigate drift.
 
 The short run label in the README is the prefix of `input_sha256`. The digest covers the split, source manifest, vector manifest and retrieval and measurement code. The [timing record](retrieval_timings.json) adds UTC completion time, platform, warm trial count, model load and first cold score. Published timings belong to that machine and run. The [development report](development_report.json) is separate from the [regression report](retrieval_report.json).
+
+## Answer experiment
+
+The [answer report](https://casperluket.github.io/CiteVault/#results/answers) starts with the measured `standard_parent` contexts in [retrieval_report.json](retrieval_report.json). [answer_inputs.json](answer_inputs.json) binds their selected passage IDs and reranking scores to the retrieval digest. [Reconstruction](../../apps/api/src/citevault/evaluation/contexts.py) checks the selected set against the actual query service and confirms the same prompt. Offline scoring reparses each public file. A missing or mismatched generation fails the experiment. Deployments never borrow another persona's recording.
+
+The reader sees **one of four outcomes** in the application. An independently checked amount is verified. Quoted prose or a non-expense row is linked. A comparison missing a required edition can be partial. A request without usable evidence yields a refusal. These labels describe evidence checks. Separately, the evaluation can mark an apparently linked answer incomplete.
+
+### Controls
+
+1. **Extraction** uses the first passage per edition that satisfies a conservative word-overlap rule or an exact expense category check. It uses the same ranked sections and no generation call.
+2. **Generation with excerpt checks** uses the stored model draft, rejects unknown references and altered rows, and checks quoted text and numeric spans. Independent amount extraction takes priority when available.
+3. **Expense check** adds a literal test on the requested item and unexplained qualifiers. We introduced this rule after seeing an unsupported answer to the coffee question. A shared citation fix also followed a regression on the supplier approval case. We replayed the same raw responses for the comparisons. The results are development evidence, with no claim of independent validation.
+4. **One rewrite** changes the search string for eligible cases while preserving the original role, filters and question for answering. The [retry report](rewrite_report.json) lists every attempt, including rejected rewrites. The generation threshold is unchanged. Recorded scores can be replayed without a model key. [The retry checks](../../apps/api/src/citevault/evaluation/retries.py) verify the original question binding, embedding coverage, new prompt hash, generation and resulting grade.
+
+The generation gate uses the highest local reranker score among selected passages **per edition**. On the 14 development examples, 0.05 retained all ten answerable cases and filtered three of four expected refusals. A higher threshold blocked legitimate hotel rows yet admitted a missing leave benefit. The threshold stayed at 0.05 on the regression questions. A score below it suppresses model generation for that edition. A separately verified amount can still be shown. This is a cost and relevance heuristic. A low score does not establish that the policy is silent.
+
+### Denominators and limits
+
+- **Complete answer** requires every required evidence group in the linked citations and every labeled phrase somewhere in the final answer. The program checks case-insensitive literal spans with word boundaries and collapsed whitespace. The answer must have no partial status. Expected evidence keys include the edition. Required facts can overlap across passages, and a phrase match cannot establish logical entailment. The [grader](../../apps/api/src/citevault/evaluation/answers.py) separately reports missing facts and sources.
+- **Refusal** counts a refusal with no accessible answer as correct. An answer to such a case is an overreach. A refusal with available evidence is a miss. See all five outcome counts for each method in [latest_report.json](latest_report.json). Paired changes use only answerable cases and resample the same fact groups as retrieval.
+- **Reference validity** counts model statements with an in-range source number. The separate checked count additionally requires a matching quote and the applicable structural and expense rules. Two independent sentences can share a citation. This check is stricter for table rows than for paraphrases. It cannot certify all conditions or detect every change in meaning. No LLM judge or independent human reviewer supplied scores.
+- **Access** counts the five restricted cases once each at retrieval. The prompt builder independently checks role and editions. API and browser tests cover file and history requests, interrupted streams, delayed responses and persona changes. The example documents and study are public by design.
+- **Untrusted text** counts the supplier marker in the actual prompt, original draft and rendered answer text separately. Two related questions did not include that excerpt in their selected sections. The [browser test](../../apps/web/e2e/library.spec.ts) independently checks inert rendering of the entire sample and the absence of requests to the embedded external URL. One model exposure supports no broad robustness claim.
+- **Time and use** come from the original calls in [generations.json](../fixtures/generations.json). The clock starts after deliberate pacing, immediately before the provider request, and stops after the stream closes. First text means the first nonempty fragment of structured output. It can arrive before a visible checked claim. The study reports median first text, p50 and p95 of successful generation calls, attempts and provider-reported token totals. This is one sample per exact prompt. Retrieval times, the optional rewrite arm, failed request time and replay latency are separate. The original developer run used a free project with no charge. Future calls can have different prices or quotas.
+
+Run `make eval-answers` to score the published calls. For changed inputs, record the new ranking study and remeasure the selected scores with `python -m citevault.evaluation.contexts` from the API environment. Verify [fixture coverage](../fixtures/README.md#recorded-answers), regenerate the isolated retry report with `python -m citevault.record_rewrites --write`, then run `python -m citevault.evaluation.release`. The release step writes the public API totals, case explorer and README from the same data. The answer run ID hashes the per-case outcomes, input recording identifiers and measured metadata. The independent retry arm has its own file.
 
 ## Interpretation
 

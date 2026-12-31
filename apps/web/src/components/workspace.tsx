@@ -22,6 +22,7 @@ import {
   Menu,
   RotateCcw,
   ScanSearch,
+  ListChecks,
   ArrowUpRight,
   UserRound,
   X,
@@ -45,9 +46,11 @@ import { Finding, RemoveEvidence } from "./finding";
 import { Inspector, type Selection } from "./inspector";
 import { SearchForm } from "./search-form";
 import { Brand } from "./brand";
+import { Interrupted, type Progress } from "@/lib/stream";
 
 const Report = dynamic(() => import("./report"), { ssr: false });
 const Retrieval = dynamic(() => import("./retrieval"), { ssr: false });
+const AnswerChecks = dynamic(() => import("./answer-checks"), { ssr: false });
 
 function subscribeToReport(change: () => void) {
   window.addEventListener("hashchange", change);
@@ -273,7 +276,9 @@ function Failure({ retry, error }: { retry: () => void; error: Error }) {
       <p>
         {expired
           ? "Your demo session changed or expired."
-          : "Policy data is unavailable."}
+          : error instanceof Interrupted
+            ? error.message
+            : "Policy data is unavailable."}
       </p>
       <button
         className="text-link"
@@ -304,6 +309,33 @@ function Library(props: SessionProps) {
   return <Workbench {...props} library={library.data} />;
 }
 
+const pending: Record<Progress["phase"], string> = {
+  retrieve: "Looking for matching passages…",
+  rerank: "Ranking the available evidence…",
+  generate: "Preparing a response…",
+  verify: "Checking claims against sources…",
+  rewrite: "Trying one alternative search…",
+};
+
+function Waiting({ progress }: { progress: Progress | undefined }) {
+  return (
+    <section className="pending-answer" role="status">
+      <span>
+        <span className="pending-dot" />
+        {progress ? pending[progress.phase] : "Checking available evidence…"}
+      </span>
+      {!!progress?.claims.length && (
+        <div>
+          <strong>Draft · awaiting verification</strong>
+          {progress.claims.map((text, i) => (
+            <p key={i}>{text}</p>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Workbench({
   selected,
   onSelect,
@@ -322,10 +354,14 @@ function Workbench({
   );
   const [full, setFull] = useState(false);
   const [inspect, setInspect] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [progress, setProgress] = useState<Progress>();
 
   const answer = useQuery({
-    queryKey: ["question", library.persona, active.request],
-    queryFn: ({ signal }) => ask(library, active, signal),
+    queryKey: ["question", library.persona, active.request, active.external],
+    queryFn: ({ signal }) => ask(library, active, signal, setProgress),
+    refetchOnReconnect: false,
+    ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(-1);
   const focused =
@@ -337,6 +373,8 @@ function Workbench({
   function choose(next: Scenario) {
     menu?.close();
     setInspect(false);
+    setChecking(false);
+    setProgress(undefined);
     article.current?.scrollTo(0, 0);
     if (isSmall) window.scrollTo(0, 0);
     setSelection(undefined);
@@ -414,14 +452,24 @@ function Workbench({
             </span>
             <span className="mode">
               <span />
-              {replay ? "Recorded replay" : "Local search"}
+              {replay
+                ? "Recorded replay"
+                : active.external
+                  ? "Live Gemini"
+                  : "Local search"}
             </span>
           </header>
           <h1>
             {active.request.question.replaceAll("remote-work", "remote‑work")}
           </h1>
           {answer.isError ? (
-            <Failure error={answer.error} retry={() => void answer.refetch()} />
+            <Failure
+              error={answer.error}
+              retry={() => {
+                setProgress(undefined);
+                void answer.refetch();
+              }}
+            />
           ) : answer.data ? (
             <Finding
               result={answer.data.result}
@@ -430,17 +478,36 @@ function Workbench({
               onFocus={(match) => view({ doc: match.source.document, match })}
             />
           ) : (
-            <div className="loading" role="status">
-              Checking available evidence…
-            </div>
+            <Waiting progress={progress} />
           )}
-          <RemoveEvidence item={active} onToggle={toggle} />
+          {!active.external && (
+            <RemoveEvidence item={active} onToggle={toggle} />
+          )}
           {answer.data && (
-            <>
+            <div className="answer-inspect">
               <button className="inspect-link" onClick={() => setInspect(true)}>
                 <ScanSearch size={16} /> Retrieval X-Ray{" "}
                 <ArrowUpRight size={14} />
               </button>
+              {answer.data.review && (
+                <button
+                  className="inspect-link"
+                  onClick={() => setChecking(true)}
+                >
+                  <ListChecks size={16} />
+                  Answer checks <ArrowUpRight size={14} />
+                </button>
+              )}
+              {checking && answer.data.review && (
+                <AnswerChecks
+                  inspection={answer.data}
+                  close={() => setChecking(false)}
+                  show={(match) => {
+                    setChecking(false);
+                    view({ doc: match.source.document, match });
+                  }}
+                />
+              )}
               {inspect && (
                 <Retrieval
                   question={active.request.question}
@@ -448,11 +515,15 @@ function Workbench({
                   close={() => setInspect(false)}
                 />
               )}
-            </>
+            </div>
           )}
         </div>
         {!replay && (
-          <SearchForm documents={library.documents} choose={choose} />
+          <SearchForm
+            documents={library.documents}
+            choose={choose}
+            live={library.live}
+          />
         )}
         {replay && (
           <footer className="replay-note">

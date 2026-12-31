@@ -266,7 +266,7 @@ function EditionTable({
             </p>
           )}
           <p className="trace-method">
-            {trace.embedding === "recorded"
+            {trace.embedding !== "unavailable"
               ? "Text and vector ranks are merged using reciprocal rank fusion (RRF, k = 60)."
               : "No stored vector matches this question. Only text search contributed to fusion."}{" "}
             FlashRank reorders up to {trace.limit} passages per search. Arrows
@@ -363,7 +363,9 @@ export default function Retrieval({
           <span>
             {trace.embedding === "recorded"
               ? "Recorded Gemini embedding"
-              : "Keyword search"}
+              : trace.embedding === "live"
+                ? "Live Gemini embedding"
+                : "Keyword search"}
             <ChevronRight size={13} />
             RRF
             <ChevronRight size={13} />

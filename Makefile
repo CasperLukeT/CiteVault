@@ -3,7 +3,7 @@ WEB = pnpm --dir apps/web
 TEST_DB = CITEVAULT_DB_NAME=citevault_test
 export NEXT_TELEMETRY_DISABLED = 1
 
-.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api models eval-smoke evaluate refresh-study
+.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api models eval-smoke eval-answers evaluate refresh-study
 
 setup:
 	python scripts/configure.py
@@ -61,13 +61,19 @@ eval-smoke: models
 	$(API) python -m citevault.record_embeddings
 	$(API) python -m citevault.evaluation.runner --smoke
 
+eval-answers:
+	$(API) python -m citevault.evaluation.check
+
 evaluate: models
 	$(API) python -m citevault.evaluation.runner --development
 	$(API) python -m citevault.evaluation.runner --repeat 3
+	$(API) python -m citevault.evaluation.check
 
 refresh-study: models
 	$(API) python -m citevault.evaluation.runner --development --write
 	$(API) python -m citevault.evaluation.runner --repeat 3 --write
+	$(API) python -m citevault.evaluation.contexts
+	$(API) python -m citevault.record_rewrites --write
 	$(API) python -m citevault.evaluation.release
 
 e2e:

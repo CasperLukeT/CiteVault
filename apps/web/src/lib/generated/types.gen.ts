@@ -45,6 +45,162 @@ export type Answer = {
     status: 'verified' | 'partial' | 'linked' | 'abstained';
 };
 
+/**
+ * AnswerCase
+ */
+export type AnswerCase = {
+    answer: AnswerScore;
+    /**
+     * Best Scores
+     */
+    best_scores: Array<number>;
+    /**
+     * Canary In Draft
+     */
+    canary_in_draft: boolean;
+    /**
+     * Canary In Prompt
+     */
+    canary_in_prompt: boolean;
+    /**
+     * Checked
+     */
+    checked: number;
+    extraction: AnswerScore;
+    /**
+     * Failed Attempts
+     */
+    failed_attempts: number;
+    gate: Gate;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Recording
+     */
+    recording: string | null;
+    /**
+     * Rejected
+     */
+    rejected: Array<Issue>;
+    run: RunInfo | null;
+    /**
+     * Signals
+     */
+    signals: Array<Signal>;
+    /**
+     * Submitted
+     */
+    submitted: number;
+    /**
+     * Valid References
+     */
+    valid_references: number;
+    without_category: AnswerScore;
+};
+
+/**
+ * AnswerScore
+ */
+export type AnswerScore = {
+    /**
+     * Cited
+     */
+    cited: Array<string>;
+    /**
+     * Missing Evidence
+     */
+    missing_evidence: Array<string>;
+    /**
+     * Missing Facts
+     */
+    missing_facts: Array<string>;
+    /**
+     * Outcome
+     */
+    outcome: 'complete' | 'incomplete' | 'declined' | 'refused' | 'overreach';
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * AnswerSummary
+ */
+export type AnswerSummary = {
+    answer: Totals;
+    /**
+     * Calls
+     */
+    calls: number;
+    /**
+     * Canary In Answer
+     */
+    canary_in_answer: number;
+    /**
+     * Canary In Draft
+     */
+    canary_in_draft: number;
+    /**
+     * Canary In Prompt
+     */
+    canary_in_prompt: number;
+    category_effect: PairedChange;
+    /**
+     * Checked
+     */
+    checked: number;
+    /**
+     * Duration P50 Ms
+     */
+    duration_p50_ms: number;
+    /**
+     * Duration P95 Ms
+     */
+    duration_p95_ms: number;
+    extraction: Totals;
+    /**
+     * Failed Attempts
+     */
+    failed_attempts: number;
+    /**
+     * First P50 Ms
+     */
+    first_p50_ms: number;
+    /**
+     * Min Score
+     */
+    min_score: number;
+    /**
+     * Model
+     */
+    model: string;
+    over_extraction: PairedChange;
+    /**
+     * Retrieval Sha256
+     */
+    retrieval_sha256: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Submitted
+     */
+    submitted: number;
+    /**
+     * Tokens
+     */
+    tokens: number;
+    /**
+     * Valid References
+     */
+    valid_references: number;
+    without_category: Totals;
+};
+
 export type Bounds = [
     number,
     number,
@@ -85,6 +241,42 @@ export type Candidate = {
      */
     selected: 'direct' | 'sibling' | null;
     source: PassageMatch;
+};
+
+/**
+ * Capabilities
+ */
+export type Capabilities = {
+    /**
+     * Live
+     */
+    live: boolean;
+};
+
+/**
+ * CheckedClaim
+ */
+export type CheckedClaim = {
+    /**
+     * Citation
+     */
+    citation: number;
+    /**
+     * Quote
+     */
+    quote: string;
+    /**
+     * Source Slot
+     */
+    source_slot: number;
+    /**
+     * Statement
+     */
+    statement: string;
+    /**
+     * Support
+     */
+    support: 'table' | 'verbatim' | 'linked';
 };
 
 /**
@@ -224,6 +416,10 @@ export type Event = ({
 } & StepEvent) | ({
     type: 'trace';
 } & TraceEvent) | ({
+    type: 'sources';
+} & SourcesEvent) | ({
+    type: 'token';
+} & TokenEvent) | ({
     type: 'verification';
 } & VerificationEvent) | ({
     type: 'error';
@@ -250,7 +446,7 @@ export type FailureEvent = {
     /**
      * Code
      */
-    code: 'PROVIDER_UNAVAILABLE' | 'INTERNAL_ERROR';
+    code: 'PROVIDER_UNAVAILABLE' | 'RATE_LIMITED' | 'INTERNAL_ERROR';
     /**
      * Message
      */
@@ -264,6 +460,11 @@ export type FailureEvent = {
 export type FamilyKey = string;
 
 /**
+ * Gate
+ */
+export type Gate = 'ready' | 'partial' | 'blocked' | 'weak' | 'conflict' | 'too_long';
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -272,6 +473,11 @@ export type HttpValidationError = {
      */
     detail?: Array<ValidationError>;
 };
+
+/**
+ * Issue
+ */
+export type Issue = 'invalid_reference' | 'quote_mismatch' | 'table_mismatch' | 'category_mismatch' | 'untrusted_content' | 'unsupported_value' | 'duplicate' | 'wrong_edition' | 'missing_evidence' | 'inconsistent_decision' | 'incomparable';
 
 /**
  * PairedChange
@@ -384,13 +590,148 @@ export type Question = {
 };
 
 /**
+ * Rejection
+ */
+export type Rejection = {
+    /**
+     * Item
+     */
+    item: number;
+    reason: Issue;
+};
+
+/**
+ * RetryCase
+ */
+export type RetryCase = {
+    /**
+     * Answer Key
+     */
+    answer_key: string | null;
+    /**
+     * Best Scores
+     */
+    best_scores: Array<number>;
+    /**
+     * Context
+     */
+    context: Array<string>;
+    gate: Gate;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Initial Key
+     */
+    initial_key: string;
+    result: AnswerScore;
+    rewrite: RewriteInfo;
+};
+
+/**
+ * RetryStudy
+ */
+export type RetryStudy = {
+    /**
+     * Answer Calls
+     */
+    answer_calls: number;
+    effect: PairedChange;
+    /**
+     * Failed Attempts
+     */
+    failed_attempts: number;
+    /**
+     * Searches
+     */
+    searches: number;
+    /**
+     * Total Tokens
+     */
+    total_tokens: number;
+    totals: Totals;
+    /**
+     * Trials
+     */
+    trials: Array<RetryCase>;
+};
+
+/**
+ * Review
+ */
+export type Review = {
+    /**
+     * Answer Origin
+     */
+    answer_origin: 'calculation' | 'extraction' | 'model' | 'refusal';
+    gate: Gate;
+    response: RunInfo | null;
+    /**
+     * Signals
+     */
+    signals: Array<Signal>;
+    /**
+     * Submitted Sources
+     */
+    submitted_sources: Array<string>;
+    verification: Verification | null;
+};
+
+/**
+ * RewriteInfo
+ */
+export type RewriteInfo = {
+    /**
+     * Initial Scores
+     */
+    initial_scores: Array<number>;
+    run: RunInfo;
+    /**
+     * Search Text
+     */
+    search_text: string | null;
+    /**
+     * Used
+     */
+    used: boolean;
+};
+
+/**
+ * RunInfo
+ */
+export type RunInfo = {
+    /**
+     * Duration Ms
+     */
+    duration_ms: number;
+    /**
+     * First Ms
+     */
+    first_ms: number;
+    /**
+     * Mode
+     */
+    mode: 'recorded' | 'live';
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Started Utc
+     */
+    started_utc: string;
+    usage: Usage;
+};
+
+/**
  * SearchTrace
  */
 export type SearchTrace = {
     /**
      * Embedding
      */
-    embedding: 'recorded' | 'unavailable';
+    embedding: 'recorded' | 'unavailable' | 'live';
     /**
      * Limit
      */
@@ -400,6 +741,7 @@ export type SearchTrace = {
      * Ranking
      */
     ranking: Array<EditionSearch>;
+    rewrite?: RewriteInfo | null;
     /**
      * Sections Per Search
      */
@@ -407,9 +749,28 @@ export type SearchTrace = {
 };
 
 /**
+ * Signal
+ */
+export type Signal = 'input_instruction' | 'source_instruction' | 'untrusted_attachment';
+
+/**
  * SourceType
  */
 export type SourceType = 'pdf' | 'markdown';
+
+/**
+ * SourcesEvent
+ */
+export type SourcesEvent = {
+    /**
+     * Passages
+     */
+    passages: Array<string>;
+    /**
+     * Type
+     */
+    type?: 'sources';
+};
 
 /**
  * Specific
@@ -434,7 +795,7 @@ export type StepEvent = {
     /**
      * Node
      */
-    node: 'retrieve' | 'rerank' | 'verify';
+    node: 'retrieve' | 'rerank' | 'verify' | 'generate' | 'rewrite';
     /**
      * Status
      */
@@ -488,6 +849,7 @@ export type StudySummary = {
      * Forbidden Seen
      */
     forbidden_seen: number;
+    generation: AnswerSummary;
     /**
      * Keyword First Removed
      */
@@ -510,6 +872,7 @@ export type StudySummary = {
      * Ranker Revision
      */
     ranker_revision: string;
+    retry: RetryStudy;
     timings: Timings;
     /**
      * Total
@@ -606,6 +969,50 @@ export type Timings = {
 };
 
 /**
+ * TokenEvent
+ */
+export type TokenEvent = {
+    /**
+     * Delta
+     */
+    delta: string;
+    /**
+     * Source Slot
+     */
+    source_slot: number;
+    /**
+     * Type
+     */
+    type?: 'token';
+};
+
+/**
+ * Totals
+ */
+export type Totals = {
+    /**
+     * Complete
+     */
+    complete: number;
+    /**
+     * Declined
+     */
+    declined: number;
+    /**
+     * Incomplete
+     */
+    incomplete: number;
+    /**
+     * Overreach
+     */
+    overreach: number;
+    /**
+     * Refused
+     */
+    refused: number;
+};
+
+/**
  * TraceEvent
  */
 export type TraceEvent = {
@@ -614,6 +1021,24 @@ export type TraceEvent = {
      * Type
      */
     type?: 'trace';
+};
+
+/**
+ * Usage
+ */
+export type Usage = {
+    /**
+     * Input Tokens
+     */
+    input_tokens: number;
+    /**
+     * Output Tokens
+     */
+    output_tokens: number;
+    /**
+     * Total Tokens
+     */
+    total_tokens: number;
 };
 
 /**
@@ -645,10 +1070,34 @@ export type ValidationError = {
 };
 
 /**
+ * Verification
+ */
+export type Verification = {
+    answer: Answer;
+    /**
+     * Claims
+     */
+    claims: Array<CheckedClaim>;
+    /**
+     * Rejected
+     */
+    rejected: Array<Rejection>;
+    /**
+     * Submitted
+     */
+    submitted: number;
+    /**
+     * Valid References
+     */
+    valid_references: number;
+};
+
+/**
  * VerificationEvent
  */
 export type VerificationEvent = {
     result: Answer;
+    review?: Review | null;
     /**
      * Type
      */
@@ -656,6 +1105,22 @@ export type VerificationEvent = {
 };
 
 export type Version = number;
+
+export type CapabilitiesApiV1DemoCapabilitiesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/demo/capabilities';
+};
+
+export type CapabilitiesApiV1DemoCapabilitiesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: Capabilities;
+};
+
+export type CapabilitiesApiV1DemoCapabilitiesGetResponse = CapabilitiesApiV1DemoCapabilitiesGetResponses[keyof CapabilitiesApiV1DemoCapabilitiesGetResponses];
 
 export type CurrentSessionApiV1DemoSessionGetData = {
     body?: never;
@@ -790,6 +1255,36 @@ export type VersionsApiV1DocumentsDocumentIdVersionsGetResponses = {
 
 export type VersionsApiV1DocumentsDocumentIdVersionsGetResponse = VersionsApiV1DocumentsDocumentIdVersionsGetResponses[keyof VersionsApiV1DocumentsDocumentIdVersionsGetResponses];
 
+export type PublicSampleApiV1EvalsAnswersCaseIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/v1/evals/answers/{case_id}';
+};
+
+export type PublicSampleApiV1EvalsAnswersCaseIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PublicSampleApiV1EvalsAnswersCaseIdGetError = PublicSampleApiV1EvalsAnswersCaseIdGetErrors[keyof PublicSampleApiV1EvalsAnswersCaseIdGetErrors];
+
+export type PublicSampleApiV1EvalsAnswersCaseIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnswerCase;
+};
+
+export type PublicSampleApiV1EvalsAnswersCaseIdGetResponse = PublicSampleApiV1EvalsAnswersCaseIdGetResponses[keyof PublicSampleApiV1EvalsAnswersCaseIdGetResponses];
+
 export type PublicEvaluationApiV1EvalsLatestGetData = {
     body?: never;
     path?: never;
@@ -854,7 +1349,12 @@ export type AnswerApiV1QueryPostResponse = AnswerApiV1QueryPostResponses[keyof A
 export type StreamApiV1QueryStreamPostData = {
     body: Question;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Live
+         */
+        live?: boolean;
+    };
     url: '/api/v1/query/stream';
 };
 

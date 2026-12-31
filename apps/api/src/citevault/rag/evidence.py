@@ -13,6 +13,7 @@ from citevault.domain.search import (
     PassageMatch,
     Question,
 )
+from citevault.rag.guardrails import mentions_instructions
 
 _AMOUNT = re.compile(
     r"Expense category: (?P<category>[^|]+) \| Maximum: (?P<currency>[A-Z]{3}) "
@@ -27,6 +28,9 @@ _LIMIT_TERMS = frozenset(
     "allowance limit limits cap maximum amount reimburse claim expense approved allowed figure "
     "reimbursement change changed changes difference compare previous earlier before after version "
     "versions between today dollars monthly yearly annual annually month year per paid receive".split()
+)
+_SHORT_WORDS = frozenset(
+    "a an and are as at be by can did do for get has how i in is it me my of on or our the to us was we you".split()
 )
 _EDITION = re.compile(r"\b(?:v|version\s*)(\d+)\b", re.IGNORECASE)
 
@@ -50,23 +54,42 @@ def _terms(text: str) -> set[str]:
     return {word for word in _words(text) - _COMMON if len(word) > 3 or word.isdecimal()}
 
 
-def _relevant(question: str, match: PassageMatch) -> bool:
-    terms = _terms(_EDITION.sub(" ", question))
+def expense_matches(question: str, match: PassageMatch) -> bool:
+    # Short qualifiers such as "car" or "tax" are meaningful in an expense request.
+    words = set(re.findall(r"[^\W_]+", _EDITION.sub(" ", question).casefold()))
+    terms = words - _SHORT_WORDS - _COMMON
     amount = amount_in(match)
-    if amount is not None:
-        # A question about a deadline, exception or different period cannot be
-        # answered simply by finding the expense name in a table.
-        if terms & {"month", "monthly"} and amount.period != "Per month":
-            return False
-        if terms & {"annual", "annually", "yearly", "year"} and amount.period != "Per year":
-            return False
-        category = _words(amount.category)
-        return category <= _words(question) and not terms - category - _LIMIT_TERMS
+    if amount is None:
+        return False
+    if any(
+        symbol in question and currency != amount.currency
+        for symbol, currency in [("$", "USD"), ("€", "EUR"), ("£", "GBP")]
+    ):
+        return False
+    if terms & {"month", "monthly"} and amount.period != "Per month":
+        return False
+    if terms & {"annual", "annually", "yearly", "year"} and amount.period != "Per year":
+        return False
+    # A general cap says nothing about eligibility for a more specific item.
+    # Require the category and reject unexplained qualifiers on money questions.
+    category = _words(amount.category)
+    scope = _words(match.document.title + " " + amount.period) | {"policies", "both", "these"}
+    return category <= words and not terms - category - _LIMIT_TERMS - scope - {
+        amount.currency.casefold()
+    }
+
+
+def _relevant(question: str, match: PassageMatch) -> bool:
+    if mentions_instructions(match.content) or "untrusted attachment" in match.heading.casefold():
+        return False
+    if amount_in(match) is not None:
+        return expense_matches(question, match)
+    terms = _terms(_EDITION.sub(" ", question))
     overlap = terms & _words(match.content + " " + match.heading)
     return len(overlap) >= 2 and len(overlap) * 3 >= len(terms) * 2
 
 
-def _delta(a: Evidence, b: Evidence) -> Difference | None:
+def amount_change(a: Evidence, b: Evidence) -> Difference | None:
     left, right = a.amount, b.amount
     if left is None or right is None or not supports(a, left) or not supports(b, right):
         return None
@@ -131,7 +154,11 @@ def answer_from(question: Question, candidates: Sequence[Sequence[PassageMatch]]
             answer=describe(evidence[0]),
             evidence=evidence,
         )
-    diff = _delta(*evidence) if len(evidence) == 2 else None
+    return compare_amounts(evidence)
+
+
+def compare_amounts(evidence: tuple[Evidence, ...]) -> Answer:
+    diff = amount_change(*evidence) if len(evidence) == 2 else None
     if diff is None:
         return Answer(
             status="partial",
@@ -145,11 +172,11 @@ def answer_from(question: Question, candidates: Sequence[Sequence[PassageMatch]]
     verb = "fell" if diff.change < 0 else "rose" if diff.change > 0 else "stayed unchanged"
     label = earlier.amount.category
     if diff.change == 0:
-        summary = f"{label} {verb} at {earlier.amount.currency} {earlier.amount.value} [1] [2]."
+        summary = f"{label} {verb} at {earlier.amount.currency} {earlier.amount.value} {earlier.amount.period.lower()} [1] [2]."
     else:
         summary = (
             f"{label} {verb} from {earlier.amount.currency} {earlier.amount.value} "
             f"in v{earlier.source.document.version} [1] to {later.amount.currency} {later.amount.value} "
-            f"in v{later.source.document.version} [2]."
+            f"in v{later.source.document.version} [2] ({later.amount.period.lower()})."
         )
     return Answer(status="verified", answer=summary, evidence=evidence, difference=diff)

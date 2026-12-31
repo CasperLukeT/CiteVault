@@ -46,12 +46,15 @@ function options(documents: Policy[]): Option[] {
 export function SearchForm({
   documents,
   choose,
+  live,
 }: {
   documents: Policy[];
   choose: (value: Scenario) => void;
+  live?: boolean | undefined;
 }) {
   const [input, setInput] = useState("");
   const [scope, setScope] = useState("current");
+  const [send, setSend] = useState(false);
   const choices = options(documents);
   const target = choices.find((option) => option.key === scope);
   return (
@@ -62,6 +65,7 @@ export function SearchForm({
         if (input.trim().length < 2 || !target) return;
         choose({
           slug: "custom",
+          ...(send && live ? { external: crypto.randomUUID() } : {}),
           label: target.label,
           request: {
             question: input.trim(),
@@ -70,6 +74,7 @@ export function SearchForm({
           },
         });
         setInput("");
+        setSend(false);
       }}
     >
       <label className="scope-picker">
@@ -88,6 +93,19 @@ export function SearchForm({
           ))}
         </select>
       </label>
+      {live && (
+        <label className="external-option">
+          <input
+            type="checkbox"
+            checked={send}
+            onChange={(e) => setSend(e.target.checked)}
+          />
+          <span>
+            Send this question and matching passages to Google Gemini. Use
+            fictional data only. Google may review free-tier inputs.
+          </span>
+        </label>
+      )}
       <div>
         <input
           value={input}

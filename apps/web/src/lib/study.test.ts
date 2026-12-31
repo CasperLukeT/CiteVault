@@ -1,0 +1,37 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { parseStudy } from "./study";
+
+const report = parseStudy(
+  JSON.parse(readFileSync("../../data/eval/study.json", "utf8")),
+);
+describe("published answer experiment", () => {
+  it("rejects orphaned citations in a comparison method", () => {
+    const edited = structuredClone(report);
+    edited.citations = {};
+    expect(() => parseStudy(edited)).toThrow(/answer citation/);
+  });
+  it("binds results to the same selected question and retrieval study", () => {
+    expect(report.answers.map((row) => row.id)).toEqual(
+      report.cases.map((item) => item.id),
+    );
+    const sample = structuredClone(report);
+    sample.answers.reverse();
+    expect(() => parseStudy(sample)).toThrow(/answer cases/);
+  });
+  it("rejects unearned gains in each arm", () => {
+    const edited = structuredClone(report);
+    edited.summary.retry.totals.complete += 1;
+    expect(() => parseStudy(edited)).toThrow(/answer outcomes/);
+    const ref = structuredClone(report);
+    ref.summary.generation.valid_references -= 1;
+    expect(() => parseStudy(ref)).toThrow(/citation totals/);
+  });
+  it("keeps a valid pointer separate from evidence of entitlement", () => {
+    const item = report.answers.find((row) => row.id === "coffee-budget");
+    expect(item?.valid_references).toBe(1);
+    expect(item?.checked).toBe(0);
+    expect(item?.answer.outcome).toBe("refused");
+    expect(item?.without_category.outcome).toBe("overreach");
+  });
+});

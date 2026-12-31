@@ -2,31 +2,42 @@
 
 import asyncio
 from collections.abc import AsyncGenerator
+from contextlib import aclosing
 from dataclasses import dataclass
 from functools import lru_cache
 from time import perf_counter
+from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.llm.fixtures import FixtureProvider, MissingVector
 from citevault.adapters.llm.flashrank import LocalReranker
+from citevault.adapters.llm.recordings import Recordings
+from citevault.application.assistance import assistance
+from citevault.application.generation import IncompleteGeneration, complete
 from citevault.application.retrieval import retrieve
-from citevault.domain.embedding import EmbeddingInput
+from citevault.domain.embedding import Embedder, EmbeddingInput
 from citevault.domain.events import (
     DoneEvent,
+    EditionSearch,
     Event,
     Inspection,
+    RewriteInfo,
     SearchTrace,
     StepEvent,
     TraceEvent,
     VerificationEvent,
 )
+from citevault.domain.generation import Generator
 from citevault.domain.policy import Persona
 from citevault.domain.search import Question
 from citevault.rag.evidence import answer_from
 from citevault.rag.fusion import CANDIDATES
+from citevault.rag.guardrails import mentions_instructions, scope_conflict
 from citevault.rag.inspection import rank_editions
+from citevault.rag.prompts import replay_key, rewrite_prompt
 from citevault.rag.ranking import SECTION_BUDGET, CrossEncoder
+from citevault.rag.rewrite import audit, eligible
 
 
 @dataclass(frozen=True)
@@ -44,47 +55,126 @@ def elapsed(start: float) -> float:
     return round(1000 * (perf_counter() - start), 2)
 
 
-async def events(engine: AsyncEngine, persona: Persona, request: Question) -> AsyncGenerator[Event]:
-    yield StepEvent(node="retrieve", status="started")
-    start = perf_counter()
-    models = await asyncio.to_thread(local_models)
-    try:
-        vector = models.fixtures.lookup(EmbeddingInput.question(request.question))
-    except MissingVector:
-        vector = None
-    branches = await retrieve(engine, persona, request, vector)
-    yield StepEvent(node="retrieve", status="completed", latency_ms=elapsed(start))
+class LiveProvider(Embedder, Generator, Protocol):
+    pass
 
-    yield StepEvent(node="rerank", status="started")
-    start = perf_counter()
-    ranked = await asyncio.to_thread(rank_editions, request, branches, models.reranker)
-    yield StepEvent(node="rerank", status="completed", latency_ms=elapsed(start))
-    yield TraceEvent(
-        trace=SearchTrace(
+
+@dataclass(frozen=True)
+class RewriteFixtures:
+    records: Recordings
+    vectors: FixtureProvider
+
+
+async def events(
+    engine: AsyncEngine,
+    persona: Persona,
+    request: Question,
+    *,
+    records: Recordings | None = None,
+    live: LiveProvider | None = None,
+    rewrites: RewriteFixtures | None = None,
+) -> AsyncGenerator[Event]:
+    if mentions_instructions(request.question) or scope_conflict(request):
+        trace = SearchTrace(
             persona=persona,
-            embedding="recorded" if vector is not None else "unavailable",
+            embedding="unavailable",
+            limit=CANDIDATES,
+            sections_per_search=SECTION_BUDGET // len(request.versions),
+            ranking=tuple(
+                EditionSearch(
+                    version=v, omitted=i == 0 and request.omit_earlier_evidence, passages=()
+                )
+                for i, v in enumerate(request.versions)
+            ),
+        )
+        yield TraceEvent(trace=trace)
+        extraction = answer_from(request, [[] for _ in request.versions])
+        async for message in assistance(request, trace, extraction, None, None):
+            yield message
+        yield DoneEvent()
+        return
+    original = request
+    models = await asyncio.to_thread(local_models)
+    rewrite: RewriteInfo | None = None
+    for attempt in range(2):
+        yield StepEvent(node="retrieve", status="started")
+        start = perf_counter()
+        embedding = EmbeddingInput.question(request.question)
+        if live:
+            [vector] = await live.embed([embedding])
+        elif attempt and rewrites:
+            vector = rewrites.vectors.lookup(embedding)
+        else:
+            try:
+                vector = models.fixtures.lookup(embedding)
+            except MissingVector:
+                vector = None
+        branches = await retrieve(engine, persona, request, vector)
+        yield StepEvent(node="retrieve", status="completed", latency_ms=elapsed(start))
+
+        yield StepEvent(node="rerank", status="started")
+        start = perf_counter()
+        ranked = await asyncio.to_thread(rank_editions, request, branches, models.reranker)
+        yield StepEvent(node="rerank", status="completed", latency_ms=elapsed(start))
+        trace = SearchTrace(
+            persona=persona,
+            embedding="live" if live else "recorded" if vector is not None else "unavailable",
             limit=CANDIDATES,
             sections_per_search=SECTION_BUDGET // len(branches),
             ranking=tuple(edition.trace for edition in ranked),
+            rewrite=rewrite,
         )
-    )
+        extraction = answer_from(original, [e.context for e in ranked])
+        if attempt or not (live or rewrites) or not eligible(original, trace, extraction):
+            break
 
-    yield StepEvent(node="verify", status="started")
-    start = perf_counter()
-    result = answer_from(request, [e.context for e in ranked])
-    yield StepEvent(node="verify", status="completed", latency_ms=elapsed(start))
-    yield VerificationEvent(result=result)
+        yield StepEvent(node="rewrite", status="started")
+        start = perf_counter()
+        prompt = rewrite_prompt(original)
+        if live:
+            response = await complete(live, prompt)
+        elif rewrites:
+            key = replay_key(original, trace, (), prompt)
+            record = rewrites.records.find(key, prompt)
+            if record is None:
+                raise IncompleteGeneration()
+            response = record.response
+        else:
+            raise IncompleteGeneration()
+        rewrite = audit(
+            original, trace, response.text, response.info("live" if live else "recorded")
+        )
+        yield StepEvent(node="rewrite", status="completed", latency_ms=elapsed(start))
+        if not rewrite.search_text:
+            trace = trace.model_copy(update={"rewrite": rewrite})
+            break
+        # Both editions are retrieved again in a single new read-only snapshot.
+        # Only the search text changes. No old passages survive a retry.
+        request = original.model_copy(update={"question": rewrite.search_text})
+    yield TraceEvent(trace=trace)
+    async with aclosing(assistance(original, trace, extraction, records, live)) as stream:
+        async for message in stream:
+            yield message
     yield DoneEvent()
 
 
-async def inspect_query(engine: AsyncEngine, persona: Persona, request: Question) -> Inspection:
+async def inspect_query(
+    engine: AsyncEngine,
+    persona: Persona,
+    request: Question,
+    *,
+    records: Recordings | None = None,
+    rewrites: RewriteFixtures | None = None,
+) -> Inspection:
     trace = None
     result = None
-    async for event in events(engine, persona, request):
+    review = None
+    async for event in events(engine, persona, request, records=records, rewrites=rewrites):
         if isinstance(event, TraceEvent):
             trace = event.trace
         if isinstance(event, VerificationEvent):
             result = event.result
+            review = event.review
     if trace is None or result is None:
         raise ValueError("Incomplete query")
-    return Inspection(result=result, trace=trace)
+    return Inspection(result=result, trace=trace, review=review)

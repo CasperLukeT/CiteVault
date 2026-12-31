@@ -1,8 +1,16 @@
 import { z } from "zod";
-import { readInspection, type Inspection } from "./stream";
+import {
+  readInspection,
+  Interrupted,
+  type Inspection,
+  type Progress,
+  type SearchTrace,
+} from "./stream";
 import examples from "@/data/scenarios.json";
 import {
   zAnswer,
+  zCapabilities,
+  zReview,
   zDemoSession,
   zDocument,
   zEvidence,
@@ -34,7 +42,7 @@ const scenario = z.object({
 });
 
 export const scenarios = z.array(scenario).nonempty().parse(examples);
-export type Scenario = z.output<typeof scenario>;
+export type Scenario = z.output<typeof scenario> & { external?: string };
 
 export function findScenario(slug: string): Scenario {
   const match = scenarios.find((s) => s.slug === slug);
@@ -46,21 +54,24 @@ const recording = z.object({
   request: zQuestion,
   result: zAnswer,
   trace: zSearchTrace,
+  review: zReview.nullish(),
 });
 const replayData = z.object({
   persona: zPersona,
   documents: z.array(zDocument),
   scenarios: z.record(z.string(), recording),
 });
-export type Recording = z.output<typeof replayData>;
+export type Recording = z.output<typeof replayData> & { live?: boolean };
 
 async function send(
   url: string,
   signal: AbortSignal,
   payload?: RequestPayload | { persona: Persona },
   expected?: Persona,
+  external = false,
 ): Promise<Response> {
   const headers = new Headers();
+  if (external) headers.set("X-CiteVault-External-Processing", "allow");
   if (expected) headers.set("X-CiteVault-Expected-Persona", expected);
   const options: RequestInit = { cache: "no-store", signal, headers };
   if (payload) {
@@ -123,7 +134,13 @@ export async function openLibrary(
         persona,
       ),
     );
-  return validateLibrary({ persona, documents: docs, scenarios: {} }, persona);
+  const capabilities = zCapabilities.parse(
+    await json(api + "/demo/capabilities", signal, undefined, persona),
+  );
+  return validateLibrary(
+    { persona, documents: docs, scenarios: {}, live: capabilities.live },
+    persona,
+  );
 }
 
 function scopeKey(payload: RequestPayload): string {
@@ -138,12 +155,11 @@ function scopeKey(payload: RequestPayload): string {
   }
 }
 
-function validateInspection(
+function validateTrace(
   library: Recording,
   request: RequestPayload,
-  inspection: Inspection,
-): Inspection {
-  const { trace, result } = inspection;
+  trace: SearchTrace,
+) {
   const { scope } = request;
   const expected =
     scope?.mode === "compare"
@@ -181,7 +197,29 @@ function validateInspection(
       if (selected) context.set(source.passage_id, source);
     }
   }
-  for (const { source } of result.evidence) {
+  return context;
+}
+
+function validateInspection(
+  library: Recording,
+  request: RequestPayload,
+  inspection: Inspection,
+): Inspection {
+  const { trace, result, review } = inspection;
+  const context = validateTrace(library, request, trace);
+  const check = review?.verification;
+  const submitted = review?.submitted_sources ?? [];
+  if (
+    Boolean(check) !== Boolean(review?.response) ||
+    Boolean(review?.response) !== Boolean(submitted.length) ||
+    submitted.some((id) => !context.has(id)) ||
+    new Set(submitted).size !== submitted.length
+  )
+    throw new Error("Unexpected model evidence.");
+  for (const { source } of [
+    ...result.evidence,
+    ...(check?.answer.evidence ?? []),
+  ]) {
     const hit = context.get(source.passage_id);
     if (
       !hit ||
@@ -194,6 +232,22 @@ function validateInspection(
       throw new Error("The citation does not match the selected evidence.");
     }
   }
+  for (const claim of check?.claims ?? []) {
+    const cited = check?.answer.evidence[claim.citation - 1];
+    if (
+      !cited ||
+      cited.index !== claim.citation ||
+      submitted[claim.source_slot - 1] !== cited.source.passage_id ||
+      !cited.source.content.includes(claim.quote) ||
+      (claim.support === "table" && claim.statement !== cited.source.content)
+    )
+      throw new Error("A model claim does not match the cited passage.");
+  }
+  if (
+    review?.answer_origin === "model" &&
+    JSON.stringify(result) !== JSON.stringify(check?.answer)
+  )
+    throw new Error("Unexpected answer text.");
   return inspection;
 }
 
@@ -207,6 +261,9 @@ export function replayAnswer(
   const entry = library.scenarios[key];
   if (
     !entry ||
+    selection.external ||
+    entry.review?.response?.mode === "live" ||
+    entry.trace.embedding === "live" ||
     entry.request.question !== selection.request.question ||
     entry.request.omit_earlier_evidence !==
       selection.request.omit_earlier_evidence ||
@@ -221,24 +278,45 @@ export async function ask(
   library: Recording,
   selection: Scenario,
   signal: AbortSignal,
+  progress?: (value: Progress) => void,
 ): Promise<Inspection> {
   if (replay) return replayAnswer(library, selection);
+  const external = !!selection.external;
+  if (external && (!library.live || selection.slug !== "custom"))
+    throw new Error("External search is disabled.");
   const response = await send(
-    api + "/query/stream",
+    api + "/query/stream" + (external ? "?live=true" : ""),
     signal,
     selection.request,
     library.persona,
+    external,
   );
   if (
     !response.body ||
     !response.headers.get("content-type")?.startsWith("text/event-stream")
   )
     throw new Error("No search stream.");
-  return validateInspection(
-    library,
-    selection.request,
-    await readInspection(response.body),
-  );
+  try {
+    const value = await readInspection(
+      response.body,
+      (p) => {
+        if (!signal.aborted) progress?.(p);
+      },
+      (trace) => validateTrace(library, selection.request, trace),
+    );
+    if (
+      !external &&
+      (value.review?.response?.mode === "live" ||
+        value.trace.embedding === "live")
+    )
+      throw new Error("Unexpected provider.");
+    return validateInspection(library, selection.request, value);
+  } catch (error) {
+    if (error instanceof Interrupted || signal.aborted) throw error;
+    throw new Interrupted(
+      "The answer could not be verified. No draft was saved.",
+    );
+  }
 }
 
 export function fileUrl(doc: Policy): string {

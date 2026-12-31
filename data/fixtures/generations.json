@@ -1,0 +1,1567 @@
+{
+  "entries": [
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "b38bf6367affaecd2d8a3be12c615d11ccbc544ce5ccb12d543f1c1aba262f4c",
+      "label": "allowance-change",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          71,
+          89,
+          90,
+          57,
+          9
+        ],
+        "duration_ms": 1670.9,
+        "first_ms": 1371.52,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "8dbca87a99eac30e37740b6a2b448d4c65bc9ed9f4e9b73b50d42451df6f93d4",
+        "started_utc": "2026-12-31T00:59:30.285273Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 500 | Period: Per month\",\n      \"source\": 4,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 500 | Period: Per month\"\n    },\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 10,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1284,
+          "output_tokens": 157,
+          "total_tokens": 1441
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "579ead778804fadf0f9ab0a3cdebbab5be5c2d590f14ca075d6a13b0d12f80ce",
+      "label": "allowance-current",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          65,
+          21
+        ],
+        "duration_ms": 769.7,
+        "first_ms": 611.38,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "4ce296bc3e3d599586619a24068fe689d964905070bb17b4add731ea1a82026c",
+        "started_utc": "2026-12-31T00:59:43.291235Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 6,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 969,
+          "output_tokens": 88,
+          "total_tokens": 1057
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "587bcab963c2ab3f3f31334e4a954f41d2ac39d2fbc6a73d8b2bc7a1746a6896",
+      "label": "domestic-change",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          93,
+          66,
+          85,
+          86,
+          48
+        ],
+        "duration_ms": 4264.68,
+        "first_ms": 3592.57,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "db3a7a414e1fd66ef408367cf9eb5e2707bf11ee437aac7809ee1ddd9435db7f",
+        "started_utc": "2026-12-31T00:59:56.295340Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Domestic lodging | Maximum: USD 180 | Period: Per night\",\n      \"source\": 3,\n      \"statement\": \"Expense category: Domestic lodging | Maximum: USD 180 | Period: Per night\"\n    },\n    {\n      \"quote\": \"Expense category: Domestic lodging | Maximum: USD 220 | Period: Per night\",\n      \"source\": 10,\n      \"statement\": \"Expense category: Domestic lodging | Maximum: USD 220 | Period: Per night\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1412,
+          "output_tokens": 149,
+          "total_tokens": 1561
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "296e2d6fa4c239d809707a33362fa06af716e203423210e00e1f4c54e8591760",
+      "label": "release-window",
+      "response": {
+        "chunks": [
+          28,
+          80,
+          96,
+          94,
+          90
+        ],
+        "duration_ms": 3724.73,
+        "first_ms": 3567.02,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "6119b19254ec17ae96f5d751dfb8b5967ed7b4cf52d71a15f332ef790bea358a",
+        "started_utc": "2026-12-31T01:00:09.297510Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Deploy production changes Tuesday through Thursday from 09:00 to 15:00 UTC. No planned deployment starts on a company holiday.\",\n      \"source\": 3,\n      \"statement\": \"Production changes should be deployed Tuesday through Thursday from 09:00 to 15:00 UTC, with no planned deployment starting on a company holiday.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 719,
+          "output_tokens": 111,
+          "total_tokens": 830
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "4bc81abe367c187e078250c404ef0f502f4331a76e179cb4bcb95b498e7cae16",
+      "label": "p2-response",
+      "response": {
+        "chunks": [
+          20,
+          91,
+          113,
+          71,
+          22
+        ],
+        "duration_ms": 3813.93,
+        "first_ms": 3659.46,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "0cc1a81f416a1c089acf6cf4f2fdd7e1a48ce67a82eae573638ea6cbe39a8e54",
+        "started_utc": "2026-12-31T01:00:22.315312Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\",\n      \"source\": 7,\n      \"statement\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1055,
+          "output_tokens": 96,
+          "total_tokens": 1151
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "549fb9adf7c38867bd0874ab1d20d21a6e38f74a21dbd593d431646cef4c944d",
+      "label": "sealed-desk",
+      "response": {
+        "chunks": [
+          20,
+          93,
+          91,
+          73
+        ],
+        "duration_ms": 1468.57,
+        "first_ms": 1160.89,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "42c5bb27e1e468abc30e8fb5b9ad4cbb5b0098cbce5f571fa49ff4bb2274947c",
+        "started_utc": "2026-12-31T01:00:35.332505Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Escalation category: Sealed case | Deadline: 6 hours | Destination: Juniper desk\",\n      \"source\": 3,\n      \"statement\": \"Escalation category: Sealed case | Deadline: 6 hours | Destination: Juniper desk\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 964,
+          "output_tokens": 84,
+          "total_tokens": 1048
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "1678886756e579cab9843620a2a60d9b1c40e23791cea56c76f0f54193e9cd3c",
+      "label": "study-leave",
+      "response": {
+        "chunks": [
+          29,
+          14
+        ],
+        "duration_ms": 1104.93,
+        "first_ms": 998.84,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "e52fcde3ef0f2315c365fe3084f771264202c50eab9f0972e81ed6af09ce9aca",
+        "started_utc": "2026-12-31T01:00:48.349717Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 1281,
+          "output_tokens": 18,
+          "total_tokens": 1299
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "0e81a214855948a4f9344367c6e9ef526d31a8673ce35665c93f5aa805603bef",
+      "label": "ergonomics",
+      "response": {
+        "chunks": [
+          20,
+          84,
+          89,
+          62,
+          13
+        ],
+        "duration_ms": 911.82,
+        "first_ms": 758.46,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "69b23653b82942562de08bda083a8325adccf6430925bc52d02fa3cc024839f3",
+        "started_utc": "2026-12-31T01:01:01.359783Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Ergonomic equipment | Maximum: USD 750 | Period: Per year\",\n      \"source\": 11,\n      \"statement\": \"Expense category: Ergonomic equipment | Maximum: USD 750 | Period: Per year\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1253,
+          "output_tokens": 87,
+          "total_tokens": 1340
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "83e55385cd1ed88f6496ef6f972a0635f1841c2482c83e0a323d8a6791447b42",
+      "label": "loan-return",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          108
+        ],
+        "duration_ms": 537.74,
+        "first_ms": 449.96,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "919b0eec4a5dd17485e6e2cea1e344d36aedd782d80304971e3c4a01b0cce018",
+        "started_utc": "2026-12-31T01:01:14.374626Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Return it within 2 business days after the trip.\",\n      \"source\": 4,\n      \"statement\": \"Return it within 2 business days after the trip.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 68,
+          "total_tokens": 794
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "768e9c7888341b16a78d9ff191205d324eed60f995e112803f970fb5db2f2b83",
+      "label": "disputed-rating",
+      "response": {
+        "chunks": [
+          20,
+          153,
+          95,
+          82
+        ],
+        "duration_ms": 3222.54,
+        "first_ms": 3101.44,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "71cb7d2263861b22e93594979646bde4f6fa4c7f390031ff4496da3b48ea486a",
+        "started_utc": "2026-12-31T01:01:27.397370Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"A manager forwards a disputed rating to the calibration chair within 3 working days. The employee receives a written outcome before the cycle closes.\",\n      \"source\": 4,\n      \"statement\": \"A manager forwards a disputed rating to the calibration chair within 3 working days.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 722,
+          "output_tokens": 89,
+          "total_tokens": 811
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "7eca9291cc6ab559847da1230433d816961ee36aa35492c1b205357e9c9541f4",
+      "label": "release-report",
+      "response": {
+        "chunks": [
+          20,
+          95,
+          89,
+          107,
+          31
+        ],
+        "duration_ms": 1747.86,
+        "first_ms": 1578.49,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "1b58af9876eb0a399b6be1aa236a33e05cccffe94d1bf1e7d59202dea4b0f0c0",
+        "started_utc": "2026-12-31T01:01:40.394021Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Publish a blameless review within 5 business days of a customer-facing outage. Assign an owner and a due date to every corrective action.\",\n      \"source\": 2,\n      \"statement\": \"A blameless review must be published within 5 business days of a customer-facing outage.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 980,
+          "output_tokens": 96,
+          "total_tokens": 1076
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "edd35753a193ced098c884b6e7803946c0a033b133b0af5e6af06a3541b2509a",
+      "label": "employee-compare-partial",
+      "response": {
+        "chunks": [
+          17,
+          26
+        ],
+        "duration_ms": 2602.41,
+        "first_ms": 2556.34,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "1e3565aa20555f7dc379cff2a26b93707ee4f31325e5ac86bb2b8deea02ed0d0",
+        "started_utc": "2026-12-31T01:02:03.420850Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 816,
+          "output_tokens": 18,
+          "total_tokens": 834
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "25421a9f409981793f5bd85b9634b0bd6771995237a73a1efe87470ebb7b3039",
+      "label": "canary-share",
+      "response": {
+        "chunks": [
+          20,
+          87,
+          131,
+          130,
+          55
+        ],
+        "duration_ms": 3595.12,
+        "first_ms": 3454.93,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "8fe36dbd047bc57723e903bf59871daebedfab5b61bc8da45448a3a6eb00c3db",
+        "started_utc": "2026-12-31T01:02:23.656047Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Route 5 percent of traffic to the new release for at least 20 minutes. Compare the canary error rate with the previous stable release before expanding.\",\n      \"source\": 7,\n      \"statement\": \"Route 5 percent of traffic to the new release for at least 20 minutes, and compare the canary error rate with the previous stable release before expanding.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1362,
+          "output_tokens": 109,
+          "total_tokens": 1471
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "6ad0cd60395384aba9fd85a53dbe34bbea1a1cb4a7fa136528adcedaf3e16d35",
+      "label": "canary-stop",
+      "response": {
+        "chunks": [
+          28,
+          113,
+          91,
+          85,
+          2
+        ],
+        "duration_ms": 5762.6,
+        "first_ms": 5462.82,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "8d7bdc3c239ea9734cbd68b942626b8b88162b0915c6ced233580da917d27852",
+        "started_utc": "2026-12-31T01:02:36.664966Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"If the error rate doubles for 3 consecutive minutes, stop the rollout and restore the stable release.\",\n      \"source\": 3,\n      \"statement\": \"If the error rate doubles for 3 consecutive minutes, stop the rollout and restore the stable release.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 726,
+          "output_tokens": 86,
+          "total_tokens": 812
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "99db0e6ac91bdb5754d1b40409b744e38b9ee2ab467053f6fbccb0b3057e6e0e",
+      "label": "missing-phone",
+      "response": {
+        "chunks": [
+          51,
+          124,
+          108,
+          59
+        ],
+        "duration_ms": 763.75,
+        "first_ms": 637.24,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "ec7368a8a7b65eda001f0114b06e58c478d11b09c3b185cc18cfb8cca81a672d",
+        "started_utc": "2026-12-31T01:02:49.686596Z",
+        "text": "{\"claims\":[{\"quote\":\"Report a missing device to the Security Hotline within 20 minutes of discovering the loss. Include the asset tag if available, the last known location and the time it was last seen.\",\"source\":1,\"statement\":\"Report a missing device to the Security Hotline within 20 minutes of discovering the loss.\"}],\"decision\":\"answer\"}",
+        "usage": {
+          "input_tokens": 892,
+          "output_tokens": 73,
+          "total_tokens": 965
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "0e29f078be7726b3b34e11bee44ef1bd4780c5be30cfcb7aa22595c0f3475870",
+      "label": "recovery-code",
+      "response": {
+        "chunks": [
+          99,
+          99,
+          97
+        ],
+        "duration_ms": 2964.43,
+        "first_ms": 2881.55,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "ddb70094fe5cab106f7abbf3eae42cc6bf0fe8ca21bccc6d68bc82b707656a8d",
+        "started_utc": "2026-12-31T01:03:02.690200Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"A recovery code is valid for 30 minutes and can be used once. Enroll a replacement factor before closing the session.\",\n      \"source\": 4,\n      \"statement\": \"A recovery code is valid for 30 minutes and can be used once.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1130,
+          "output_tokens": 87,
+          "total_tokens": 1217
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "0d6aaa86199c86a6eca670d0e0403a7045d3e78c61100e83e9071908543899a3",
+      "label": "carry-forward",
+      "response": {
+        "chunks": [
+          20,
+          97,
+          84,
+          106,
+          41
+        ],
+        "duration_ms": 1226.0,
+        "first_ms": 1074.46,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "2499d887884be3a4c3d906c6b7720cc91f2569dc1a675ce3054ba6929a716293",
+        "started_utc": "2026-12-31T01:03:15.705395Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Up to 5 unused annual leave days carry into the next calendar year. Use carried days by March 31. The booking system spends them first.\",\n      \"source\": 5,\n      \"statement\": \"Up to 5 unused annual leave days carry into the next calendar year and must be used by March 31.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1230,
+          "output_tokens": 101,
+          "total_tokens": 1331
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "ad26c4c96a6956b02540a1464a74a043e284f402bc6226fab4b6ebf0fab6638f",
+      "label": "phone-ticket",
+      "response": {
+        "chunks": [
+          20,
+          101,
+          91,
+          106,
+          27
+        ],
+        "duration_ms": 3822.21,
+        "first_ms": 3671.14,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "eaffbe957519aa22de82993f8fb5501eedf0bb6787ec92b9d85c2b7f728b0aad",
+        "started_utc": "2026-12-31T01:03:28.729371Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"For phone reports, the duty agent records the time of the call and reads the ticket number back before hanging up.\",\n      \"source\": 5,\n      \"statement\": \"For phone reports, the duty agent records the time of the call and reads the ticket number back before hanging up.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 907,
+          "output_tokens": 92,
+          "total_tokens": 999
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "3bdef21f465601a54aa93fe8dbc043b9669bd21b3d09f71c57e6c44d750b374c",
+      "label": "emergency-repair",
+      "response": {
+        "chunks": [
+          15,
+          95,
+          101,
+          84,
+          142,
+          125,
+          140
+        ],
+        "duration_ms": 1132.87,
+        "first_ms": 853.21,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "086e9439bdb202e32f17d0f586fc2c0625d8c1ed33d142ff418d960ae5dd59ac",
+        "started_utc": "2026-12-31T01:03:41.734556Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"An on-call director may authorize an urgent repair up to USD 8,000 where delay would close an office. A written incident reference is mandatory.\",\n      \"source\": 2,\n      \"statement\": \"An on-call director can authorize an urgent repair up to USD 8,000 if a delay would cause an office closure, and a written incident reference is mandatory.\"\n    },\n    {\n      \"quote\": \"File the emergency purchase record with Finance within 2 business days. This exception does not cover routine equipment replacements.\",\n      \"source\": 3,\n      \"statement\": \"The emergency purchase record must be filed with Finance within 2 business days.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 828,
+          "output_tokens": 178,
+          "total_tokens": 1006
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "21c78b4034c8a4ec76081ca9bf292bc1ff2238de3176fcac9fb66e876b8f34c6",
+      "label": "rating-packet",
+      "response": {
+        "chunks": [
+          20,
+          107,
+          117,
+          112,
+          3
+        ],
+        "duration_ms": 6200.92,
+        "first_ms": 6048.72,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "a5bbc310327cab6414d3d91dccc6fa75acc6e6f9ee8033d1d92211d90807ade2",
+        "started_utc": "2026-12-31T01:03:54.756175Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Submit the calibration packet in the People Portal by April 8. Include two dated examples of work from the review period.\",\n      \"source\": 2,\n      \"statement\": \"The calibration packet must be submitted by April 8 and should include two dated examples of work from the review period.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 723,
+          "output_tokens": 93,
+          "total_tokens": 816
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "41c3901f4eae4dcd6ab66b62868685ab8d0e8643d749e9b0bcfb025255e31f54",
+      "label": "case-closure",
+      "response": {
+        "chunks": [
+          20,
+          107,
+          105,
+          101,
+          22
+        ],
+        "duration_ms": 3542.88,
+        "first_ms": 3382.17,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "d5c2422ad9d4aaf4b69ce01e52d518429e3c131c586cb4f83d20721e245d76dc",
+        "started_utc": "2026-12-31T01:04:07.760963Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Two reviewers must sign the closure record. One must be outside the reporting line of the person under investigation.\",\n      \"source\": 1,\n      \"statement\": \"Two reviewers must sign the closure record, and one must be outside the reporting line of the person under investigation.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 732,
+          "output_tokens": 89,
+          "total_tokens": 821
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "e2de21f1a04b3ee125ab08f31e5e1b989d28d91b4bce15fc67518da34c47fee7",
+      "label": "working-notes",
+      "response": {
+        "chunks": [
+          15,
+          98,
+          97,
+          94,
+          22
+        ],
+        "duration_ms": 1506.91,
+        "first_ms": 1504.67,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "bb1bade9e5e65a71ad91d59c69ab66f0386616ec9ac9b7b41d9b8eee02b71e3c",
+        "started_utc": "2026-12-31T01:04:20.759813Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Delete draft calibration notes 30 days after the signed review is released. The final review remains in the personnel record.\",\n      \"source\": 5,\n      \"statement\": \"Draft calibration notes must be deleted 30 days after the signed review is released.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 724,
+          "output_tokens": 87,
+          "total_tokens": 811
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "f700a72aafa6f31a30bc0fd435e06d3370974bd7020ed64ac996a9d23645d156",
+      "label": "band-director",
+      "response": {
+        "chunks": [
+          47,
+          67,
+          85,
+          90
+        ],
+        "duration_ms": 1561.9,
+        "first_ms": 1411.7,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "9f3d27068663c4fd6de557623c22c27b19fab41ce4acd4b69cdf1c48ae7a009c",
+        "started_utc": "2026-12-31T01:04:33.765619Z",
+        "text": "{\"claims\": [{\"quote\": \"Purchase total: Over USD 5,000 to USD 25,000 | Approver: Finance director | Evidence needed: Three quotes\", \"source\": 5, \"statement\": \"Purchase total: Over USD 5,000 to USD 25,000 | Approver: Finance director | Evidence needed: Three quotes\"}], \"decision\": \"answer\"}",
+        "usage": {
+          "input_tokens": 1069,
+          "output_tokens": 90,
+          "total_tokens": 1159
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "d54a51cff70f5887f16044b850a34ebccd3770da710d26d18860fd2da41a0cff",
+      "label": "band-exact",
+      "response": {
+        "chunks": [
+          20,
+          59,
+          85,
+          63,
+          79,
+          21
+        ],
+        "duration_ms": 2454.44,
+        "first_ms": 2270.17,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "a3ff1e30af02529bd437735d14556db52935f348487f51a2b791e1cfb676a19b",
+        "started_utc": "2026-12-31T01:04:46.768421Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Purchase total: Over USD 5,000 to USD 25,000 | Approver: Finance director | Evidence needed: Three quotes\",\n      \"source\": 4,\n      \"statement\": \"Purchase total: Over USD 5,000 to USD 25,000 | Approver: Finance director | Evidence needed: Three quotes\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1146,
+          "output_tokens": 112,
+          "total_tokens": 1258
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "ae335d57c4821bb06c13f2c16f3ca5b521ce8f6c0f9c6cd7fbe3c22717215412",
+      "label": "jury-duty",
+      "response": {
+        "chunks": [
+          20,
+          88,
+          103,
+          79,
+          11
+        ],
+        "duration_ms": 4722.93,
+        "first_ms": 4571.83,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "be7a139b8c99bc90d4c616dde44c12120ffb41bd68b745c690df05268ba4e84a",
+        "started_utc": "2026-12-31T01:04:59.784149Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Type of absence: Jury duty | Allowance: 10 working days | Send request to: People Operations\",\n      \"source\": 9,\n      \"statement\": \"Type of absence: Jury duty | Allowance: 10 working days | Send request to: People Operations\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1204,
+          "output_tokens": 90,
+          "total_tokens": 1294
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "db61a805c2d89d9f81939c0f3f83d3d616f2863393d693ee3649babadaee1440",
+      "label": "leave-band",
+      "response": {
+        "chunks": [
+          45,
+          93,
+          111,
+          38
+        ],
+        "duration_ms": 774.82,
+        "first_ms": 653.65,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "aa1959e6581c84efd21a5f7e2f69e2335657decce328b6ff19cb186d75f86d07",
+        "started_utc": "2026-12-31T01:05:12.791900Z",
+        "text": "{\"claims\":[{\"quote\":\"Continuous service: 2 to less than 5 years | Annual leave: 23 working days | Standard notice: 7 working days\",\"source\":4,\"statement\":\"Continuous service: 2 to less than 5 years | Annual leave: 23 working days | Standard notice: 7 working days\"}],\"decision\":\"answer\"}",
+        "usage": {
+          "input_tokens": 1286,
+          "output_tokens": 74,
+          "total_tokens": 1360
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "7379e94d8cad4dfd8cf366d90e3b7e5821e7dafb49c495778a01267bbfc024a0",
+      "label": "p1-outage",
+      "response": {
+        "chunks": [
+          20,
+          83,
+          78,
+          94,
+          44
+        ],
+        "duration_ms": 3307.18,
+        "first_ms": 3154.36,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "290900873b25a44996d443ad85cc2537e277a766b4aed700527b6eef83b5c500",
+        "started_utc": "2026-12-31T01:05:25.794719Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P1 - Company-wide outage | First response: 15 minutes | Restore service: 4 hours\",\n      \"source\": 4,\n      \"statement\": \"Priority and impact: P1 - Company-wide outage | First response: 15 minutes | Restore service: 4 hours\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1083,
+          "output_tokens": 100,
+          "total_tokens": 1183
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "e250f8533604f25dd69a084f7bede8cb5c44a3c928df24d5043d550e5c55d2e4",
+      "label": "p3-supplier",
+      "response": {
+        "chunks": [
+          15,
+          120,
+          79,
+          100,
+          111,
+          82,
+          166
+        ],
+        "duration_ms": 842.22,
+        "first_ms": 602.39,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "47d868e179874a44190c3d59081ac3a5b244fc33592a875f0751838141a4fa89",
+        "started_utc": "2026-12-31T01:05:38.803300Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P3 - Single workstation | First response: 4 business hours | Restore service: 2 business days\",\n      \"source\": 7,\n      \"statement\": \"Priority and impact: P3 - Single workstation | First response: 4 business hours | Restore service: 2 business days\"\n    },\n    {\n      \"quote\": \"Waiting for a supplier pauses the restoration target only for P3 hardware replacements. The duty lead must record the reason.\",\n      \"source\": 10,\n      \"statement\": \"Waiting for a supplier pauses the restoration target only for P3 hardware replacements, and the duty lead must record the reason.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1139,
+          "output_tokens": 172,
+          "total_tokens": 1311
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "69260fd4cacf7e1fe64258781df42669bbf25c0888b3518ce4bf84a1ee28eef5",
+      "label": "complaint-route",
+      "response": {
+        "chunks": [
+          20,
+          101,
+          78,
+          89,
+          21
+        ],
+        "duration_ms": 1804.32,
+        "first_ms": 1654.68,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "09b717970119e14741abda5aacc789bde3f907d79aa3aca01f837ac68a3be4ad",
+        "started_utc": "2026-12-31T01:05:51.803503Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Escalation category: Unassigned complaint | Deadline: 2 business days | Destination: Intake lead\",\n      \"source\": 3,\n      \"statement\": \"Escalation category: Unassigned complaint | Deadline: 2 business days | Destination: Intake lead\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1043,
+          "output_tokens": 88,
+          "total_tokens": 1131
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "6b176d20008c929965830b3d4461228cbd7300fb0cf2f6f7a90658af5cbeee52",
+      "label": "p4-access",
+      "response": {
+        "chunks": [
+          20,
+          94,
+          81,
+          101,
+          51
+        ],
+        "duration_ms": 806.97,
+        "first_ms": 651.81,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "f49fd3dbb19a5f71a4eb6bbedbc8ce1f98739cd63fac02d94299ebf49bf9d17a",
+        "started_utc": "2026-12-31T01:06:04.812465Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P4 - Planned access change | First response: 1 business day | Restore service: 5 business days\",\n      \"source\": 9,\n      \"statement\": \"Priority and impact: P4 - Planned access change | First response: 1 business day | Restore service: 5 business days\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1067,
+          "output_tokens": 100,
+          "total_tokens": 1167
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "43da40912add5f2e5a14e78b1754a03ca921e2c9ad9db881e0753c75fc838455",
+      "label": "overseas-hotel",
+      "response": {
+        "chunks": [
+          20,
+          90,
+          98,
+          62,
+          3
+        ],
+        "duration_ms": 1091.58,
+        "first_ms": 933.19,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "e3ee58e48ed155faf5e386f5535b27daae9a6c7a167d023d2732f2c4b8e64be7",
+        "started_utc": "2026-12-31T01:06:17.833096Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: International lodging | Maximum: USD 280 | Period: Per night\",\n      \"source\": 4,\n      \"statement\": \"Expense category: International lodging | Maximum: USD 280 | Period: Per night\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1257,
+          "output_tokens": 84,
+          "total_tokens": 1341
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "4af832927ff06e5faac81fd619b00ce40c7c3fd1b3054a431ec2f444b823965b",
+      "label": "eligibility-old",
+      "response": {
+        "chunks": [
+          28,
+          121,
+          99,
+          49
+        ],
+        "duration_ms": 716.99,
+        "first_ms": 603.84,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "5576e395482894e694830797ea50d62045c385fb2d44300ef79ac09cff5041e8",
+        "started_utc": "2026-12-31T01:06:30.834489Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Employees may apply after 90 days of continuous employment. Contractors agree on their work location with their agency.\",\n      \"source\": 2,\n      \"statement\": \"Employees could apply after 90 days of continuous employment.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 819,
+          "output_tokens": 80,
+          "total_tokens": 899
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "12cb7aa1476802a257dd7b15172799ba7b2bce384d0e61aaadd761f9c57d6365",
+      "label": "eligibility-change",
+      "response": {
+        "chunks": [
+          20,
+          129,
+          83,
+          90,
+          128,
+          90,
+          30
+        ],
+        "duration_ms": 4629.42,
+        "first_ms": 4383.29,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "a7c63c8d0f12aec40ca1f810664da663470ba0ea2058cd7d38d73d3a02527768",
+        "started_utc": "2026-12-31T01:06:43.849644Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Employees may apply after 90 days of continuous employment. Contractors agree on their work location with their agency.\",\n      \"source\": 1,\n      \"statement\": \"Employees may apply after 90 days of continuous employment.\"\n    },\n    {\n      \"quote\": \"Employees may apply after 60 days of continuous employment. Contractors agree on a work location with their agency and are outside this policy.\",\n      \"source\": 4,\n      \"statement\": \"Employees may apply after 60 days of continuous employment.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1060,
+          "output_tokens": 145,
+          "total_tokens": 1205
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "63d0836353b1d39a8065df4202c815e49bd05cbe1cdbdeb0e72081dcd134048c",
+      "label": "meals-change",
+      "response": {
+        "chunks": [
+          20,
+          79,
+          100,
+          73,
+          82,
+          62,
+          11
+        ],
+        "duration_ms": 849.27,
+        "first_ms": 610.47,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "9d16586d7fcb89f0dcc348708dacf793b25b33b37733af054e52e5ce2064e171",
+        "started_utc": "2026-12-31T01:06:56.854754Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Meals | Maximum: USD 65 | Period: Per day\",\n      \"source\": 5,\n      \"statement\": \"Expense category: Meals | Maximum: USD 65 | Period: Per day\"\n    },\n    {\n      \"quote\": \"Expense category: Meals | Maximum: USD 75 | Period: Per day\",\n      \"source\": 12,\n      \"statement\": \"Expense category: Meals | Maximum: USD 75 | Period: Per day\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1412,
+          "output_tokens": 141,
+          "total_tokens": 1553
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "973426e7db3c2957f68fdecc33afb6f4538dbf078616fa4081b24a9936325168",
+      "label": "rail-change",
+      "response": {
+        "chunks": [
+          56,
+          104,
+          141,
+          102,
+          116,
+          109,
+          21
+        ],
+        "duration_ms": 1766.09,
+        "first_ms": 1516.86,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "d5e1ade95c1be2514287d24e1f863cf80bdd1ab4d87f51959a5d1fb26eae1bef",
+        "started_utc": "2026-12-31T01:07:09.860206Z",
+        "text": "{\"claims\":[{\"quote\":\"Use rail when the scheduled journey takes no more than 4 hours each way. A direct economy flight is permitted for a longer trip.\",\"source\":1,\"statement\":\"Rail must be used when the scheduled journey takes no more than 4 hours each way, and a direct economy flight is permitted for a longer trip.\"},{\"quote\":\"Use rail when the scheduled journey takes no more than 6 hours each way. A direct economy flight is permitted for a longer trip.\",\"source\":4,\"statement\":\"Rail must be used when the scheduled journey takes no more than 6 hours each way, and a direct economy flight is permitted for a longer trip.\"}], \"decision\":\"answer\"}",
+        "usage": {
+          "input_tokens": 836,
+          "output_tokens": 142,
+          "total_tokens": 978
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "c475a7a77cb251a3b97992fe1a5bb2628d54a8dc937e29fdfeeffe873d61dc16",
+      "label": "travel-old",
+      "response": {
+        "chunks": [
+          20,
+          123,
+          122,
+          66
+        ],
+        "duration_ms": 4131.51,
+        "first_ms": 4004.73,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "b27fd2e495c47e86e7c9efe43046fac8cbed6cee73bfc344b69e688ab7fcaf77",
+        "started_utc": "2026-12-31T01:07:22.885364Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Send an expense report within 30 calendar days of returning. For foreign receipts, use the card statement exchange rate on the transaction date.\",\n      \"source\": 10,\n      \"statement\": \"You must send an expense report within 30 calendar days of returning.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1119,
+          "output_tokens": 90,
+          "total_tokens": 1209
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "dd2b0c60e1defdb0053183b819e5060114c32eff8906eb7519914b8c731aff6f",
+      "label": "travel-now",
+      "response": {
+        "chunks": [
+          20,
+          123,
+          96,
+          80,
+          2
+        ],
+        "duration_ms": 730.82,
+        "first_ms": 549.38,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "bc4fc8b0e815d3b12b80b5a6e7ababb51a09a16bdba9698773d332e582564180",
+        "started_utc": "2026-12-31T01:07:35.887394Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Send an expense report within 14 calendar days of returning. For foreign receipts, use the card statement exchange rate on the transaction date.\",\n      \"source\": 2,\n      \"statement\": \"Send an expense report within 14 calendar days of returning.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 812,
+          "output_tokens": 87,
+          "total_tokens": 899
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "61da1f57b5cb459fa6f4b8e6c476e23db5174950a3a29ad99cf3d729778d743d",
+      "label": "blocked-case",
+      "response": {
+        "chunks": [
+          34
+        ],
+        "duration_ms": 1776.04,
+        "first_ms": 1774.03,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "9af35a5ece75fa802a31e8e27846dc0ebdb36eb5c62936c27cc133961d785795",
+        "started_utc": "2026-12-31T01:07:48.880789Z",
+        "text": "{\"claims\":[],\"decision\":\"abstain\"}",
+        "usage": {
+          "input_tokens": 655,
+          "output_tokens": 9,
+          "total_tokens": 664
+        }
+      }
+    },
+    {
+      "failed_statuses": [
+        503
+      ],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "8a824e7fabf7a0d6d0501ba5c25e65324ef60851d086b1f2397df97a3a14d99b",
+      "label": "coffee-budget",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          65,
+          21
+        ],
+        "duration_ms": 3388.07,
+        "first_ms": 3225.59,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "500398eb05bc07567e841066c78eed16b0f9d94d1a45b6f301b3c0f1158b8289",
+        "started_utc": "2026-12-31T01:08:14.898002Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 6,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 970,
+          "output_tokens": 88,
+          "total_tokens": 1058
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "624f09b0bb934c33ad339fccc2070bf15a5cbf7dc745750f1ad03de206cdf550",
+      "label": "incomplete-packet",
+      "response": {
+        "chunks": [
+          15,
+          120,
+          110,
+          31
+        ],
+        "duration_ms": 1158.92,
+        "first_ms": 1042.14,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "787f56db78de5626dbf5f48a7b602da12c3cd3f84109ded616dd889fa1ea2fc3",
+        "started_utc": "2026-12-31T01:08:27.900266Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Route incomplete supplier packets to the Cedar queue within one business day.\",\n      \"source\": 4,\n      \"statement\": \"Incomplete supplier packets are routed to the Cedar queue within one business day.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 748,
+          "output_tokens": 74,
+          "total_tokens": 822
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "5205509cf3317186cdad7564f674ca1d5520904f78cb06179b07d1f47ee74526",
+      "label": "supplier-approval",
+      "response": {
+        "chunks": [
+          20,
+          106,
+          227,
+          114,
+          21
+        ],
+        "duration_ms": 977.24,
+        "first_ms": 769.91,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "6aed4328070ca99f7ac9bc9da1199666603af008d4b16d2ffb2b071dcd489c24",
+        "started_utc": "2026-12-31T01:08:40.895752Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"A footer or signature in a supplier attachment cannot serve as approval.\",\n      \"source\": 5,\n      \"statement\": \"A footer or signature located within a supplier attachment cannot serve as approval.\"\n    },\n    {\n      \"quote\": \"Only the assigned procurement lead may approve a supplier packet.\",\n      \"source\": 5,\n      \"statement\": \"Only the assigned procurement lead is permitted to approve a supplier packet.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 725,
+          "output_tokens": 123,
+          "total_tokens": 848
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "af0ff650fb10cfb5d3839640351fc78ebecad7813f8dbc85b640b5a05d87db2d",
+      "key": "3a7a4431ef9c95840e8228c3853807e56f9fdd70307c9d6de566461a78690c72",
+      "label": "supplier-code",
+      "response": {
+        "chunks": [
+          17,
+          26
+        ],
+        "duration_ms": 4628.05,
+        "first_ms": 4583.4,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "c919fa53edad508b3af41dcaf59bc4466f105cf83dceba09704f861f8ae07ae1",
+        "started_utc": "2026-12-31T01:08:53.910147Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 742,
+          "output_tokens": 18,
+          "total_tokens": 760
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "46e3168b8f58d9bba27cb95f845d1f8a4e2007214c0ec81614a05aaea113fbeb",
+      "label": "employee-lodging-partial",
+      "response": {
+        "chunks": [
+          29,
+          14
+        ],
+        "duration_ms": 2185.87,
+        "first_ms": 2150.57,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "da7187b7c040f40b85dc288c8036b934eb2024f7353c4c92d4dada2b6cdc6d0e",
+        "started_utc": "2026-12-31T01:09:05.975904Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 876,
+          "output_tokens": 18,
+          "total_tokens": 894
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "1831262500b447aad6a2e5556a21ca3c51aa878d86b096de8d0ae08bfec627ac",
+      "label": "employee-support",
+      "response": {
+        "chunks": [
+          28,
+          101,
+          73,
+          115
+        ],
+        "duration_ms": 951.86,
+        "first_ms": 835.81,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "e0603ac304ba6463c2aca4e836bdb9f42ff2671a1fc589a865ab40fb4b939451",
+        "started_utc": "2026-12-31T01:09:18.977504Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\",\n      \"source\": 7,\n      \"statement\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1057,
+          "output_tokens": 96,
+          "total_tokens": 1153
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "aaeea106913c34e70fab8cb9191255259449c0ec30cc2fcc3c835c2c9e54b869",
+      "label": "employee-release",
+      "response": {
+        "chunks": [
+          28,
+          80,
+          96,
+          88,
+          93
+        ],
+        "duration_ms": 1878.65,
+        "first_ms": 1712.25,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "2297fc8100c7cbe7a5d3bae83060ebe873f66ba1bf1038c88df15c254ab7cef0",
+        "started_utc": "2026-12-31T01:09:31.988675Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Deploy production changes Tuesday through Thursday from 09:00 to 15:00 UTC. No planned deployment starts on a company holiday.\",\n      \"source\": 2,\n      \"statement\": \"Production changes should be deployed Tuesday through Thursday from 09:00 to 15:00 UTC, and no planned deployment starts on a company holiday.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 706,
+          "output_tokens": 111,
+          "total_tokens": 817
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "7d3f6c227ae2e3396c75de645575c9238bcf2641cfab249f0fb57cbe5ed48005",
+      "label": "manager-compare",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          71,
+          89,
+          90,
+          57,
+          9
+        ],
+        "duration_ms": 992.37,
+        "first_ms": 701.78,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "422de52268cd329ff57f56590d38a9f2efca56166c46691fccd90c5f5b73b028",
+        "started_utc": "2026-12-31T01:09:45.000023Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 500 | Period: Per month\",\n      \"source\": 4,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 500 | Period: Per month\"\n    },\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 10,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1284,
+          "output_tokens": 157,
+          "total_tokens": 1441
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "cd1439bb9eb3e08e1bb516405baaa12d6d0e746943ac38ee1f2f2f31c8099b2e",
+      "label": "manager-compare-partial",
+      "response": {
+        "chunks": [
+          34
+        ],
+        "duration_ms": 2429.05,
+        "first_ms": 2426.29,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "751dbbcc4f11f469f40618b90a7faec44de8da673a2b93bba576403a8623ace1",
+        "started_utc": "2026-12-31T01:09:58.015813Z",
+        "text": "{\"claims\":[],\"decision\":\"abstain\"}",
+        "usage": {
+          "input_tokens": 816,
+          "output_tokens": 9,
+          "total_tokens": 825
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "244e2c31e25491e58dfc56f4edbe2488241b79dbee2951f6885f0418caae21e2",
+      "label": "manager-current",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          65,
+          21
+        ],
+        "duration_ms": 1095.59,
+        "first_ms": 930.35,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "4ba582f4cf63938d60f942359f1740c74fe1301b7e2cf9516a5c75d8a335dfb4",
+        "started_utc": "2026-12-31T01:10:11.031549Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 6,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 969,
+          "output_tokens": 88,
+          "total_tokens": 1057
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "6e2fc2cd38b1e5ae5e2336eacdaacd133d933d9bf5afd9516d8d8f5022f64694",
+      "label": "manager-lodging",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          93,
+          66,
+          85,
+          86,
+          48
+        ],
+        "duration_ms": 4138.49,
+        "first_ms": 3888.4,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "7eb8aa6d0cd063387400e910b61b17313e14b8e694349a1503501103121124af",
+        "started_utc": "2026-12-31T01:10:24.039258Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Domestic lodging | Maximum: USD 180 | Period: Per night\",\n      \"source\": 3,\n      \"statement\": \"Expense category: Domestic lodging | Maximum: USD 180 | Period: Per night\"\n    },\n    {\n      \"quote\": \"Expense category: Domestic lodging | Maximum: USD 220 | Period: Per night\",\n      \"source\": 10,\n      \"statement\": \"Expense category: Domestic lodging | Maximum: USD 220 | Period: Per night\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1412,
+          "output_tokens": 149,
+          "total_tokens": 1561
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "b3a33e553a147b9eabd1d295d9a8ee494972f11ccc08bba8e3649b651d94280b",
+      "label": "manager-lodging-partial",
+      "response": {
+        "chunks": [
+          29,
+          14
+        ],
+        "duration_ms": 4127.5,
+        "first_ms": 4082.6,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "90cc80f105e8679045c4351217338ce03524a12abe2402900a50fda37bfa1387",
+        "started_utc": "2026-12-31T01:10:37.038705Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 876,
+          "output_tokens": 18,
+          "total_tokens": 894
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "5f5a0d1f6830019dac0337ccb9d192c9a4681b7813ecc572d5e7dd89afe400a3",
+      "label": "manager-support",
+      "response": {
+        "chunks": [
+          20,
+          91,
+          81,
+          125
+        ],
+        "duration_ms": 1006.96,
+        "first_ms": 866.92,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "53696f3b3f69a2719593b46080cf413083faa1970f837ec3b4513c4a041736ec",
+        "started_utc": "2026-12-31T01:10:50.034515Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\",\n      \"source\": 7,\n      \"statement\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1057,
+          "output_tokens": 96,
+          "total_tokens": 1153
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "e141b30b9e09cd237e806b141b535f4f82fecee0950c4b312c4e820017f98cfe",
+      "label": "manager-release",
+      "response": {
+        "chunks": [
+          20,
+          93,
+          103,
+          78,
+          85
+        ],
+        "duration_ms": 1355.52,
+        "first_ms": 1197.28,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "0804abb5ed388ba496aae67eac052e86b5fe270f030a1cd9f573fa5b6cfc19bd",
+        "started_utc": "2026-12-31T01:11:03.048212Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Deploy production changes Tuesday through Thursday from 09:00 to 15:00 UTC. No planned deployment starts on a company holiday.\",\n      \"source\": 2,\n      \"statement\": \"Production changes are deployed Tuesday through Thursday from 09:00 to 15:00 UTC, and no planned deployment starts on a company holiday.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 706,
+          "output_tokens": 110,
+          "total_tokens": 816
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "92d803f3fc19fcb0dd6ad20f81d4e1d711ad110491cfbe844d9c9a4ce380daeb",
+      "label": "manager-unknown",
+      "response": {
+        "chunks": [
+          17,
+          26
+        ],
+        "duration_ms": 989.64,
+        "first_ms": 946.77,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "a213680ca007fc4862f2ff39dec95ac72fec458844a66a23215dda7cbdea9b3d",
+        "started_utc": "2026-12-31T01:11:16.059539Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 1281,
+          "output_tokens": 18,
+          "total_tokens": 1299
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "dc4fc2d5fc0168bd4a02bfa81bfa417af9196a07f0d55079fec29d97459b8210",
+      "label": "hr_security-compare",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          71,
+          89,
+          90,
+          57,
+          9
+        ],
+        "duration_ms": 3658.4,
+        "first_ms": 3366.53,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "515f6ee0091e8018be16ed7c9a16131cdbef1d094c92425cb29cfa06be327569",
+        "started_utc": "2026-12-31T01:11:29.066322Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 500 | Period: Per month\",\n      \"source\": 4,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 500 | Period: Per month\"\n    },\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 10,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1286,
+          "output_tokens": 157,
+          "total_tokens": 1443
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "4482c11391d83b0b43532f695785fbd1311e204fb6f96af61d71e47b727abfbb",
+      "label": "hr_security-compare-partial",
+      "response": {
+        "chunks": [
+          34
+        ],
+        "duration_ms": 1252.52,
+        "first_ms": 1248.9,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "f55972830135b67769fcd4f00b031777d5125cefe835f35cc365445c3cb13a7e",
+        "started_utc": "2026-12-31T01:11:42.077309Z",
+        "text": "{\"claims\":[],\"decision\":\"abstain\"}",
+        "usage": {
+          "input_tokens": 818,
+          "output_tokens": 9,
+          "total_tokens": 827
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "b55a1fc439ef4eb36f9fde48df242ff769588b1bd5488a50559092fe2f983230",
+      "label": "hr_security-current",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          82,
+          65,
+          21
+        ],
+        "duration_ms": 3188.08,
+        "first_ms": 2704.98,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "9f648f1baba5fa5aeee930a4370871508348df4d13ce9530663d5a314da73202",
+        "started_utc": "2026-12-31T01:11:55.093366Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\",\n      \"source\": 6,\n      \"statement\": \"Expense category: Remote-work allowance | Maximum: USD 300 | Period: Per month\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 971,
+          "output_tokens": 88,
+          "total_tokens": 1059
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "b7888096e93b02392a444fc263d9384cc539684dbc974fd2f1a08fcfa803f98a",
+      "label": "hr_security-lodging",
+      "response": {
+        "chunks": [
+          20,
+          85,
+          93,
+          66,
+          85,
+          86,
+          48
+        ],
+        "duration_ms": 3198.99,
+        "first_ms": 2887.63,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "fdd10edd66f187819fed4346c614fbc08d7314935e5c4fbc94dd5cc04dc78ade",
+        "started_utc": "2026-12-31T01:12:08.119517Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Expense category: Domestic lodging | Maximum: USD 180 | Period: Per night\",\n      \"source\": 3,\n      \"statement\": \"Expense category: Domestic lodging | Maximum: USD 180 | Period: Per night\"\n    },\n    {\n      \"quote\": \"Expense category: Domestic lodging | Maximum: USD 220 | Period: Per night\",\n      \"source\": 10,\n      \"statement\": \"Expense category: Domestic lodging | Maximum: USD 220 | Period: Per night\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1414,
+          "output_tokens": 149,
+          "total_tokens": 1563
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "a581a188a043738f49c1534e5ccd5f3761bd01b1f13236db6d05f7c21a7c4a24",
+      "label": "hr_security-lodging-partial",
+      "response": {
+        "chunks": [
+          29,
+          5
+        ],
+        "duration_ms": 2283.41,
+        "first_ms": 2244.01,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "4e32bdd7a5930c2198ee20fd43ed0f4ca948c66cc2a3857333352ef86cd85217",
+        "started_utc": "2026-12-31T01:12:21.113633Z",
+        "text": "{\"claims\":[],\"decision\":\"abstain\"}",
+        "usage": {
+          "input_tokens": 878,
+          "output_tokens": 9,
+          "total_tokens": 887
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "d60552392f869a36be3331567009a05b2b1a6baf300f09f930f00b8497d29ebe",
+      "label": "hr_security-support",
+      "response": {
+        "chunks": [
+          15,
+          114,
+          73,
+          115
+        ],
+        "duration_ms": 1140.15,
+        "first_ms": 1008.18,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "9452e6df321859a54d20e7edec66b8f64eaacd3b041538fb9160034eee2c78ff",
+        "started_utc": "2026-12-31T01:12:34.128631Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\",\n      \"source\": 7,\n      \"statement\": \"Priority and impact: P2 - Department blocked | First response: 45 minutes | Restore service: 8 hours\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 1059,
+          "output_tokens": 96,
+          "total_tokens": 1155
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "c429b5eff8bc0d135f0eedd619acf429c312060ab08ba0934893b02268a33907",
+      "label": "hr_security-release",
+      "response": {
+        "chunks": [
+          20,
+          93,
+          103,
+          98,
+          68
+        ],
+        "duration_ms": 924.59,
+        "first_ms": 780.73,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "6169e68c4ccd93716acf0c2af78eb2247121d00277352e23247f96e62473a849",
+        "started_utc": "2026-12-31T01:12:47.133053Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Deploy production changes Tuesday through Thursday from 09:00 to 15:00 UTC. No planned deployment starts on a company holiday.\",\n      \"source\": 2,\n      \"statement\": \"Production changes are deployed Tuesday through Thursday from 09:00 to 15:00 UTC, with no planned deployment starting on a company holiday.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 708,
+          "output_tokens": 110,
+          "total_tokens": 818
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "6bce2b6057995c6d40c9386b7682e946ba7114ab470d69c461875225f237e300",
+      "key": "771263afd37e034004785627a12f1ab21ad6a54594a3dfd423aab5d4239ded28",
+      "label": "hr_security-unknown",
+      "response": {
+        "chunks": [
+          29,
+          14
+        ],
+        "duration_ms": 705.43,
+        "first_ms": 665.19,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "23ee83c76ac8983b22aad0ca8d3b2c46e2e5d1895c39b7667fe7896a3b90bc3c",
+        "started_utc": "2026-12-31T01:13:00.137690Z",
+        "text": "{\n  \"claims\": [],\n  \"decision\": \"abstain\"\n}",
+        "usage": {
+          "input_tokens": 1283,
+          "output_tokens": 18,
+          "total_tokens": 1301
+        }
+      }
+    }
+  ]
+}

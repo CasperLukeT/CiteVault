@@ -1,0 +1,122 @@
+"""Join a structured generation to the ordered search context and the evidence checks."""
+
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
+from time import perf_counter
+
+from pydantic import ValidationError
+
+from citevault.adapters.llm.recordings import Recordings
+from citevault.application.generation import (
+    Completion,
+    IncompleteGeneration,
+    recorded_completion,
+    stream_completion,
+)
+from citevault.domain.assistance import Gate, Review, RunInfo
+from citevault.domain.events import (
+    Event,
+    SearchTrace,
+    SourcesEvent,
+    StepEvent,
+    TokenEvent,
+    VerificationEvent,
+)
+from citevault.domain.generation import Draft, Generator
+from citevault.domain.search import Answer, Question
+from citevault.domain.verification import Verification
+from citevault.rag.evidence import NO_EVIDENCE
+from citevault.rag.incremental import Preview
+from citevault.rag.prompts import Preparation, key_for_prompt, prepare, replay_key
+from citevault.rag.verification import verify
+
+
+def select_result(
+    extraction: Answer, job: Preparation, run: RunInfo | None, checks: Verification | None
+) -> VerificationEvent:
+    result = extraction
+    if job.gate in {Gate.BLOCKED, Gate.TOO_LONG}:
+        result = Answer(status="abstained", answer=NO_EVIDENCE, evidence=())
+    elif extraction.status in {"verified", "partial"} and all(
+        e.amount for e in extraction.evidence
+    ):
+        # Even if the model declines a comparison, a single, independently checked
+        # row can still be shown without inferring the difference.
+        result = extraction
+    elif checks is not None:
+        result = checks.answer
+    elif job.gate == Gate.WEAK and extraction.status != "verified":
+        result = Answer(status="abstained", answer=NO_EVIDENCE, evidence=())
+
+    review = Review(
+        gate=job.gate,
+        signals=job.flags,
+        submitted_sources=tuple(p.passage_id for p in job.sources) if run is not None else (),
+        response=run,
+        verification=checks,
+        answer_origin="refusal"
+        if result.status == "abstained"
+        else "calculation"
+        if result.difference
+        else "model"
+        if checks and result is checks.answer
+        else "extraction",
+    )
+    return VerificationEvent(result=result, review=review)
+
+
+async def assistance(
+    request: Question,
+    trace: SearchTrace,
+    extraction: Answer,
+    records: Recordings | None,
+    model: Generator | None,
+) -> AsyncGenerator[Event]:
+    job = prepare(request, trace)
+    run = None
+    checks = None
+    prompt = job.prompt
+    completion = None
+    if prompt is not None:
+        key = replay_key(request, trace, job.sources, prompt)
+        record = records.find(key, prompt) if records and model is None else None
+        if record or model:
+            yield SourcesEvent(passages=tuple(p.passage_id for p in job.sources))
+            yield StepEvent(node="generate", status="started")
+            start = perf_counter()
+            if model is not None:
+                stream = stream_completion(model, prompt)
+            elif record is not None:
+                stream = recorded_completion(record.response)
+            else:
+                raise IncompleteGeneration()
+            preview = Preview(job.sources, request.question)
+            async with aclosing(stream) as parts:
+                async for part in parts:
+                    if isinstance(part, Completion):
+                        completion = part
+                    else:
+                        for claim in preview.append(part.text):
+                            yield TokenEvent(source_slot=claim.source, delta=claim.statement)
+            if completion is None or completion.prompt_sha256 != key_for_prompt(prompt):
+                raise IncompleteGeneration()
+            run = completion.info("live" if model else "recorded")
+            yield StepEvent(
+                node="generate",
+                status="completed",
+                latency_ms=round(1000 * (perf_counter() - start), 2),
+            )
+
+    yield StepEvent(node="verify", status="started")
+    start = perf_counter()
+    if completion is not None:
+        try:
+            draft = Draft.model_validate_json(completion.text)
+        except ValidationError:
+            raise IncompleteGeneration() from None
+        checks = verify(request, draft, job.sources)
+    decision = select_result(extraction, job, run, checks)
+    yield StepEvent(
+        node="verify", status="completed", latency_ms=round(1000 * (perf_counter() - start), 2)
+    )
+    yield decision

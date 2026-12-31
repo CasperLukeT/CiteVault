@@ -1,18 +1,18 @@
 """Join the measured results to the checked-in public corpus for the interactive report."""
 
-from uuid import uuid5
-
-from citevault.adapters.parsing import parse_public_source
 from citevault.core.config import ROOT
-from citevault.domain.policy import DocumentStatus, Persona
-from citevault.domain.search import Contract, Document, Evidence, PassageMatch
+from citevault.domain.policy import Persona
+from citevault.domain.search import Contract, Evidence, PassageMatch
+from citevault.evaluation.answers import build_answers
+from citevault.evaluation.corpus import sources
 from citevault.evaluation.dataset import EVAL, Case, Category, cases, checked_cases
 from citevault.evaluation.markdown import update_readme
+from citevault.evaluation.retries import verify_trials
 from citevault.evaluation.runner import Report, Result, describe, fingerprint
 from citevault.evaluation.summary import StudySummary, Timings
 from citevault.export import write_json
 from citevault.rag.fusion import Cut
-from citevault.seed import editions, source
+from citevault.seed import editions
 
 
 class Outcome(Contract):
@@ -31,45 +31,6 @@ class StudyCase(Contract):
     shared: int
     unique: int
     dropped: tuple[str, ...]
-
-
-def sources() -> dict[str, PassageMatch]:
-    documents = editions()
-    rows = {}
-    for e in documents:
-        current = max(item.version for item in documents if item.family == e.family)
-        material = parse_public_source(e.source_type, source(e))
-        doc = Document(
-            id=e.document_id,
-            family=e.family,
-            title=e.title,
-            code=e.code,
-            version=e.version,
-            effective_from=e.effective_from,
-            department=e.department,
-            min_role=e.min_role,
-            source_type=e.source_type,
-            page_count=material.pages,
-            file_sha256=e.sha256,
-            status=DocumentStatus.ACTIVE if current == e.version else DocumentStatus.SUPERSEDED,
-        )
-        for section in material.sections:
-            sid = uuid5(doc.id, section.path)
-            for i, p in enumerate(section.passages):
-                key = f"{e.family}/{e.version}/{section.path}/{i}"
-                rows[key] = PassageMatch(
-                    document=doc,
-                    passage_id=uuid5(sid, str(i)),
-                    section_id=sid,
-                    section_path=section.path,
-                    heading=section.heading,
-                    kind=p.kind,
-                    content=p.content,
-                    ordinal=i,
-                    page=p.page,
-                    bounds=p.bounds,
-                )
-    return rows
 
 
 def detail(case: Case, result: Result, library: dict[str, PassageMatch]) -> StudyCase:
@@ -113,11 +74,14 @@ def build() -> tuple[StudySummary, dict[str, object]]:
     if describe("golden_dataset", report.cases) != report:
         raise ValueError("The published summary does not match the recorded cases")
     library = sources()
+    answer_summary, answers = build_answers(report, library)
     details = [
         detail(case, result, library) for case, result in zip(records, report.cases, strict=True)
     ]
     docs = editions()
     summary = StudySummary(
+        retry=verify_trials(answers, library),
+        generation=answer_summary,
         total=len(records),
         answerable=sum(c.expected == "answer" for c in records),
         access_cases=sum(c.category == "rbac_leak_attempt" for c in records),
@@ -138,6 +102,13 @@ def build() -> tuple[StudySummary, dict[str, object]]:
         comparisons=tuple(report.comparisons),
     )
     top_keys = {o.first for c in details for o in c.outcomes.values() if o.first}
+    cited = {
+        key
+        for answer in answers
+        for variant in (answer.answer, answer.extraction, answer.without_category)
+        for key in variant.cited
+    }
+    cited.update(key for trial in summary.retry.trials for key in trial.result.cited)
     passages = {
         k: {
             "title": library[k].document.title,
@@ -149,6 +120,8 @@ def build() -> tuple[StudySummary, dict[str, object]]:
     }
     return summary, {
         "summary": summary.model_dump(mode="json"),
+        "answers": [a.model_dump(mode="json") for a in answers],
+        "citations": {key: library[key].model_dump(mode="json") for key in sorted(cited)},
         "passages": passages,
         "cases": [c.model_dump(mode="json") for c in details],
     }

@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "failed_statuses": [],
+      "generation_sha256": "c336b676f6f141ae93d886769e0466a118676e09eb40e4d66636cc10f64405cd",
+      "key": "9e005164485c902f30e9c4e81824b173fa06442860845abb1a0d2d5b74477dc0",
+      "label": "lost-laptop",
+      "response": {
+        "chunks": [
+          20,
+          107,
+          110,
+          115,
+          36
+        ],
+        "duration_ms": 1622.63,
+        "first_ms": 1463.89,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "a1c7f1515dbc25ee9c5b71b4bb5911ff5bf0f5dc1c438d2d5c8562e79d9c2b02",
+        "started_utc": "2026-12-31T01:19:00.627051Z",
+        "text": "{\n  \"claims\": [\n    {\n      \"quote\": \"Report a missing device to the Security Hotline within 20 minutes of discovering the loss. Include the asset tag if available, the last known location and the time it was last seen.\",\n      \"source\": 3,\n      \"statement\": \"Report a missing device to the Security Hotline within 20 minutes of discovering the loss.\"\n    }\n  ],\n  \"decision\": \"answer\"\n}",
+        "usage": {
+          "input_tokens": 900,
+          "output_tokens": 101,
+          "total_tokens": 1001
+        }
+      }
+    }
+  ]
+}

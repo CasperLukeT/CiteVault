@@ -543,6 +543,12 @@ h1 {
 .stress-test p {
   margin: 5px 0 0 25px;
 }
+.answer-inspect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 22px;
+}
 .inspect-link {
   display: inline-flex;
   align-items: center;
@@ -687,6 +693,48 @@ h1 {
   flex: 1;
   min-width: 0;
   font-size: 14px;
+}
+.external-option {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  margin: 7px 0 11px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.ask .external-option input {
+  flex: none;
+  accent-color: var(--accent);
+  margin-top: 3px;
+  outline: revert;
+}
+.pending-answer {
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pending-answer > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pending-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.pending-answer div {
+  padding: 14px;
+  background: #f7f4ed;
+  margin-top: 12px;
+  border-left: 2px solid #c09940;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.pending-answer p {
+  margin: 8px 0 0;
 }
 .ask button {
   display: grid;

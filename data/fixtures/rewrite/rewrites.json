@@ -1,0 +1,190 @@
+{
+  "entries": [
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "021916ea2145fc5cc42ab11d75b53487b8eec9fd0e1207ee82dab173f370c189",
+      "label": "lost-laptop",
+      "response": {
+        "chunks": [
+          35,
+          44
+        ],
+        "duration_ms": 3440.22,
+        "first_ms": 3409.32,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "b7cfeaa834da4da016301c506bfc3e0120114f89f889744c20a7cb1c321f18da",
+        "started_utc": "2026-12-31T01:16:54.050506Z",
+        "text": "{\"question\": \"Who should I call and how quickly if my work laptop was stolen?\"}",
+        "usage": {
+          "input_tokens": 77,
+          "output_tokens": 19,
+          "total_tokens": 96
+        }
+      }
+    },
+    {
+      "failed_statuses": [
+        503
+      ],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "7653de8602ea6153b70cfd27bd11e577b0d60571efa63528ae8a2e2ecd888a5b",
+      "label": "home-claim-window",
+      "response": {
+        "chunks": [
+          43,
+          35
+        ],
+        "duration_ms": 2726.47,
+        "first_ms": 2683.63,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "eb23f2c8e85b1651d83af490a523a077db4a6f56cd4540192e8f0211f2cf907e",
+        "started_utc": "2026-12-31T01:17:20.068571Z",
+        "text": "{\"question\": \"What are the filing deadlines for a home office expense claim?\"}",
+        "usage": {
+          "input_tokens": 74,
+          "output_tokens": 17,
+          "total_tokens": 91
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "a4534e8719b4daefc7eab1ab1f0d241ed7ea13f5b44268321b0f044845c69212",
+      "label": "blocked-complaint",
+      "response": {
+        "chunks": [
+          21,
+          62
+        ],
+        "duration_ms": 4824.93,
+        "first_ms": 4781.26,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "ffd0d44bdaf2d13029648b2adfe29073cf24dc3dc362ed70d5696031cb0098ab",
+        "started_utc": "2026-12-31T01:17:33.074021Z",
+        "text": "{\n  \"question\": \"What deadline and destination apply to an unassigned complaint?\"\n}",
+        "usage": {
+          "input_tokens": 74,
+          "output_tokens": 20,
+          "total_tokens": 94
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "26f75720da5cc9fda0745834fe0a878e10fd3f98fb043436fad650e9da186309",
+      "label": "blocked-price",
+      "response": {
+        "chunks": [
+          35,
+          46
+        ],
+        "duration_ms": 556.33,
+        "first_ms": 516.01,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "8087979bedf655a9318759551c331d649defa8050fc00ff34179e251c3d51727",
+        "started_utc": "2026-12-31T01:17:46.085881Z",
+        "text": "{\"question\": \"Who can approve a USD 12,000 order and how many quotes do I need?\"}",
+        "usage": {
+          "input_tokens": 84,
+          "output_tokens": 26,
+          "total_tokens": 110
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "b637580385c4e6ead43039724f749b2ff2df77622fc71acf8003a5e2de798bdb",
+      "label": "blocked-packet",
+      "response": {
+        "chunks": [
+          17,
+          90
+        ],
+        "duration_ms": 1337.25,
+        "first_ms": 1297.28,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "6b526d1d4a46aa91983ecfac327fbfd042dfe0cacd39135b68891a010219f2b7",
+        "started_utc": "2026-12-31T01:17:59.096313Z",
+        "text": "{\n  \"question\": \"What is the due date for my calibration packet and how many work examples are required?\"\n}",
+        "usage": {
+          "input_tokens": 78,
+          "output_tokens": 26,
+          "total_tokens": 104
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "55810b457f7c80adfed65166f126001a251f5fcdbd5a22f5185b80558da7d421",
+      "label": "bike-to-work",
+      "response": {
+        "chunks": [
+          29,
+          47
+        ],
+        "duration_ms": 3854.32,
+        "first_ms": 3806.33,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "9767e380b9e62dd4c3c41013815905acbbe18d8041cea9a437f4dc10900d17bc",
+        "started_utc": "2026-12-31T01:18:12.112964Z",
+        "text": "{\n  \"question\": \"What subsidy do employees get for cycling to the office?\"\n}",
+        "usage": {
+          "input_tokens": 74,
+          "output_tokens": 20,
+          "total_tokens": 94
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "802f926e285937de5ebf26c9b306badcbcf82706b57e0c099d2a0dbc9be247ea",
+      "label": "exchange-program",
+      "response": {
+        "chunks": [
+          45,
+          40
+        ],
+        "duration_ms": 568.35,
+        "first_ms": 527.37,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "d63f59a90b272d5d252a0f4339f010e8b96c7bb119eb77353515c3c28613cadd",
+        "started_utc": "2026-12-31T01:18:25.120539Z",
+        "text": "{\"question\": \"How many months is the overseas job exchange program allowed to last?\"}",
+        "usage": {
+          "input_tokens": 76,
+          "output_tokens": 18,
+          "total_tokens": 94
+        }
+      }
+    },
+    {
+      "failed_statuses": [],
+      "generation_sha256": "dbed5d13536bc101b922520c0bd3a506f2f830b4f7fd3b40d1cd86b781369b99",
+      "key": "8174cccffdf1ce483eb951fa780c76c585a05b28378e751f227858d6b6decc24",
+      "label": "dental",
+      "response": {
+        "chunks": [
+          52,
+          28
+        ],
+        "duration_ms": 4894.46,
+        "first_ms": 4855.6,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_sha256": "cba24bd57bdf932c344eee9acf91c841d2ab8ced388cf1fb13bcbc4478a5ee7a",
+        "started_utc": "2026-12-31T01:18:38.120433Z",
+        "text": "{\"question\": \"Which dental plans include orthodontic coverage for a dependent?\"}",
+        "usage": {
+          "input_tokens": 73,
+          "output_tokens": 15,
+          "total_tokens": 88
+        }
+      }
+    }
+  ]
+}

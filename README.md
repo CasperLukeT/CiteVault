@@ -4,7 +4,7 @@
 
 At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $300** on January 1, 2026. A claim at the old limit would exceed the new cap by **$200 (40% of the old limit)**. This example measures a policy change. No business savings are assumed.
 
-**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Explore the retrieval study](https://casperluket.github.io/CiteVault/#results) · [Engineering decisions](docs/architecture.md)
+**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Search results](https://casperluket.github.io/CiteVault/#results) · [Answer quality](https://casperluket.github.io/CiteVault/#results/answers) · [Engineering decisions](docs/architecture.md)
 
 [![CiteVault compares the two monthly limits and highlights the current value in its source table.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
 
@@ -13,9 +13,9 @@ At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $3
 1. Select **$500** and **$300**. Check the highlighted row on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
 2. Select **Remove v1 evidence**. The second amount stands on its own. Both the percentage and the dollar change disappear.
 3. Choose **Restricted case** as Employee, then switch to **HR & Security**. Watch how the answer and source library change.
-4. Open **Retrieval X-Ray** under any answer. Select a passage to see its ranks, why it entered the context and where it appears in the source.
+4. Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked.
 
-GitHub Pages replays a fixed set of queries run against PostgreSQL. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
+GitHub Pages replays a fixed set of PostgreSQL searches and recorded Gemini responses. Visitors need no key. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
 
 ## Can search find the evidence?
 
@@ -38,24 +38,42 @@ Reading whole sections increased the mean keyword context from 472 to 849 charac
 
 Access checks found **0/5** scenarios with forbidden passages in the retrieved sections. [Run `7de1abaad69e`](data/eval/retrieval_timings.json) · [Labels](data/eval/golden_dataset.json) · [Raw ranking results](data/eval/retrieval_report.json)
 
+## Did the answer include every required fact?
+
+Reranked hybrid search retrieved every required passage for **30/30** questions. The [answer study](https://casperluket.github.io/CiteVault/#results/answers) then checked which facts and citations reached the reader.
+
+| Answer method | Complete answers | Correct refusals |
+| --- | ---: | ---: |
+| Extract the first matching passage per edition | 10/30 | 10/10 |
+| Gemini with citation, excerpt and value checks | 27/30 | 9/10 |
+| Add the expense category check | 26/30 | 10/10 |
+| Also allow one search rewrite | 27/30 | 10/10 |
+
+**34/34** draft references pointed to supplied passages. **32/34** statements passed the content checks. An exact row for a [general allowance](https://casperluket.github.io/CiteVault/#results/coffee-budget) did not establish a separate coffee benefit. The category check caught this but also rejected a [valid hotel paraphrase](https://casperluket.github.io/CiteVault/#results/overseas-hotel).
+
+The checked pipeline gained 16 complete answers and lost 0 against extraction (95% group bootstrap interval for the paired difference +35.5 to +71.0 percentage points). Allowing one retry required 8 completed rewrites, 4 additional searches, 1 new answer and 1 failed attempt. The base run recorded 30 successful gemini-3.5-flash-lite generations and 1 failed attempt. Successful calls took 1.77 s at p50 and 5.29 s at p95, excluding search and pacing.
+
+This is a synthetic regression set. The category check and shared citation handling changed after we saw errors. A pass requires every labeled phrase and source. That test can miss a good paraphrase or overlook an unrelated extra claim. [Answer run `1298d511db79`](data/eval/latest_report.json) · [Recorded calls](data/fixtures/generations.json) · [Rewrite results](data/eval/rewrite_report.json)
+
 <!-- retrieval-study:end -->
 
 Three examples explain the trade-offs.
 
-- [Stolen laptop](https://casperluket.github.io/CiteVault/#results/lost-laptop) shows how a paraphrase defeats keyword search even with the whole section.
+- [Stolen laptop](https://casperluket.github.io/CiteVault/#results/lost-laptop) shows why a relevant passage still fell below the generation threshold and how a second search helped.
 - [Phone ticket](https://casperluket.github.io/CiteVault/#results/phone-ticket) shows a reranker moving the web portal above the relevant phone rule.
 - [Jury duty](https://casperluket.github.io/CiteVault/#results/jury-duty) needs both a table row and a separate sentence that defines the period.
 
-The cases are synthetic and small. The results describe evidence retrieval. They do not measure free-form answer accuracy, production risk or user impact. [Study protocol and limitations](data/eval/README.md)
+The cases are synthetic and small. Free-form accuracy, production risk and business impact require further testing. [Study protocol and limitations](data/eval/README.md)
 
 ## How the answer is built
 
 - **Publication** reads numbered PDF sections, tables and Markdown. Each table row keeps its column labels, page, bounding box and edition. The source bytes and their SHA-256 digest are stored together.
 - **Retrieval** combines PostgreSQL full-text search and exact pgvector cosine ranks. It scores the first 20 merged candidates with a local cross-encoder, then expands distinct sections. Each edition has its own search budget in the same read-only snapshot under row-level security.
 - **Evidence** distinguishes a linked excerpt from a checked amount. The comparison requires matching categories, currencies and periods. Decimal arithmetic computes the change from the retrieved rows.
+- **Generation** gives Gemini numbered excerpts and requests structured claims. Each claim needs a source, an exact quote and a statement. Invalid links, altered rows and unsupported numerical values are dropped. A prose paraphrase remains labeled as linked.
 - **Inspection** checks the file digest in the browser. PDF.js maps boxes through the page rotation and zoom. Markdown opens as inert text. The Next.js client validates streamed search events against schemas generated from FastAPI.
 
-Guided questions use [recorded Gemini embeddings](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. The current answers use extractive rules. A relevant excerpt may answer only part of a question. The parser targets the included handbook layout.
+Guided questions use [recorded embeddings and model outputs](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. When a recording does not match the exact prompt and sources, local extraction can still return a relevant excerpt. The parser targets the included handbook layout.
 
 ## Run locally
 
@@ -70,6 +88,8 @@ make demo
 Open [the local replay](http://127.0.0.1:4173/). On first run the command generates local credentials, starts PostgreSQL on loopback port 56432, seeds a dedicated database, downloads the pinned [FlashRank model](docs/architecture.md#005--compare-the-cost-of-reranking) and builds the static site. Press Ctrl+C to stop the preview. Use `docker compose stop` to stop PostgreSQL while keeping its data.
 
 For a fresh query against the database, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open [the workspace](http://127.0.0.1:3000/) or [the API docs](http://127.0.0.1:8000/docs). Try “How much is the ergonomic equipment limit?” and use the selector above the input to change editions. The demo persona is selectable by design. Keep this development service local and use fictional data only.
+
+For private developer testing, [live generation](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request. Keep the public demo keyless.
 
 ## Verify the result
 

@@ -1,0 +1,13 @@
+{
+  "model": "gemini-embedding-2",
+  "format": "northstar-v1",
+  "dimensions": 768,
+  "encoding": "float32-le",
+  "sha256": "5e49687618ebfd41366d51d585d6e9d2d36d14628e265afd6cc77ef6e024684b",
+  "keys": [
+    "1769fa586d1f25f9e129789d0aa463e43a81b8371bbd274514471b8f085033b6",
+    "36347957f5c9164dee146fda7b44200dc59bc7d12dbfda7016e1ff4c062c3b6a",
+    "64ef9612838630cb06620de1a9cbde6cc5cbe1ad1cde12ae60b92b7c3e4722c5",
+    "b64eef0088b37bd568c458024b942771d20726a0295e651175e4052e4631d505"
+  ]
+}
