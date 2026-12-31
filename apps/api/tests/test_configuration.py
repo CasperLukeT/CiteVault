@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from citevault.core.config import ROOT
 
 
@@ -45,6 +47,27 @@ def test_new_environment_uses_distinct_credentials_and_no_provider(tmp_path: Pat
     if os.name == "posix":
         assert stat.S_IMODE((tmp_path / ".env").stat().st_mode) & 0o077 == 0
     assert configure(tmp_path) == fields
+
+
+def test_plain_copy_of_example_can_start_and_stays_private(tmp_path: Path) -> None:
+    path = tmp_path / ".env"
+    shutil.copyfile(ROOT / ".env.example", path)
+    fields = configure(tmp_path)
+    secrets = [value for key, value in fields.items() if key.endswith(("_PASSWORD", "_SECRET"))]
+    assert len(set(secrets)) == 7 and all(len(secret) == 64 for secret in secrets)
+    assert not fields["CITEVAULT_GEMINI_API_KEY"]
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) & 0o077 == 0
+    assert configure(tmp_path) == fields
+
+
+@pytest.mark.skipif(os.name != "posix", reason="The packaged setup runs under Linux or WSL")
+def test_linked_environment_is_never_modified(tmp_path: Path) -> None:
+    linked = tmp_path / "external"
+    linked.write_text("CITEVAULT_ALLOW_UPLOAD=false\n", encoding="utf-8")
+    (tmp_path / ".env").symlink_to(linked)
+    assert configure(tmp_path) == {"CITEVAULT_ALLOW_UPLOAD": "false"}
+    assert linked.read_text(encoding="utf-8") == "CITEVAULT_ALLOW_UPLOAD=false\n"
 
 
 def test_upgrade_preserves_existing_credentials_and_preferences(tmp_path: Path) -> None:

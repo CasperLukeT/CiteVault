@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from importlib.util import find_spec
+from pathlib import Path
 
 import structlog
 from sqlalchemy.exc import SQLAlchemyError
@@ -19,6 +20,7 @@ from citevault.core.config import GeminiSettings, WorkerSettings
 from citevault.domain.embedding import Embedder, Vector
 from citevault.domain.evidence import Edition, ParsedFile
 from citevault.domain.ingestion import InvalidUpload, JobState, Lease, LeaseLost, Problem, Stage
+from citevault.worker.health import Heartbeat
 from citevault.worker.indexing import index
 from citevault.worker.models import installed
 from citevault.worker.process import extract
@@ -57,12 +59,26 @@ async def with_heartbeat[T](
 
 class Worker:
     def __init__(
-        self, engine: AsyncEngine, settings: WorkerSettings, provider: Embedder | None = None
+        self,
+        engine: AsyncEngine,
+        settings: WorkerSettings,
+        provider: Embedder | None = None,
+        *,
+        heartbeat: Heartbeat | None = None,
     ) -> None:
         self.engine = engine
         self.settings = settings
         self.seconds = settings.lease_seconds
         self.provider = provider if settings.worker_embeddings else None
+        self.heartbeat = heartbeat
+
+    async def _healthy(self) -> None:
+        if self.heartbeat is not None:
+            try:
+                await self.heartbeat.pulse()
+            except OSError:
+                # Reporting must never change ownership or publication of a job.
+                log.warning("worker_heartbeat_unavailable")
 
     async def _prepare(self, lease: Lease) -> Ready:
         file = await source(self.engine, lease)
@@ -83,12 +99,16 @@ class Worker:
         return Ready(file.edition, parsed, vectors)
 
     async def _run(self, lease: Lease) -> JobState:
+        async def extend() -> None:
+            await renew(self.engine, lease, self.seconds)
+            await self._healthy()
+
         if lease.embed_requested and not self.provider:
             return await fail(self.engine, lease, Problem.DISABLED, retry=False)
         try:
             result = await with_heartbeat(
                 self._prepare(lease),
-                lambda: renew(self.engine, lease, self.seconds),
+                extend,
                 self.seconds / 4,
             )
             # No heartbeat competes for our job lock while publishing. A final deadline
@@ -111,6 +131,7 @@ class Worker:
 
     async def once(self) -> bool:
         lease = await claim(self.engine, self.seconds)
+        await self._healthy()
         if lease is None:
             return False
         try:
@@ -130,7 +151,7 @@ class Worker:
             await asyncio.sleep(self.settings.poll_seconds)
 
 
-async def main(once: bool) -> None:
+async def main(once: bool, heartbeat: Path | None = None) -> None:
     settings = WorkerSettings()
     if settings.worker_parser == "docling" and (
         find_spec("docling") is None or not await asyncio.to_thread(installed)
@@ -142,9 +163,11 @@ async def main(once: bool) -> None:
         provider = None
         if settings.worker_embeddings:
             provider = await stack.enter_async_context(open_gemini(GeminiSettings()))
-        worker = Worker(engine, settings, provider)
+        worker = Worker(
+            engine, settings, provider, heartbeat=Heartbeat(heartbeat) if heartbeat else None
+        )
         log.info(
-            "worker_ready", parser=settings.worker_parser, embeddings=settings.worker_embeddings
+            "worker_started", parser=settings.worker_parser, embeddings=settings.worker_embeddings
         )
         if once:
             await worker.once()
@@ -157,7 +180,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--once", action="store_true", help="Process at most one ready job and exit"
     )
+    parser.add_argument(
+        "--heartbeat", type=Path, help="Touch this local file after successful queue operations."
+    )
+    args = parser.parse_args()
     try:
-        asyncio.run(main(parser.parse_args().once))
+        asyncio.run(main(args.once, args.heartbeat))
     except KeyboardInterrupt:
         pass

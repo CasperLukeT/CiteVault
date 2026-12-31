@@ -1,0 +1,28 @@
+name: Check layout worker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/layout.yml"
+      - "compose.layout.yaml"
+      - "docker/python.Dockerfile"
+      - "apps/api/uv.lock"
+      - "apps/api/src/citevault/adapters/parsing/**"
+      - "apps/api/src/citevault/worker/**"
+      - "apps/api/tests/layout_probe.py"
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check page and cell coordinates with the optional CPU worker
+        run: |
+          make check-layout-image

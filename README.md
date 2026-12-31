@@ -67,6 +67,8 @@ The cases are synthetic and small. Free-form accuracy, production risk and busin
 
 ## How the answer is built
 
+[![A worker publishes the policy in PostgreSQL. FastAPI scopes both searches to one role and snapshot. CiteVault compares the two rows before linking back to the PDF.](docs/architecture.svg)](docs/architecture.md)
+
 - **Publication** stores the original bytes with their SHA-256 digest. A [background worker](docs/imports.md) extracts sections and labeled table rows, then switches editions in one transaction. Each PDF row keeps its page, bounding box and edition.
 - **Retrieval** combines PostgreSQL full-text search and exact pgvector cosine ranks. It scores the first 20 merged candidates with a local cross-encoder, then expands distinct sections. Each edition has its own search budget in the same read-only snapshot under row-level security.
 - **Evidence** distinguishes a linked excerpt from a checked amount. The comparison requires matching categories, currencies and periods. Decimal arithmetic computes the change from the retrieved rows.
@@ -75,25 +77,37 @@ The cases are synthetic and small. Free-form accuracy, production risk and busin
 
 Guided questions use [recorded embeddings and model outputs](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. When a recording does not match the exact prompt and sources, local extraction can still return a relevant excerpt.
 
+Read the [engineering decisions](docs/architecture.md) for the reasoning behind role restrictions, candidate selection, model use, and the [boundary between the packaged workspace and the public replay](docs/architecture.md#012--package-one-local-origin-with-separate-credentials).
+
 ## Run locally
 
-Use a dedicated development machine with Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24.24, pnpm 11.25, Docker Compose v2 and GNU Make. The shell commands below target Linux or WSL. No model key is required.
+Use Linux or WSL with Git, Python 3, GNU Make, [Docker Engine 28 or newer](https://docs.docker.com/engine/network/port-publishing/#publishing-ports) and a current Docker Compose plugin. The workspace runs on loopback. Use fictional documents on a trusted machine. Anyone at the keyboard can choose the HR persona.
 
 ```sh
 git clone https://github.com/CasperLukeT/CiteVault.git
 cd CiteVault
-make demo
+make up
 ```
 
-Open [the local replay](http://127.0.0.1:4173/). On first run the command generates local credentials, starts PostgreSQL on loopback port 56432, seeds a dedicated database, downloads the pinned [FlashRank model](docs/architecture.md#005--compare-the-cost-of-reranking) and builds the static site. Press Ctrl+C to stop the preview. Use `docker compose stop` to stop PostgreSQL while keeping its data.
+Open the [local workspace](http://127.0.0.1:3000/). Ask “How much is the ergonomic equipment limit?” Change the edition above the input to check the previous amount. Choose **HR & Security** to [publish a new policy](docs/imports.md) and see what changes for a manager.
 
-For a fresh query against the database, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open [the workspace](http://127.0.0.1:3000/) or [the API docs](http://127.0.0.1:8000/docs). Try “How much is the ergonomic equipment limit?” and use the selector above the input to change editions. The demo persona is selectable by design. Keep this development service local and use fictional data only.
+The first build downloads the dependencies and pinned [reranker](docs/architecture.md#005--compare-the-cost-of-reranking). It generates local credentials, migrates PostgreSQL and seeds the handbook. All Compose modes run without a provider key. `make stop` keeps the data. Keep the generated `.env` with its volume.
 
-To [publish a new policy](docs/imports.md), start `make worker` in a third terminal and choose **HR & Security**. Try changing a return deadline for managers. Check the citation in the new edition, then switch to Employee and look for the file. The default worker handles text PDFs, simple ruled tables and Markdown. An optional [Docling worker](docs/imports.md#choose-a-reader) handles layout detection on CPU.
+| Command | What you can try |
+| --- | --- |
+| `make up` | Ask questions and publish text PDFs or Markdown with a background worker. |
+| `make browse` | Read and compare policies with uploads disabled and no worker. |
+| `make up-layout` | Import PDFs with local CPU layout detection. This adds a larger download and allows the worker 5 GiB of memory. |
 
-For private developer testing, [live generation](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request. Keep the public demo keyless.
+Run `make verify-local` to [check access, both PDF files and the missing-source case](scripts/verify_local.py) from a terminal. Run `make stop` before switching modes. See [startup checks, ports and diagnostics](docs/operations.md#start-the-local-workspace) for details.
 
-To try a read-only assistant integration, run `make mcp-example`. An [MCP client](docs/mcp.md) follows both reimbursement rows into their complete policy sections. The server role is fixed at startup. [Access tests](apps/api/tests/test_access_boundaries.py) follow two restricted facts through SQL, the model inputs, the API, streamed claims and both tools.
+### Develop and reproduce the study
+
+For the commands below, add Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24.24 and pnpm 11.25. Stop the packaged workspace first. Run `make demo` for the [static replay](http://127.0.0.1:4173/). Press Ctrl+C to stop the preview.
+
+For development against PostgreSQL, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open the [workspace](http://127.0.0.1:3000/) or the [API docs](http://127.0.0.1:8000/docs). Run `make worker` in another terminal for imports. [Private developer mode](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request to an external model.
+
+Run `make mcp-example` to follow both reimbursement rows into their complete policy sections via an [MCP client](docs/mcp.md). The server role is fixed at startup. [Access tests](apps/api/tests/test_access_boundaries.py) follow two restricted facts through SQL, the model inputs, the API, streamed claims and both tools.
 
 Run `make traces` to see recent outcomes and latency. Each local query has a [trace ID](docs/operations.md) for investigating a single result without storing the question or answer.
 

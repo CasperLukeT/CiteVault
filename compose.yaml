@@ -1,4 +1,18 @@
 name: citevault
+
+x-database: &database
+  CITEVAULT_DB_HOST: postgres
+  CITEVAULT_DB_PORT: "5432"
+  CITEVAULT_DB_NAME: citevault
+
+x-service: &service
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=96m,mode=1777"]
+  pids_limit: 128
+
 services:
   postgres:
     image: pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
@@ -9,10 +23,74 @@ services:
     volumes:
       - policies:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
       interval: 3s
       timeout: 3s
       retries: 20
+
+  setup:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: setup
+    environment:
+      <<: *database
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_OWNER_PASSWORD: ${CITEVAULT_OWNER_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_WORKER_PASSWORD: ${CITEVAULT_WORKER_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_INTAKE_PASSWORD: ${CITEVAULT_INTAKE_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_APP_PASSWORD: ${CITEVAULT_APP_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_AUDIT_PASSWORD: ${CITEVAULT_AUDIT_PASSWORD:?Run python scripts/configure.py}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1g
+
+  web:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:${CITEVAULT_WEB_PORT:-3000}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 192m
+
+  api:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: api
+    # Only Nginx accepts host connections. The upstream stays on loopback.
+    network_mode: service:web
+    depends_on:
+      web:
+        condition: service_healthy
+        restart: true
+      setup:
+        condition: service_completed_successfully
+    environment:
+      <<: *database
+      CITEVAULT_APP_PASSWORD: ${CITEVAULT_APP_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_SESSION_SECRET: ${CITEVAULT_SESSION_SECRET:?Run python scripts/configure.py}
+      CITEVAULT_AUDIT_PASSWORD: ${CITEVAULT_AUDIT_PASSWORD:?Run python scripts/configure.py}
+      CITEVAULT_RECORD_TRACES: ${CITEVAULT_RECORD_TRACES:-true}
+      CITEVAULT_SEARCH_RPM: ${CITEVAULT_SEARCH_RPM:-120}
+      CITEVAULT_ALLOW_UPLOAD: "false"
+      CITEVAULT_ENABLE_LIVE: "false"
+      CITEVAULT_LIVE_QUERY_LIMIT: "0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+    mem_limit: 1536m
 
 volumes:
   policies:

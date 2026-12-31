@@ -11,7 +11,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.library import document_file, documents, family_by_id
-from citevault.adapters.db.session import DatabaseLogin, check_database, engine_for, read_scope
+from citevault.adapters.db.session import (
+    DatabaseLogin,
+    ReaderUnavailable,
+    check_database,
+    engine_for,
+    read_scope,
+)
 from citevault.adapters.llm.gemini import open_gemini
 from citevault.adapters.llm.recordings import Recordings
 from citevault.api import problems
@@ -20,7 +26,7 @@ from citevault.api.consent import Capabilities, is_local, require_opt_in
 from citevault.api.diagnostics import RequestWindow, StreamRequest, admit_live, observe, record
 from citevault.api.stream import safe_stream
 from citevault.api.uploads import UPLOAD_CONTRACT, Intake, register_contract
-from citevault.application.query import LiveProvider, events, inspect_query
+from citevault.application.query import LiveProvider, events, inspect_query, local_models
 from citevault.core.config import AppSettings, AuditSettings, GeminiSettings, IntakeSettings
 from citevault.domain.diagnostics import QueryTrace
 from citevault.domain.events import StreamEvent
@@ -72,6 +78,7 @@ def create_app(
             if intake_db is not None:
                 stack.push_async_callback(intake_db.dispose)
             records = await asyncio.to_thread(Recordings.load)
+            await asyncio.to_thread(local_models)
             if config.enable_live:
                 provider = await stack.enter_async_context(open_gemini(GeminiSettings()))
             yield
@@ -106,7 +113,7 @@ def create_app(
             structlog.get_logger(__name__).error(
                 "request_failed", request_id=request_id, category=type(error).__name__
             )
-            if isinstance(error, (SQLAlchemyError, OSError, TimeoutError)):
+            if isinstance(error, (SQLAlchemyError, OSError, TimeoutError, ReaderUnavailable)):
                 response = problems.problem(503, "The policy service is temporarily unavailable.")
             else:
                 response = problems.problem(500, "The policy request could not be completed.")

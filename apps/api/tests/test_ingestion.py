@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import Sequence
 from datetime import date
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -10,6 +11,7 @@ from sqlalchemy.exc import DBAPIError
 
 from citevault.adapters.db.intake import intake_scope, status, submit
 from citevault.adapters.db.jobs import claim, fail, finish, renew, source
+from citevault.adapters.db.library import documents
 from citevault.adapters.db.session import read_scope
 from citevault.adapters.db.vector_cache import remember
 from citevault.adapters.db.vectors import passage_inputs
@@ -31,6 +33,8 @@ from citevault.domain.ingestion import (
     Submission,
 )
 from citevault.domain.policy import Department, Persona, SourceType
+from citevault.seed import editions, seed
+from citevault.worker.health import Heartbeat
 from citevault.worker.indexing import index
 from citevault.worker.runner import Worker, with_heartbeat
 
@@ -59,6 +63,38 @@ def request_for(
         source_type=SourceType.MARKDOWN,
         embed_requested=embeddings,
     )
+
+
+async def test_repeated_setup_preserves_a_pending_job_and_its_published_edition(
+    imports: ImportDatabase,
+) -> None:
+    assert await seed(imports.worker) == len(editions())
+    family = "case-handling"
+    revision = Submission(
+        request_id=uuid4(),
+        target=NewEdition(mode="edition", family=family),
+        effective_from=date(2026, 3, 1),
+        source_type=SourceType.MARKDOWN,
+    )
+    content = b"# Case handling\n\n## Handoff\n\nTransfer sealed cases to the HR director."
+    queued = await submit(imports.intake, HR, revision, 1, content)
+    assert queued.version == 2 and queued.min_role == HR
+
+    # A stop and restart can occur either side of the worker's commit.
+    assert await seed(imports.worker) == 0
+    async with read_scope(imports.reader, HR) as conn:
+        assert [doc.version for doc in await documents(conn, family)] == [1]
+    assert await submit(imports.intake, HR, revision, 1, content) == queued
+    worker = Worker(imports.worker, WorkerSettings(worker_parser="text", worker_embeddings=False))
+    assert await worker.once()
+    assert await seed(imports.worker) == 0
+    assert not await worker.once()
+    async with read_scope(imports.reader, HR) as conn:
+        assert [doc.id for doc in await documents(conn, family)] == [queued.document_id]
+    async with read_scope(imports.reader, HR, history=True) as conn:
+        assert [doc.version for doc in await documents(conn, family)] == [2, 1]
+    async with read_scope(imports.reader, Persona.MANAGER, history=True) as conn:
+        assert not await documents(conn, family)
 
 
 async def test_resubmission_is_idempotent_only_for_an_identical_request(
@@ -431,3 +467,32 @@ async def test_worker_uses_safe_failure_messages(imports: ImportDatabase) -> Non
     await Worker(imports.worker, WorkerSettings(worker_embeddings=True), Unavailable()).once()
     row = await current_job(imports, pending.document_id)
     assert row.problem == Problem.PROVIDER and row.state == JobState.QUEUED
+
+
+async def test_worker_readiness_requires_a_successful_poll_and_expires(
+    imports: ImportDatabase, tmp_path: Path
+) -> None:
+    settings = WorkerSettings(worker_embeddings=False)
+    beat = Heartbeat(tmp_path / "ready")
+    assert not beat.healthy()
+    with pytest.raises(DBAPIError):
+        await Worker(imports.reader, settings, heartbeat=beat).once()
+    assert not beat.healthy()
+    worker = Worker(imports.worker, settings, heartbeat=beat)
+    assert not await worker.once()
+    stamp = beat.path.stat().st_mtime
+    assert beat.healthy(now=stamp + 60)
+    assert not beat.healthy(now=stamp + 91)
+    assert not beat.healthy(now=stamp - 1)
+    assert beat.path.read_bytes() == b""
+
+
+async def test_unavailable_health_file_never_stops_publication(
+    imports: ImportDatabase, tmp_path: Path
+) -> None:
+    broken = Heartbeat(tmp_path / "missing" / "worker.ready")
+    worker = Worker(imports.worker, WorkerSettings(worker_embeddings=False), heartbeat=broken)
+    job = await submit(imports.intake, HR, request_for(), 1, FILE)
+    assert await worker.once()
+    assert not broken.healthy()
+    assert (await current_job(imports, job.document_id)).state == JobState.SUCCEEDED

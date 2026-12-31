@@ -42,13 +42,16 @@ function constrain(html) {
   );
 }
 
-if (process.env.CITEVAULT_REPLAY === "1") {
+if (
+  process.env.CITEVAULT_REPLAY === "1" ||
+  process.env.CITEVAULT_STATIC_WORKSPACE === "1"
+) {
   let count = 0;
   for await (const path of glob("out/**/*.html")) {
     const html = await readFile(path, "utf8");
     await writeFile(path, constrain(html));
     count++;
   }
-  if (!count) throw new Error("No replay pages found.");
+  if (!count) throw new Error("No static pages found.");
   console.log("Set content security policy on %d exported pages.", count);
 }

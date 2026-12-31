@@ -1,8 +1,28 @@
-# Investigate a search locally
+# Operate a local workspace
+
+## Start the local workspace
+
+Run [`make up`](../README.md#run-locally) from a fresh clone. The Makefile uses Python 3 to generate a private `.env` on first run. An unchanged copy of `.env.example` works too. A customized file retains its existing values, including blanks. Bootstrap creates missing roles and will never reset a password. Keep the matching file and database volume together. The stack is intended for a single developer, with fictional documents only.
+
+| What to check | Expected result |
+| --- | --- |
+| `docker compose -f compose.yaml -f compose.imports.yaml ps -a` | PostgreSQL, web, API and worker become healthy. The one-time setup service exits with code 0. In `make browse` mode there is no running worker. |
+| [`/api/v1/health`](http://127.0.0.1:3000/api/v1/health) | `{"status":"ok"}` after model loading, with a working policy reader. A 503 can signal a grant or row-security change. Investigate before using the workspace. |
+| [Workspace](http://127.0.0.1:3000/) | The comparison opens with two cited limits. A personal search stays on the machine. Switching to HR exposes Import in the two publication modes. |
+| `make verify-local` | The same HR file returns 404 for Employee. Both allowance PDFs match their recorded digests. Removing one source suppresses the calculation. This submits two sample queries and creates no documents. |
+| `docker compose run --rm --no-deps setup python -m citevault.traces` | With PostgreSQL running, inspect local counts from a short-lived container. Append `--id` and a trace ID for details. |
+
+Use `make stop` to stop the stack while preserving the database. If ports are busy, edit `CITEVAULT_WEB_PORT` (3000) or `CITEVAULT_DB_PORT` (56432) in `.env` and rerun the chosen command. The API has no published port in Compose. Only Nginx forwards requests under `/api/v1/`. Avoid public tunnels and keep both bindings on [host loopback](https://docs.docker.com/engine/network/port-publishing/#publishing-ports). Docker warns about local-network reachability on releases before 28.0.0.
+
+If a document stays in the queue, check the worker status. Its heartbeat expires after 90 seconds without a successful queue poll or lease renewal. An unhealthy status alone does not restart the service. Check the [import stages](imports.md#what-happens-during-an-import), wait for an active parse to finish, then stop and restart the intended mode. The queue survives a restart. Another worker can reclaim an expired lease. Do not run both parser modes against the same queue.
+
+The [configuration check](../scripts/check_stack.py) inspects the resolved settings without printing credentials. Avoid sharing raw Compose configuration, container inspection output or `.env` in issue reports.
+
+## Investigate a search
 
 In a [local workspace](../README.md), open **Retrieval X-Ray** after a query and copy the trace ID at the bottom. The JSON and stream endpoints also return `X-CiteVault-Trace-Id`. Static replays carry no operational ID.
 
-With locally generated credentials, run the summary from the repository root. Replace the example UUID to inspect one request.
+For a direct development installation, run the summary from the repository root. Replace the example UUID to inspect one request.
 
 ```sh
 make traces

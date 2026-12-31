@@ -8,7 +8,7 @@ Use fictional documents on a trusted local machine. Anyone at the keyboard can c
 
 ## Try two editions
 
-Follow the [local setup](../README.md#run-locally). Run `make setup db seed`, then start `make api`, `make web` and `make worker` in separate terminals. The generated `.env` enables local uploads. If you have an older file, run `make setup` to provision the intake password, set `CITEVAULT_ALLOW_UPLOAD=true` and restart the API.
+From the cloned repository, run [`make up`](../README.md#run-locally). This starts the service and a text worker. If you already run the API and frontend directly, start `make worker` in another terminal. Use `CITEVAULT_ALLOW_UPLOAD=true` in your local `.env` for that direct setup.
 
 1. Save the example below as `returns.md`. Open the [workspace](http://127.0.0.1:3000/), choose **HR & Security** and open **Import** in the policy vault.
 2. Select the file. Set the title to **Equipment returns**, code to **IT-861**, department to **IT**, audience to **Managers and HR**, and effective date to March 1, 2026. Select **Submit for import**.
@@ -24,19 +24,19 @@ Follow the [local setup](../README.md#run-locally). Run `make setup db seed`, th
 Return borrowed monitors by Friday.
 ```
 
-The [browser tests](../apps/web/e2e/imports.spec.ts) repeat this on desktop and mobile. They also import [two PDFs](../data/seed/docs/), compare the allowance rows and remove one source. These tests run against a fresh schema and leave the workspace and benchmark untouched.
+The [browser tests](../apps/web/e2e/imports.spec.ts) repeat this on desktop and mobile. They also import [two PDFs](../data/seed/docs/), compare the allowance rows and remove one source. CI uses a disposable schema in development and a separate, temporary database volume for the packaged app. Run `make e2e-imports` to test against the disposable schema.
 
 ## Choose a reader
 
 | Command | Behavior |
 | --- | --- |
-| `make worker` | Reads selectable text on single-column pages, simple ruled tables and UTF-8 Markdown. Uses the local text index by default. |
-| `make worker-docling` | Installs the optional CPU dependencies and pinned weights on first use. Uses local layout and table detection for PDFs. Markdown follows the same text path. |
-| `make worker-check` | Exercises the Docling path with reimbursement rows and a rotated support matrix. Checks text and box positions against the reference documents. |
+| `make up` or direct `make worker` | Reads selectable text on single-column pages, simple ruled tables and UTF-8 Markdown. Uses the local text index by default. |
+| `make up-layout` or direct `make worker-docling` | Installs the optional CPU dependencies and pinned weights on first use. Uses local layout and table detection for PDFs. Markdown follows the same text path. |
+| `make check-layout-image` or direct `make worker-check` | Exercises the Docling path with reimbursement rows and a rotated support matrix. Checks text and box positions against the reference documents. |
 
 Use one worker configuration per queue. The seeded benchmark uses a [separate reader](../apps/api/src/citevault/adapters/parsing/handbook.py) tailored to the numbered Northstar handbook. Its scores say nothing about the accuracy of arbitrary imported tables.
 
-The [model installer](../apps/api/src/citevault/worker/models.py) verifies sizes and SHA-256 digests for [Heron](https://huggingface.co/docling-project/docling-layout-heron/tree/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8) and [TableFormer](https://huggingface.co/docling-project/docling-models/tree/fc0f2d45e2218ea24bce5045f58a389aed16dc23). The files stay in `.models/docling`. The [layout reader](../apps/api/src/citevault/adapters/parsing/layout.py) runs offline with OCR disabled. Review difficult layouts against the original. Scanned pages, merged cells and multi-page tables may be skipped or misread.
+The [model installer](../apps/api/src/citevault/worker/models.py) verifies sizes and SHA-256 digests for [Heron](https://huggingface.co/docling-project/docling-layout-heron/tree/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8) and [TableFormer](https://huggingface.co/docling-project/docling-models/tree/fc0f2d45e2218ea24bce5045f58a389aed16dc23). The files stay in the worker image or in `.models/docling` for a direct installation. The [layout reader](../apps/api/src/citevault/adapters/parsing/layout.py) runs offline with OCR disabled. Review difficult layouts against the original. Scanned pages, merged cells and multi-page tables may be skipped or misread.
 
 - PDFs must be at most 10 MiB and 40 pages. [Preflight](../apps/api/src/citevault/adapters/parsing/preflight.py) checks dimensions and rejects encryption, attachments and document scripts detected by PDFium. Markdown must be at most 1 MiB and contain valid UTF-8 text.
 - The [splitter](../apps/api/src/citevault/adapters/parsing/chunks.py) limits each passage to 1,200 characters and each section to six passages and 2,400 characters. It rejects oversized rows and documents with more than 1,024 passages. A long PDF paragraph can have several excerpts sharing its original bounding box.

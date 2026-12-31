@@ -1,0 +1,31 @@
+# Build from an allowlist. Keep the environment, credentials, databases,
+# local uploads and the public replay out of both image build contexts.
+**
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!apps/api/alembic.ini
+!apps/api/alembic/**/*.py
+!apps/api/src/**/*.py
+!apps/api/src/citevault/py.typed
+!apps/web/next.config.ts
+!apps/web/package.json
+!apps/web/pnpm-lock.yaml
+!apps/web/postcss.config.mjs
+!apps/web/tsconfig.json
+!apps/web/src/**/*.css
+!apps/web/src/**/*.svg
+!apps/web/src/**/*.ts
+!apps/web/src/**/*.tsx
+!apps/web/src/data/scenarios.json
+!apps/web/scripts/pdf-assets.mjs
+!apps/web/scripts/replay-policy.mjs
+!data/seed/manifest.json
+!data/seed/docs/*.pdf
+!data/seed/docs/*.md
+!data/fixtures/embeddings.f32
+!data/fixtures/embeddings.json
+!data/fixtures/generations.json
+!data/eval/study.json
+!data/eval/latest_report.json
+!docker/nginx.conf
+!docker/*.Dockerfile

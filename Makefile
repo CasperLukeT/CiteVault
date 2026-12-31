@@ -2,12 +2,37 @@ API = uv run --frozen --directory apps/api
 WEB = pnpm --dir apps/web
 TEST_DB = CITEVAULT_DB_NAME=citevault_test
 STUDY = CITEVAULT_DB_NAME=citevault_study $(API)
+COMPOSE = docker compose -f compose.yaml
+WITH_IMPORTS = $(COMPOSE) -f compose.imports.yaml
+WITH_LAYOUT = $(WITH_IMPORTS) -f compose.layout.yaml
+READY = up --build --wait --wait-timeout 180
 export NEXT_TELEMETRY_DISABLED = 1
 
 .PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api e2e-imports models eval-smoke eval-answers evaluate refresh-study study worker worker-models worker-docling worker-check mcp mcp-example
 
-setup:
-	python scripts/configure.py
+.PHONY: configure up browse up-layout check-layout-image stop verify-local
+
+configure:
+	python3 scripts/configure.py
+
+up: STACK = $(WITH_IMPORTS)
+browse: STACK = $(COMPOSE)
+up-layout: STACK = $(WITH_LAYOUT)
+up browse up-layout: configure
+	$(STACK) $(READY)
+	@echo "Open http://$$($(COMPOSE) port web 8080)/ or run make verify-local"
+
+verify-local:
+	$(COMPOSE) exec -T api python -I - < scripts/verify_local.py
+
+check-layout-image: configure
+	$(WITH_LAYOUT) build worker
+	$(WITH_LAYOUT) run --rm --no-deps -T --volume "./data/seed/docs:/samples:ro" worker python -I - /samples < apps/api/tests/layout_probe.py
+
+stop:
+	$(WITH_IMPORTS) stop
+
+setup: configure
 	uv sync --frozen --directory apps/api
 	$(WEB) install --frozen-lockfile
 
@@ -112,7 +137,9 @@ e2e:
 	$(WEB) run test:e2e
 
 e2e-api: models
-	CITEVAULT_TEST_LIVE=1 $(WEB) run test:e2e --workers=2
+	# Each browser suite has its own server and the normal per-peer search limit.
+	CITEVAULT_TEST_LIVE=1 $(WEB) run test:e2e --workers=2 --project=desktop
+	CITEVAULT_TEST_LIVE=1 $(WEB) run test:e2e --workers=2 --project=mobile
 
 e2e-imports: models
 	$(TEST_DB) $(API) python -m citevault.adapters.db.bootstrap

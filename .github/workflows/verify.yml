@@ -67,8 +67,58 @@ jobs:
         with:
           path: apps/web/out
 
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      CITEVAULT_TEST_URL: http://127.0.0.1:3000/
+      CITEVAULT_TEST_LIVE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: apps/web/package.json
+      - name: Check effective permissions and start the reader on a clean volume
+        run: |
+          make configure
+          python3 scripts/check_stack.py
+          make browse
+          make verify-local
+          docker compose exec -T web nginx -t -e stderr
+          docker compose exec -T api python -I - <<'PY'
+          import os
+          from importlib.util import find_spec
+          assert os.geteuid() != 0
+          assert not any(find_spec(name) for name in ("docling", "torch", "pytest"))
+          assert not any(key.endswith(("_API_KEY", "_OWNER_PASSWORD", "_WORKER_PASSWORD", "_INTAKE_PASSWORD")) for key in os.environ)
+          PY
+      - name: Follow evidence through Nginx and the packaged API
+        env:
+          CITEVAULT_TEST_STACK: browse
+        run: |
+          pnpm --dir apps/web install --frozen-lockfile
+          pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
+          pnpm --dir apps/web exec playwright test --project=desktop --workers=2 stack.spec.ts policy.spec.ts
+      - name: Reuse the volume and publish through the worker
+        env:
+          CITEVAULT_TEST_STACK: imports
+          CITEVAULT_TEST_IMPORTS: "1"
+        run: |
+          make stop
+          make up
+          make verify-local
+          pnpm --dir apps/web exec playwright test --project=desktop --workers=1 stack.spec.ts imports.spec.ts
+      - name: Show container status on failure
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.imports.yaml ps -a
+
   publish:
-    needs: verify
+    needs: [verify, containers]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 8

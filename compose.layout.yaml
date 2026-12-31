@@ -1,0 +1,9 @@
+# Optional CPU layout pipeline. Layer this over the imports configuration.
+services:
+  worker:
+    build:
+      target: docling
+    environment:
+      CITEVAULT_WORKER_PARSER: docling
+    mem_limit: 5g
+    pids_limit: 256

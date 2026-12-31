@@ -8,6 +8,14 @@ const url =
   target ??
   (local ? "http://127.0.0.1:3000/" : "http://127.0.0.1:4173" + prefix + "/");
 
+if (imports || process.env.CITEVAULT_TEST_STACK) {
+  const parsed = new URL(url);
+  if (!local || !["127.0.0.1", "localhost"].includes(parsed.hostname))
+    throw new Error(
+      "Publication and container checks require an isolated local workspace.",
+    );
+}
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 35000,

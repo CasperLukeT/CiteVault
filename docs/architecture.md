@@ -3,30 +3,23 @@
 A reviewer needs to know which rule applied, whether they can inspect it, and whether both figures describe the same thing. These requirements determine the query path.
 
 ```mermaid
-flowchart LR
-    PDF[PDF or Markdown] --> Intake[Local HR intake]
-    Intake --> Queue[Draft and job]
-    Queue --> Ingest[Worker extracts sections and labeled rows]
-    Seed[Public handbook and recorded vectors] --> Worker
-    Ingest --> Worker[Publish in one transaction]
-    Worker --> DB[(PostgreSQL)]
-    UI[Policy workspace] --> API[FastAPI]
-    API --> Scope[Read-only snapshot with persona]
-    Scope --> DB
-    DB --> Search[Text and cosine search per edition]
-    Search --> Merge[Reciprocal rank fusion]
-    Merge --> Rank[Local cross-encoder]
-    Rank --> Parent[Expand distinct sections]
-    Parent --> Gate[Check scope and evidence]
-    Gate -->|Exact question and sources| Model[Recorded Gemini or developer opt-in]
-    Gate --> Extract[Independent table extraction]
-    Model --> Review[Check source IDs, excerpts and fields]
-    Review --> Answer[Choose supported result]
+flowchart TB
+    Request[Question, signed persona and edition scope] --> Scope[Open one read-only snapshot]
+    Scope --> Text[PostgreSQL full-text search]
+    Scope --> Vector[pgvector cosine search when available]
+    Text --> Merge[Merge by rank within each edition]
+    Vector --> Merge
+    Merge --> Rank[Local reranker and section expansion]
+    Rank --> Gate{Check evidence and scope}
+    Gate -->|Insufficient| Hold[Withhold unsupported claims]
+    Gate -->|Table rows| Extract[Compare categories, currencies and periods]
+    Gate -->|Numbered passages| Model[Recorded Gemini or developer opt-in]
+    Model --> Review[Validate references, quotes and fields]
+    Hold --> Answer[Return result and evidence]
     Extract --> Answer
-    Answer --> UI
-    DB --> File[Authorized file bytes]
-    File --> View[SHA-256 check and PDF.js]
-    View --> UI
+    Review --> Answer
+    Answer -->|Open a citation| File[Authorize the file under the current role]
+    File --> View[Verify bytes and show the matched passage]
 ```
 
 ## 001 · Store small policy files with their metadata
@@ -47,7 +40,7 @@ The API opens a repeatable-read, read-only transaction for both halves of a comp
 
 ## 003 · Keep the evidence decision explicit
 
-A query selects a scope, retrieves rows and checks them in order. A small typed function makes each branch testable. The current pipeline has no planning loop or autonomous tools.
+A query selects a scope, retrieves rows and checks them in order. The only possible loop is [one optional second search](#008--limit-the-second-search). A typed Python pipeline makes the order and call budget visible in [one place](../apps/api/src/citevault/application/query.py). LangGraph would bring another state representation to maintain. I would reconsider it if the workflow needed resumable human approvals or branching tasks across sessions.
 
 | Result | What it establishes |
 | --- | --- |
@@ -76,7 +69,7 @@ Each search contributes at most 25 matches. A passage earns `1 / (60 + rank)` fo
 
 The demo runs the full path to make the decisions inspectable. A high score is a relevance signal and cannot certify a fact. The [study](../data/eval/README.md) includes cheaper alternatives. On this corpus, dense retrieval with complete sections ties the full path. I would start with that simpler configuration for a latency-sensitive pilot and retest it on real questions.
 
-`make models` downloads the [pinned FlashRank archive](https://huggingface.co/prithivida/flashrank/tree/858a1ac046a05663a35367eac852d7f76feeefdd) by prithivida, listed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [installer](../apps/api/src/citevault/adapters/llm/flashrank.py) checks its SHA-256 digest and reads an explicit file list. The weights stay in the local `.models` cache. The repository and public site contain no model weights. The reranker uses a maximum sequence length of 256 for these short rows.
+`make models` downloads the [pinned FlashRank archive](https://huggingface.co/prithivida/flashrank/tree/858a1ac046a05663a35367eac852d7f76feeefdd) by prithivida, listed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [installer](../apps/api/src/citevault/adapters/llm/flashrank.py) checks its SHA-256 digest and reads an explicit file list. The weights stay in the local `.models` cache or the locally built API image. The repository and public site contain no model weights. The reranker uses a maximum sequence length of 256 for these short rows.
 
 [Candidate cut](../apps/api/src/citevault/rag/fusion.py) · [Selection and diagnostics](../apps/api/src/citevault/rag/inspection.py) · [Candidate loss regression](../apps/api/tests/test_fusion.py)
 
@@ -127,6 +120,16 @@ An unavailable diagnostics store should not prevent a local answer. An unavailab
 The [stdio server](mcp.md) binds one persona at process start. Its two tools use the same transaction scope as a browser reader. A tool call cannot set a role, import a document or request an external model. A section lookup accepts only an accessible edition and an unambiguous heading or section path. This keeps evidence inspection separate from generation.
 
 [Boundary tests](../apps/api/tests/test_access_boundaries.py) · [Publication during retrieval](../apps/api/tests/test_snapshot.py)
+
+## 012 · Package one local origin with separate credentials
+
+The [web build](../docker/web.Dockerfile) exports the interface and public study with no role fixtures. It uses the same API client as development. [Nginx](../docker/nginx.conf) serves it alongside `/api/v1/` and [streams the response](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering) without buffering. Web and API share a [network namespace](https://docs.docker.com/compose/how-tos/networking/#change-the-network-mode). Uvicorn listens only on that namespace's loopback. Keep the published web and database ports on host loopback.
+
+The [Compose configuration](../compose.yaml) waits for PostgreSQL, runs the setup job to completion, then starts the application. This is the only service with all the credentials. Web holds none. The API can read the library and append diagnostics. A separate [imports configuration](../compose.imports.yaml) also gives the API draft intake rights. Only the worker gets the publication password at runtime. The [build context](../.dockerignore) excludes `.env`, uploads and local caches. Images use a [non-editable install](https://docs.astral.sh/uv/guides/integration/docker/#non-editable-installs) so a parser can start in a clean working directory. The larger CPU layout image is optional.
+
+Workers publish a readiness timestamp on a temporary filesystem after queue checks and lease renewals. The API loads the local model before serving. Its [readiness probe](../apps/api/src/citevault/adapters/db/session.py) checks the reader identity, effective grants and [active row security](https://www.postgresql.org/docs/17/functions-info.html) for five relations. Every read transaction repeats that check in the statement that sets the persona. The probe catches configuration drift. Correct filtering still depends on the policies themselves, covered by [role tests](../apps/api/tests/test_row_security.py).
+
+[Startup order](https://docs.docker.com/compose/how-tos/startup-order/) · [Effective configuration checks](../scripts/check_stack.py) · [Reading with changed grants](../apps/api/tests/test_readiness.py) · [Browser tests](../apps/web/e2e/stack.spec.ts)
 
 ## Trust boundaries
 

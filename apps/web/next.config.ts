@@ -1,11 +1,14 @@
 import type { NextConfig } from "next";
 
 const replay = process.env.CITEVAULT_REPLAY === "1";
+const packaged = process.env.CITEVAULT_STATIC_WORKSPACE === "1";
+if (packaged && replay)
+  throw new Error("Choose either the live workspace UI or a recorded replay.");
 const prefix = process.env.CITEVAULT_BASE_PATH ?? "";
 const api = process.env.CITEVAULT_API_ORIGIN ?? "http://127.0.0.1:8000";
 
 const config: NextConfig = {
-  ...(replay
+  ...(replay || packaged
     ? { output: "export", trailingSlash: true }
     : {
         // A 10 MiB document needs extra space for metadata and multipart framing.
