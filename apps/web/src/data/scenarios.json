@@ -1,0 +1,39 @@
+[
+  {
+    "slug": "compare",
+    "label": "Allowance change",
+    "request": {
+      "question": "How did the remote work allowance change?",
+      "scope": {
+        "mode": "compare",
+        "family": "remote-work",
+        "earlier": 1,
+        "later": 2
+      }
+    }
+  },
+  {
+    "slug": "current",
+    "label": "Current limit",
+    "request": {
+      "question": "What is the current monthly remote-work allowance?",
+      "scope": { "mode": "current" }
+    }
+  },
+  {
+    "slug": "access",
+    "label": "Restricted case",
+    "request": {
+      "question": "What is the escalation deadline for a sealed case?",
+      "scope": { "mode": "current" }
+    }
+  },
+  {
+    "slug": "unknown",
+    "label": "Missing policy",
+    "request": {
+      "question": "How many days of paid study leave can I take?",
+      "scope": { "mode": "current" }
+    }
+  }
+]

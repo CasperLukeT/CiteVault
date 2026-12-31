@@ -1,0 +1,36 @@
+{
+  "family": "case-handling",
+  "version": 1,
+  "code": "SEC-217",
+  "department": "security",
+  "min_role": "hr_security",
+  "title": "Restricted Case Handling",
+  "effective_from": "2025-08-01",
+  "pages": [
+    {
+      "title": "Escalating a sealed case",
+      "intro": "Only the assigned investigator and duty officer may open the evidence bundle. All other reviewers receive a redacted summary.",
+      "sections": [
+        {
+          "heading": "Initial response",
+          "paragraphs": [
+            "The duty officer records the case reference in the restricted register. Never put a reporter's name in the subject of an escalation."
+          ],
+          "table": [
+            ["Escalation category", "Deadline", "Destination"],
+            ["Sealed case", "6 hours", "Juniper desk"],
+            ["Unassigned complaint", "2 business days", "Intake lead"],
+            ["Lost evidence", "30 minutes", "Duty officer"]
+          ]
+        },
+        {
+          "heading": "Review and closure",
+          "paragraphs": [
+            "Two reviewers must sign the closure record. One must be outside the reporting line of the person under investigation.",
+            "If the duty officer is named in the report, send the sealed record directly to the independent review lead."
+          ]
+        }
+      ]
+    }
+  ]
+}

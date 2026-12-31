@@ -1,0 +1,35 @@
+[
+  {
+    "family": "case-handling",
+    "version": 1,
+    "code": "SEC-217",
+    "department": "security",
+    "min_role": "hr_security",
+    "title": "Restricted Case Handling",
+    "effective_from": "2025-08-01",
+    "file": "case-handling-v1.pdf",
+    "sha256": "c784d3530ff3a249e290d0b19c04b51cb7471e4010a0e9f177df56e3fccae4b4"
+  },
+  {
+    "family": "remote-work",
+    "version": 1,
+    "code": "HR-104",
+    "department": "hr",
+    "min_role": "employee",
+    "title": "Remote Work Policy",
+    "effective_from": "2024-01-01",
+    "file": "remote-work-v1.pdf",
+    "sha256": "a27d44a9783eacf91d7f7895d2fe5631c0b64519ed8e363682555555cba48ac7"
+  },
+  {
+    "family": "remote-work",
+    "version": 2,
+    "code": "HR-104",
+    "department": "hr",
+    "min_role": "employee",
+    "title": "Remote Work Policy",
+    "effective_from": "2026-01-01",
+    "file": "remote-work-v2.pdf",
+    "sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b"
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "family": "remote-work",
+  "version": 2,
+  "code": "HR-104",
+  "department": "hr",
+  "min_role": "employee",
+  "title": "Remote Work Policy",
+  "effective_from": "2026-01-01",
+  "pages": [
+    {
+      "title": "Working away from the office",
+      "intro": "A written agreement sets out where an employee will work and when the team can reach them.",
+      "sections": [
+        {
+          "heading": "Eligibility",
+          "paragraphs": [
+            "Employees may apply after 60 days of continuous employment. Contractors agree on a work location with their agency and are outside this policy.",
+            "The employee and their manager must both sign the remote work agreement before the first day away from the office."
+          ]
+        },
+        {
+          "heading": "Team availability",
+          "paragraphs": [
+            "Teams keep 11 am to 3 pm open for meetings on working days, using the local time of the assigned office. Managers record exceptions in the team calendar."
+          ]
+        },
+        {
+          "heading": "Working location",
+          "paragraphs": [
+            "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Home office expenses",
+      "intro": "These limits apply to approved remote employees. Finance reimburses actual costs up to the cap for each category.",
+      "sections": [
+        {
+          "heading": "Reimbursement limits",
+          "paragraphs": [
+            "Use the purchase date to identify the applicable limit. All amounts are in US dollars. Unused balances expire at the end of each period."
+          ],
+          "table": [
+            ["Expense category", "Maximum", "Period"],
+            ["Remote-work allowance", "USD 300", "Per month"],
+            ["Ergonomic equipment", "USD 750", "Per year"],
+            ["Internet installation", "USD 150", "Once per address"]
+          ]
+        },
+        {
+          "heading": "Filing a claim",
+          "paragraphs": [
+            "Attach an itemized receipt and submit the claim to Finance within 45 calendar days of purchase. The employee's manager approves the business purpose.",
+            "A company-issued device cannot also be claimed as a personal expense. Finance returns duplicate claims for correction."
+          ]
+        }
+      ]
+    }
+  ]
+}

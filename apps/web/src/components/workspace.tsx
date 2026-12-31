@@ -1,0 +1,426 @@
+"use client";
+
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  FileClock,
+  FileText,
+  GitCompareArrows,
+  KeyRound,
+  ListFilter,
+  Menu,
+  RotateCcw,
+  UserRound,
+  X,
+} from "lucide-react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { zPersona } from "@/lib/generated/zod.gen";
+import {
+  ask,
+  findScenario,
+  openLibrary,
+  people,
+  replay,
+  scenarios,
+  SessionChanged,
+  type Persona,
+  type Recording,
+  type Scenario,
+} from "@/lib/policy";
+import { Finding } from "./finding";
+import { Inspector, type Selection } from "./inspector";
+import { SearchForm } from "./search-form";
+
+const narrow = "(max-width: 1000px)";
+function subscribe(change: () => void) {
+  const media = matchMedia(narrow);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+
+function Brand() {
+  return (
+    <div className="brand">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 42 42"
+        width="38"
+        height="38"
+        fill="none"
+        stroke="currentColor"
+        strokeLinejoin="round"
+        strokeWidth="2.4"
+      >
+        <path d="M4 10l17 6 17-6v23l-17 6-17-6zM21 16v23M8 5l13 5 13-5M10 19v10l6 2m16-12v10l-6 2" />
+      </svg>
+      <span>CiteVault</span>
+    </div>
+  );
+}
+
+const symbols: Record<string, typeof FileText> = {
+  compare: GitCompareArrows,
+  current: FileClock,
+  access: KeyRound,
+  unknown: CircleHelp,
+};
+
+interface NavigationProps {
+  library: Recording;
+  chosen: Scenario;
+  choose: (value: Scenario) => void;
+  view: (selected: Selection) => void;
+  focusId: string | undefined;
+}
+
+function Navigation({
+  library,
+  chosen,
+  choose,
+  view,
+  focusId,
+}: NavigationProps) {
+  const [history, setHistory] = useState(true);
+  const items = library.documents.filter(
+    (doc) => history || doc.status === "active",
+  );
+  return (
+    <div className="nav-contents">
+      <h2 className="nav-heading">Try a question</h2>
+      <div className="scenario-list">
+        {scenarios.map((item) => {
+          const Icon = symbols[item.slug] ?? FileText;
+          return (
+            <button
+              key={item.slug}
+              className="scenario"
+              onClick={() => choose(item)}
+              aria-pressed={chosen.slug === item.slug}
+            >
+              <Icon size={17} strokeWidth={1.7} />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="vault-title">
+        <h2 className="nav-heading">Policy vault</h2>
+        <span className="numeric">{items.length}</span>
+      </div>
+      <label className="history-switch">
+        <FileClock size={15} /> Show past files
+        <input
+          type="checkbox"
+          checked={history}
+          onChange={() => setHistory(!history)}
+        />
+        <span className="switch">
+          <span />
+        </span>
+      </label>
+      <div className="policies">
+        {items.map((doc) => (
+          <button
+            key={doc.id}
+            className="policy"
+            aria-pressed={doc.id === focusId}
+            onClick={() => view({ doc })}
+          >
+            <FileText size={17} strokeWidth={1.6} />
+            <span>
+              <strong>{doc.title}</strong>
+              <span>
+                v{doc.version} <span>·</span>{" "}
+                {doc.status === "active" ? "Current" : "Superseded"}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="company">
+        <BookOpen size={16} />{" "}
+        <span>
+          Northstar Labs<small>Fictional policy library</small>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function Workspace() {
+  const [persona, setPersona] = useState<Persona>("employee");
+  const [choice, setChoice] = useState("compare");
+  const [menu, setMenu] = useState<HTMLDialogElement | null>(null);
+  return (
+    <>
+      <header className="masthead">
+        <button
+          className="icon menu-button"
+          aria-label="Open menu"
+          disabled={!menu}
+          onClick={() => menu?.showModal()}
+        >
+          <Menu size={21} />
+        </button>
+        <Brand />
+        <span className="mast-label">Policy workspace</span>
+        <div className="mast-actions">
+          <span className="account-label">Demo persona</span>
+          <label className="role-picker">
+            <UserRound size={16} />
+            <span>{people[persona]}</span>
+            <ChevronDown size={14} />
+            <select
+              aria-label="Demo persona"
+              value={persona}
+              onChange={(event) =>
+                setPersona(zPersona.parse(event.target.value))
+              }
+            >
+              {zPersona.options.map((role) => (
+                <option key={role} value={role}>
+                  {people[role]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </header>
+      <Session
+        key={persona}
+        persona={persona}
+        selected={choice}
+        onSelect={setChoice}
+        menu={menu}
+        setMenu={setMenu}
+      />
+    </>
+  );
+}
+
+interface SessionProps {
+  persona: Persona;
+  selected: string;
+  onSelect: (slug: string) => void;
+  menu: HTMLDialogElement | null;
+  setMenu: (dialog: HTMLDialogElement | null) => void;
+}
+
+function Session(props: SessionProps) {
+  // A new client per persona prevents late results from repopulating a different view.
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: false,
+            staleTime: Infinity,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+  return (
+    <QueryClientProvider client={client}>
+      <Library {...props} />
+    </QueryClientProvider>
+  );
+}
+
+function Failure({ retry, error }: { retry: () => void; error: Error }) {
+  const expired = error instanceof SessionChanged;
+  return (
+    <div role="alert" className="loading">
+      <p>
+        {expired
+          ? "Your demo session changed or expired."
+          : "Policy data is unavailable."}
+      </p>
+      <button
+        className="text-link"
+        onClick={expired ? () => window.location.reload() : retry}
+      >
+        <RotateCcw size={15} /> {expired ? "Reload library" : "Try again"}
+      </button>
+    </div>
+  );
+}
+
+function Library(props: SessionProps) {
+  const { persona } = props;
+  const library = useQuery({
+    queryKey: ["library", persona],
+    queryFn: ({ signal }) => openLibrary(persona, signal),
+  });
+  if (library.isError)
+    return (
+      <Failure error={library.error} retry={() => void library.refetch()} />
+    );
+  if (!library.data)
+    return (
+      <div role="status" className="loading">
+        Opening the policy library…
+      </div>
+    );
+  return <Workbench {...props} library={library.data} />;
+}
+
+function Workbench({
+  selected,
+  onSelect,
+  menu,
+  setMenu,
+  library,
+}: SessionProps & { library: Recording }) {
+  const [active, setActive] = useState<Scenario>(() => findScenario(selected));
+  const [selection, setSelection] = useState<Selection>();
+  const viewer = useRef<HTMLDialogElement>(null);
+  const article = useRef<HTMLElement>(null);
+  const isSmall = useSyncExternalStore(
+    subscribe,
+    () => matchMedia(narrow).matches,
+    () => true,
+  );
+  const [full, setFull] = useState(false);
+
+  const answer = useQuery({
+    queryKey: ["question", library.persona, active.request],
+    queryFn: ({ signal }) => ask(library, active, signal),
+  });
+  const primary = answer.data?.evidence.at(-1);
+  const focused =
+    selection ??
+    (primary ? { doc: primary.source.document, match: primary } : undefined);
+  const sourceKey =
+    focused?.match?.source.passage_id ?? focused?.doc.id ?? "none";
+
+  function choose(next: Scenario) {
+    menu?.close();
+    article.current?.scrollTo(0, 0);
+    if (isSmall) window.scrollTo(0, 0);
+    setSelection(undefined);
+    setActive(next);
+    if (next.slug !== "custom") onSelect(next.slug);
+  }
+
+  function expand() {
+    setFull(true);
+    viewer.current?.showModal();
+  }
+
+  function view(source: Selection) {
+    menu?.close();
+    setSelection(source);
+    if (isSmall) expand();
+  }
+  function toggle() {
+    choose({
+      ...active,
+      request: {
+        ...active.request,
+        omit_earlier_evidence: !active.request.omit_earlier_evidence,
+      },
+    });
+  }
+  const nav = (
+    <Navigation
+      library={library}
+      chosen={active}
+      choose={choose}
+      view={view}
+      focusId={focused?.doc.id}
+    />
+  );
+  const inspector = (
+    <Inspector
+      key={sourceKey}
+      selection={focused}
+      close={() => viewer.current?.close()}
+      expanded={full}
+      onExpand={() => (full ? viewer.current?.close() : expand())}
+    />
+  );
+
+  return (
+    <main className="workbench">
+      <nav className="sidebar" aria-label="Policy navigation">
+        {nav}
+      </nav>
+      <dialog
+        ref={setMenu}
+        className="nav-drawer"
+        aria-label="Choose a question or policy"
+      >
+        <button
+          className="icon clear-menu"
+          onClick={() => menu?.close()}
+          aria-label="Close menu"
+        >
+          <X size={21} />
+        </button>
+        {nav}
+      </dialog>
+      <article className="answer-panel" ref={article}>
+        <div className="answer-body" key={active.request.question}>
+          <header className="question-header">
+            <button className="mobile-choice" onClick={() => menu?.showModal()}>
+              <ListFilter size={15} /> Questions & policies
+            </button>
+            <span className="eyebrow desktop-crumb">
+              {active.request.scope?.mode === "compare"
+                ? "Version comparison"
+                : "Policy question"}
+            </span>
+            <span className="mode">
+              <span />
+              {replay ? "Recorded replay" : "Local search"}
+            </span>
+          </header>
+          <h1>
+            {active.request.question.replaceAll("remote-work", "remote‑work")}
+          </h1>
+          {answer.isError ? (
+            <Failure error={answer.error} retry={() => void answer.refetch()} />
+          ) : answer.data ? (
+            <Finding
+              result={answer.data}
+              focusId={focused?.match?.source.passage_id}
+              item={active}
+              onToggle={toggle}
+              onFocus={(match) => view({ doc: match.source.document, match })}
+            />
+          ) : (
+            <div className="loading" role="status">
+              Checking available evidence…
+            </div>
+          )}
+        </div>
+        {!replay && (
+          <SearchForm documents={library.documents} choose={choose} />
+        )}
+        {replay && (
+          <footer className="replay-note">
+            <Check size={14} /> Recorded on fictional policies. No live model
+            calls.
+          </footer>
+        )}
+      </article>
+      <aside className="source-panel">{!isSmall && !full && inspector}</aside>
+      <dialog
+        ref={viewer}
+        className="source-modal"
+        aria-label="Document viewer"
+        onClose={() => setFull(false)}
+      >
+        {full && inspector}
+      </dialog>
+    </main>
+  );
+}

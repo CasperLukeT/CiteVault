@@ -1,0 +1,30 @@
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+
+import pytest
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from citevault.adapters.db.session import engine_for
+from citevault.core.config import AppSettings, WorkerSettings
+from citevault.seed import seed
+
+
+@dataclass(frozen=True)
+class Databases:
+    reader: AsyncEngine
+    worker: AsyncEngine
+
+
+@pytest.fixture
+async def databases() -> AsyncIterator[Databases]:
+    settings = AppSettings()
+    worker = WorkerSettings()
+    if settings.db_name != "citevault_test" or worker.db_name != "citevault_test":
+        pytest.fail("Use CITEVAULT_DB_NAME=citevault_test for integration tests")
+    db = Databases(engine_for(settings, pool_size=1), engine_for(worker))
+    try:
+        await seed(db.worker)
+        yield db
+    finally:
+        await db.worker.dispose()
+        await db.reader.dispose()

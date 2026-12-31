@@ -1,0 +1,42 @@
+import os
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = (
+    Path(os.environ["CITEVAULT_ROOT"])
+    if "CITEVAULT_ROOT" in os.environ
+    else Path(__file__).resolve().parents[5]
+)
+
+
+class DatabaseSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT / ".env", env_prefix="CITEVAULT_", extra="ignore", env_file_encoding="utf-8"
+    )
+
+    db_host: str = "127.0.0.1"
+    db_port: int = Field(default=56432, gt=0, le=65535)
+    db_name: Literal["citevault", "citevault_test"] = "citevault"
+
+
+class AppSettings(DatabaseSettings):
+    app_password: SecretStr = Field(min_length=24)
+    session_secret: SecretStr = Field(min_length=32)
+
+
+class OwnerSettings(DatabaseSettings):
+    owner_password: SecretStr = Field(min_length=24)
+
+
+class WorkerSettings(DatabaseSettings):
+    worker_password: SecretStr = Field(min_length=24)
+
+
+class BootstrapSettings(DatabaseSettings):
+    postgres_password: SecretStr = Field(validation_alias="POSTGRES_PASSWORD", min_length=16)
+    owner_password: SecretStr = Field(min_length=24)
+    worker_password: SecretStr = Field(min_length=24)
+    app_password: SecretStr = Field(min_length=24)

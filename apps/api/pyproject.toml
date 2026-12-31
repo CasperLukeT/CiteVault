@@ -1,0 +1,58 @@
+[project]
+name = "citevault"
+version = "0.1.0"
+authors = [
+    { name = "CasperLukeT", email = "202394182+CasperLukeT@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.170.8",
+    "itsdangerous>=2.2.0",
+    "pdfplumber>=0.11.11",
+    "pgvector>=0.5.1",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.2",
+    "python-dotenv>=1.2.5",
+    "reportlab>=5.2.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "RUF"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["integration: run against the designated disposable PostgreSQL test database"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["asyncpg", "pgvector.*", "reportlab.*"]
+ignore_missing_imports = true
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]

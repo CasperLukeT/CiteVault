@@ -1,0 +1,230 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function openQuestion(page: Page, mobile: boolean, name: string) {
+  if (mobile) await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name, exact: true }).click();
+}
+
+test("trace the changed limit to both editions and remove one source", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") failures.push(message.text());
+  });
+  await page.goto("./");
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  await expect(page.getByText("$200", { exact: true })).toBeVisible();
+  await expect(page.getByText("40%", { exact: true })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const mark = page.getByTestId("highlight");
+  if (!isMobile) await expect(mark).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("comparison.png") });
+  const first = page.getByRole("button", {
+    name: "Show citation 1 for version 1",
+  });
+  await first.click();
+  await expect(mark).toBeVisible();
+  await expect(page.getByText(/Maximum: USD 500/)).toBeVisible();
+  await expect(page.getByLabel("Remote Work Policy, page 2")).toBeVisible();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.getByRole("button", { name: "Rotate page" }).click();
+  await expect(mark).toBeVisible();
+  const box = await mark.boundingBox();
+  expect(box?.height).toBeGreaterThan(box?.width ?? 0);
+  await page.screenshot({ path: testInfo.outputPath("rotated.png") });
+  if (isMobile)
+    await page.getByRole("button", { name: "Back to answer" }).click();
+  await page
+    .getByRole("button", { name: "Show citation 2 for version 2" })
+    .click();
+  await expect(page.getByText(/Maximum: USD 300/)).toBeVisible();
+  await expect(mark).toBeVisible();
+  if (isMobile)
+    await page.getByRole("button", { name: "Back to answer" }).click();
+  await page.getByLabel("Remove v1 evidence").check();
+  await expect(
+    page.getByText("Partial evidence", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("40%", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("$200", { exact: true })).toHaveCount(0);
+  await page.getByLabel("Remove v1 evidence").uncheck();
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  expect(failures).toEqual([]);
+});
+
+test("clears the answer and viewer on a persona change", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  await openQuestion(page, isMobile, "Restricted case");
+  await expect(page.getByText("Insufficient evidence")).toBeVisible();
+  const picker = page.getByLabel("Demo persona");
+  await picker.selectOption("hr_security");
+  await expect(page.getByText("Juniper desk", { exact: true })).toBeVisible();
+  await expect(page.getByText(/6 hours/).first()).toBeVisible();
+  await picker.selectOption("employee");
+  await expect(page.getByText("Insufficient evidence")).toBeVisible();
+  await expect(page.getByText(/Juniper desk/)).toHaveCount(0);
+  await expect(page.getByText(/Restricted Case Handling/)).toHaveCount(0);
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await openQuestion(page, isMobile, "Missing policy");
+  await expect(
+    page.getByRole("heading", { name: /study leave/ }),
+  ).toBeVisible();
+  await expect(page.getByText("Insufficient evidence")).toBeVisible();
+});
+
+test("follow the first citation and return with the keyboard", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+  const first = page.getByRole("button", {
+    name: "Show citation 1 for version 1",
+  });
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("highlight")).toBeVisible();
+  await expect(page.getByText(/Maximum: USD 500/)).toBeVisible();
+  if (isMobile) {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await expect(first).toBeFocused();
+});
+
+test("a mismatched source file cannot be highlighted", async ({
+  page,
+  isMobile,
+}) => {
+  const file = /\/(?:demo\/[^/]+\.pdf|documents\/[^/]+\/file)$/;
+  await page.route(file, (route) =>
+    route.fulfill({
+      contentType: "application/pdf",
+      body: "another edition",
+    }),
+  );
+  await page.goto("./");
+  if (isMobile)
+    await page
+      .getByRole("button", { name: "Show citation 2 for version 2" })
+      .click();
+  await expect(page.getByText("We couldn’t display this page.")).toBeVisible();
+  await expect(page.getByTestId("highlight")).toHaveCount(0);
+  await page.unroute(file);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByTestId("highlight")).toBeVisible();
+});
+
+test("the library keeps old editions available only on request", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  const history = page.getByRole("checkbox", { name: "Show past files" });
+  const previous = page.getByRole("button", {
+    name: /Remote Work Policy v1.*Superseded/,
+  });
+  await expect(previous).toBeVisible();
+  await history.uncheck();
+  await expect(previous).toHaveCount(0);
+  await history.check();
+  await previous.click();
+  await expect(page.getByLabel("Remote Work Policy, page 1")).toBeVisible();
+  await expect(page.getByTestId("highlight")).toHaveCount(0);
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByLabel("Remote Work Policy, page 2")).toBeVisible();
+});
+
+test("can return to the exact cited page after browsing", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+  await openQuestion(page, isMobile, "Current limit");
+  await page
+    .getByRole("button", { name: "Show citation 1 for version 2" })
+    .click();
+  await expect(page.getByTestId("highlight")).toBeVisible();
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(page.getByTestId("highlight")).toHaveCount(0);
+  await page.getByRole("button", { name: "Return to page 2" }).click();
+  await expect(page.getByTestId("highlight")).toBeVisible();
+});
+
+test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
+  await page.setViewportSize(
+    isMobile ? { width: 320, height: 640 } : { width: 1152, height: 720 },
+  );
+  await page.goto("./");
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const widths = await page.evaluate(() =>
+    [
+      document.documentElement,
+      ...document.querySelectorAll("article, .figures, .answer-body"),
+    ].map((e) => e.scrollWidth - e.clientWidth),
+  );
+  for (const width of widths) expect(width).toBeLessThanOrEqual(1);
+});
+
+if (process.env.CITEVAULT_TEST_LIVE) {
+  test("search the current library, a named edition and a comparison", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    const input = page.getByRole("textbox", { name: "Ask about a policy" });
+    const selector = page.getByRole("combobox", { name: "Search scope" });
+    const lookup = async (q: string) => {
+      await input.fill(q);
+      await input.press("Enter");
+    };
+    await lookup("How much is the ergonomic equipment limit?");
+    await expect(
+      page.getByText("$750", { exact: false }).first(),
+    ).toBeVisible();
+    await lookup("What is the remote work allowance under v1?");
+    await expect(page.getByText(/outside the selected scope/)).toBeVisible();
+    await selector.selectOption({ label: "Remote Work Policy · v1" });
+    await lookup("What is the remote work allowance under v1?");
+    await expect(
+      page.getByRole("button", { name: "Show citation 1 for version 1" }),
+    ).toBeVisible();
+    await expect(page.getByText(/USD 500/).first()).toBeVisible();
+    await selector.selectOption({ label: "Remote Work Policy · v1 vs v2" });
+    await lookup(
+      "How did the monthly remote-work allowance change from v1 to v2?",
+    );
+    await expect(page.getByText("40%", { exact: true })).toBeVisible();
+  });
+
+  test("a second tab changing the cookie cannot silently escalate a query", async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    const second = await context.newPage();
+    await second.goto("./");
+    await expect(second.getByText("Amounts verified")).toBeVisible();
+    await second.getByLabel("Demo persona").selectOption("hr_security");
+    await expect(second.getByText("Amounts verified")).toBeVisible();
+    await openQuestion(page, isMobile, "Restricted case");
+    await expect(
+      page.getByText("Your demo session changed or expired."),
+    ).toBeVisible();
+    await expect(page.getByText(/Juniper desk/)).toHaveCount(0);
+    await page.getByRole("button", { name: "Reload library" }).click();
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    await openQuestion(page, isMobile, "Restricted case");
+    await expect(page.getByText("Insufficient evidence")).toBeVisible();
+  });
+}
