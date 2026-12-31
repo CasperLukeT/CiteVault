@@ -23,13 +23,19 @@ class DatabaseSettings(BaseSettings):
 
     db_host: str = "127.0.0.1"
     db_port: int = Field(default=56432, gt=0, le=65535)
-    db_name: Literal["citevault", "citevault_test"] = "citevault"
+    db_name: Literal["citevault", "citevault_test", "citevault_study"] = "citevault"
 
 
 class AppSettings(DatabaseSettings):
     app_password: SecretStr = Field(min_length=24)
     session_secret: SecretStr = Field(min_length=32)
     enable_live: bool = False
+    allow_upload: bool = False
+    worker_embeddings: bool = False
+
+
+class IntakeSettings(DatabaseSettings):
+    intake_password: SecretStr = Field(min_length=24)
 
 
 class GeminiSettings(BaseSettings):
@@ -51,6 +57,11 @@ class OwnerSettings(DatabaseSettings):
 
 class WorkerSettings(DatabaseSettings):
     worker_password: SecretStr = Field(min_length=24)
+    worker_embeddings: bool = False
+    worker_parser: Literal["text", "docling"] = "text"
+    lease_seconds: int = Field(default=180, ge=15, le=900)
+    poll_seconds: float = Field(default=1, ge=0.1, le=30)
+    parse_timeout: int = Field(default=120, ge=2, le=120)
 
 
 class BootstrapSettings(DatabaseSettings):
@@ -58,3 +69,4 @@ class BootstrapSettings(DatabaseSettings):
     owner_password: SecretStr = Field(min_length=24)
     worker_password: SecretStr = Field(min_length=24)
     app_password: SecretStr = Field(min_length=24)
+    intake_password: SecretStr = Field(min_length=24)

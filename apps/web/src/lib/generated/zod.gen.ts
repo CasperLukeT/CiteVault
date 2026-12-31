@@ -40,7 +40,9 @@ export const zBounds = z.tuple([
  * Capabilities
  */
 export const zCapabilities = z.object({
-    live: z.boolean()
+    live: z.boolean(),
+    upload: z.boolean(),
+    upload_embeddings: z.boolean()
 });
 
 /**
@@ -147,6 +149,25 @@ export const zIssue = z.enum([
 ]);
 
 /**
+ * JobState
+ */
+export const zJobState = z.enum([
+    'queued',
+    'running',
+    'succeeded',
+    'obsolete',
+    'failed'
+]);
+
+/**
+ * NewEdition
+ */
+export const zNewEdition = z.object({
+    family: zFamilyKey,
+    mode: z.literal('edition')
+});
+
+/**
  * PairedChange
  */
 export const zPairedChange = z.object({
@@ -181,11 +202,44 @@ export const zPersona = z.enum([
 ]);
 
 /**
+ * CurrentSession
+ */
+export const zCurrentSession = z.object({
+    allow_upload: z.boolean(),
+    persona: zPersona
+});
+
+/**
  * DemoSession
  */
 export const zDemoSession = z.object({
     persona: zPersona
 });
+
+/**
+ * NewPolicy
+ */
+export const zNewPolicy = z.object({
+    code: z.string().regex(/^[A-Z]{2,6}-[0-9]{2,6}$/),
+    department: zDepartment,
+    family: zFamilyKey,
+    min_role: zPersona,
+    mode: z.literal('new'),
+    title: z.string().min(1).max(160).regex(/^[^\x00-\x1f\x7f-\x9f<>]+$/)
+});
+
+/**
+ * Problem
+ */
+export const zProblem = z.enum([
+    'invalid_document',
+    'parse_timeout',
+    'provider_unavailable',
+    'embedding_disabled',
+    'lease_expired',
+    'write_failed',
+    'internal_error'
+]);
 
 /**
  * Rejection
@@ -218,6 +272,18 @@ export const zSourcesEvent = z.object({
 });
 
 /**
+ * Stage
+ */
+export const zStage = z.enum([
+    'waiting',
+    'reading',
+    'embedding',
+    'publishing',
+    'done',
+    'failed'
+]);
+
+/**
  * StepEvent
  */
 export const zStepEvent = z.object({
@@ -231,6 +297,20 @@ export const zStepEvent = z.object({
     ]),
     status: z.enum(['started', 'completed']),
     type: z.literal('step').optional().default('step')
+});
+
+/**
+ * Submission
+ */
+export const zSubmission = z.object({
+    effective_from: z.iso.date(),
+    embed_requested: z.boolean().optional().default(false),
+    request_id: z.uuid(),
+    source_type: zSourceType,
+    target: z.discriminatedUnion('mode', [
+        zNewPolicy,
+        zNewEdition
+    ])
 });
 
 /**
@@ -467,6 +547,28 @@ export const zDocument = z.object({
 });
 
 /**
+ * ImportStatus
+ */
+export const zImportStatus = z.object({
+    attempts: z.int().gte(0),
+    document_id: z.uuid(),
+    embed_requested: z.boolean(),
+    family: zFamilyKey,
+    id: z.uuid(),
+    max_attempts: z.int(),
+    min_role: zPersona,
+    next_attempt_at: z.iso.datetime().nullable(),
+    problem: zProblem.nullable(),
+    progress: z.int().gte(0).lte(100),
+    stage: zStage,
+    state: zJobState,
+    title: z.string(),
+    updated_at: z.iso.datetime(),
+    vector_count: z.int(),
+    version: zVersion
+});
+
+/**
  * PassageMatch
  */
 export const zPassageMatch = z.object({
@@ -639,7 +741,7 @@ export const zCapabilitiesApiV1DemoCapabilitiesGetResponse = zCapabilities;
 /**
  * Successful Response
  */
-export const zCurrentSessionApiV1DemoSessionGetResponse = zDemoSession;
+export const zCurrentSessionApiV1DemoSessionGetResponse = zCurrentSession;
 
 export const zChooseSessionApiV1DemoSessionPostBody = zDemoSession;
 
@@ -649,7 +751,8 @@ export const zChooseSessionApiV1DemoSessionPostBody = zDemoSession;
 export const zChooseSessionApiV1DemoSessionPostResponse = zDemoSession;
 
 export const zLibraryApiV1DocumentsGetQuery = z.object({
-    include_superseded: z.boolean().optional().default(false)
+    include_superseded: z.boolean().optional().default(false),
+    department: zDepartment.nullish()
 });
 
 /**
@@ -659,9 +762,28 @@ export const zLibraryApiV1DocumentsGetQuery = z.object({
  */
 export const zLibraryApiV1DocumentsGetResponse = z.array(zDocument);
 
+export const zSubmitDocumentApiV1DocumentsPostBody = z.object({
+    file: z.string(),
+    metadata: zSubmission
+});
+
+/**
+ * Successful Response
+ */
+export const zSubmitDocumentApiV1DocumentsPostResponse = zImportStatus;
+
 export const zFileApiV1DocumentsDocumentIdFileGetPath = z.object({
     document_id: z.uuid()
 });
+
+export const zImportStatusApiV1DocumentsDocumentIdStatusGetPath = z.object({
+    document_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zImportStatusApiV1DocumentsDocumentIdStatusGetResponse = zImportStatus;
 
 export const zVersionsApiV1DocumentsDocumentIdVersionsGetPath = z.object({
     document_id: z.uuid()
@@ -694,6 +816,13 @@ export const zPublicEvaluationApiV1EvalsLatestGetResponse = zStudySummary;
  * Successful Response
  */
 export const zHealthApiV1HealthGetResponse = z.record(z.string(), z.string());
+
+/**
+ * Response Recent Imports Api V1 Imports Get
+ *
+ * Successful Response
+ */
+export const zRecentImportsApiV1ImportsGetResponse = z.array(zImportStatus);
 
 export const zAnswerApiV1QueryPostBody = zQuestion;
 

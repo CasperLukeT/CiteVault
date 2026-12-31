@@ -48,7 +48,7 @@ async def choose(api: AsyncClient, persona: str) -> None:
     assert result.status_code == 200
     assert "HttpOnly" in result.headers["set-cookie"]
     assert "Secure" in result.headers["set-cookie"]
-    assert (await api.get("demo/session")).json() == {"persona": persona}
+    assert (await api.get("demo/session")).json() == {"persona": persona, "allow_upload": False}
 
 
 async def test_two_independent_citations_and_verified_delta(api: AsyncClient) -> None:

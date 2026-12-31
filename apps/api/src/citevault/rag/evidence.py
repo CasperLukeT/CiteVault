@@ -17,7 +17,7 @@ from citevault.rag.guardrails import mentions_instructions
 
 _AMOUNT = re.compile(
     r"Expense category: (?P<category>[^|]+) \| Maximum: (?P<currency>[A-Z]{3}) "
-    r"(?P<value>\d+(?:\.\d{1,2})?) \| Period: (?P<period>[^|]+)"
+    r"(?P<value>[0-9]{1,12}(?:\.[0-9]{1,2})?) \| Period: (?P<period>[^|]+)"
 )
 NO_EVIDENCE = "I couldn't find sufficient evidence in the policies available to you."
 _COMMON = frozenset(
@@ -39,6 +39,8 @@ def amount_in(match: PassageMatch) -> Amount | None:
     if match.kind != "table_row" or match.bounds is None:
         return None
     parsed = _AMOUNT.fullmatch(match.content)
+    if parsed and any(not parsed[key].strip() for key in ("category", "period")):
+        return None
     return Amount.model_validate(parsed.groupdict()) if parsed else None
 
 
@@ -90,6 +92,9 @@ def _relevant(question: str, match: PassageMatch) -> bool:
 
 
 def amount_change(a: Evidence, b: Evidence) -> Difference | None:
+    first, second = a.source.document, b.source.document
+    if first.family != second.family or first.version >= second.version or first.id == second.id:
+        return None
     left, right = a.amount, b.amount
     if left is None or right is None or not supports(a, left) or not supports(b, right):
         return None

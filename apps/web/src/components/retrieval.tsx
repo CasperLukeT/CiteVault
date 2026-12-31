@@ -77,7 +77,7 @@ function Scores({
       </div>
       <h3>{doc.title}</h3>
       <span className="hit-location">
-        § {source.section_path} · {source.heading}
+        § {source.section_path.split("~")[0]} · {source.heading}
       </span>
       <p className="hit-copy">{source.content}</p>
       <button
@@ -235,8 +235,11 @@ function EditionTable({
                             onClick={() => show(h)}
                           >
                             <strong>
-                              {s.document.code} · § {s.section_path} ·{" "}
-                              {s.ordinal + 1}
+                              {s.document.code} · §{" "}
+                              {s.section_path.split("~")[0]} ·{" "}
+                              {Number(s.section_path.split("~")[1] ?? 0) +
+                                s.ordinal +
+                                1}
                             </strong>
                             <span className={h.selected ? "included" : ""}>
                               {stage(h, citation(result, h)?.index)}

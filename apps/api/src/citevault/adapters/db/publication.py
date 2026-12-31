@@ -113,7 +113,7 @@ async def publish(conn: AsyncConnection, document_id: UUID, parsed: ParsedFile) 
     # Serialize promotions for the whole family, even when imports finish out of order.
     result = await conn.execute(
         text("""
-            SELECT d.family_key, d.status, d.code, d.title, d.version, d.page_count,
+            SELECT d.family_key, d.status, d.code, d.title, d.version, d.page_count, d.effective_from,
                    d.effective_from > CURRENT_DATE AS future
             FROM documents d JOIN policy_families f USING (family_key)
             WHERE d.id=:id FOR UPDATE OF f, d
@@ -126,11 +126,18 @@ async def publish(conn: AsyncConnection, document_id: UUID, parsed: ParsedFile) 
     if doc["future"] or doc["page_count"] != parsed.pages:
         raise ValueError("Invalid publication date or page count")
 
-    active_version = await conn.scalar(
-        text("SELECT version FROM documents WHERE family_key=:key AND status='active'"),
-        {"key": doc["family_key"]},
-    )
-    if active_version is not None and active_version > doc["version"]:
+    # A newer draft may have been queued before a later effective date became active.
+    active = (
+        await conn.execute(
+            text(
+                "SELECT version, effective_from FROM documents WHERE family_key=:key AND status='active'"
+            ),
+            {"key": doc["family_key"]},
+        )
+    ).one_or_none()
+    if active and (
+        active.version > doc["version"] or active.effective_from > doc["effective_from"]
+    ):
         await conn.execute(
             text("UPDATE documents SET status='archived' WHERE id=:id"), {"id": document_id}
         )

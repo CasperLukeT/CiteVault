@@ -10,6 +10,8 @@ from citevault.domain.search import Contract
 
 class Capabilities(Contract):
     live: bool
+    upload: bool
+    upload_embeddings: bool
 
 
 def is_local(request: Request) -> bool:

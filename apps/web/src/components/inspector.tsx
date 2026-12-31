@@ -74,7 +74,7 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
           <ArrowLeft size={18} />
         </button>
         <div className="source-head">
-          <h2>
+          <h2 title={doc.title + " v" + doc.version}>
             {doc.title} <span>v{doc.version}</span>
           </h2>
           <div>
@@ -210,10 +210,15 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
         </>
       )}
       {match && (
-        <div className="passage-footer">
+        <div
+          className="passage-footer"
+          role="region"
+          aria-label="Cited passage"
+          tabIndex={0}
+        >
           <div>
             <span className="marker" /> <strong>Matched passage</strong>{" "}
-            <span>§ {match.source.section_path}</span>
+            <span>§ {match.source.section_path.split("~")[0]}</span>
           </div>
           {atMatch ? (
             <p>{match.source.content}</p>

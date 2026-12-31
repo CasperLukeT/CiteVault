@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { verifyFigures } from "./figures";
 import {
   readInspection,
   Interrupted,
@@ -27,7 +28,15 @@ export type Evidence = z.output<typeof zEvidence>;
 
 export const replay = process.env.NEXT_PUBLIC_REPLAY === "1";
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const api = basePath + "/api/v1";
+export const api = basePath + "/api/v1";
+
+export const departments = {
+  hr: "Human resources",
+  it: "IT",
+  security: "Security",
+  finance: "Finance",
+  engineering: "Engineering",
+} satisfies Record<Policy["department"], string>;
 
 export const people = {
   employee: "Employee",
@@ -61,7 +70,11 @@ const replayData = z.object({
   documents: z.array(zDocument),
   scenarios: z.record(z.string(), recording),
 });
-export type Recording = z.output<typeof replayData> & { live?: boolean };
+export type Recording = z.output<typeof replayData> & {
+  live?: boolean;
+  upload?: boolean;
+  uploadEmbeddings?: boolean;
+};
 
 async function send(
   url: string,
@@ -124,6 +137,27 @@ export async function openLibrary(
     await json(api + "/demo/session", signal, { persona }),
   );
   if (session.persona !== persona) throw new Error("Unexpected session.");
+  const capabilities = zCapabilities.parse(
+    await json(api + "/demo/capabilities", signal, undefined, persona),
+  );
+  return refreshLibrary(
+    {
+      persona,
+      documents: [],
+      scenarios: {},
+      live: capabilities.live,
+      upload: capabilities.upload && persona === "hr_security",
+      uploadEmbeddings: capabilities.upload_embeddings,
+    },
+    signal,
+  );
+}
+
+export async function refreshLibrary(
+  library: Recording,
+  signal: AbortSignal,
+): Promise<Recording> {
+  const persona = library.persona;
   const docs = z
     .array(zDocument)
     .parse(
@@ -134,13 +168,7 @@ export async function openLibrary(
         persona,
       ),
     );
-  const capabilities = zCapabilities.parse(
-    await json(api + "/demo/capabilities", signal, undefined, persona),
-  );
-  return validateLibrary(
-    { persona, documents: docs, scenarios: {}, live: capabilities.live },
-    persona,
-  );
+  return validateLibrary({ ...library, documents: docs }, persona);
 }
 
 function scopeKey(payload: RequestPayload): string {
@@ -223,8 +251,12 @@ function validateInspection(
     const hit = context.get(source.passage_id);
     if (
       !hit ||
-      hit.document.id !== source.document.id ||
-      hit.document.file_sha256 !== source.document.file_sha256 ||
+      JSON.stringify(hit.document) !== JSON.stringify(source.document) ||
+      hit.section_id !== source.section_id ||
+      hit.section_path !== source.section_path ||
+      hit.heading !== source.heading ||
+      hit.kind !== source.kind ||
+      hit.ordinal !== source.ordinal ||
       hit.content !== source.content ||
       hit.page !== source.page ||
       JSON.stringify(hit.bounds) !== JSON.stringify(source.bounds)
@@ -232,6 +264,8 @@ function validateInspection(
       throw new Error("The citation does not match the selected evidence.");
     }
   }
+  verifyFigures(result, request);
+  if (check) verifyFigures(check.answer, request);
   for (const claim of check?.claims ?? []) {
     const cited = check?.answer.evidence[claim.citation - 1];
     if (

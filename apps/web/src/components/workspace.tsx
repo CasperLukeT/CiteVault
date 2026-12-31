@@ -4,6 +4,7 @@ import {
   QueryClient,
   QueryClientProvider,
   useQuery,
+  keepPreviousData,
 } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -25,15 +26,21 @@ import {
   ListChecks,
   ArrowUpRight,
   UserRound,
+  Upload,
+  Building2,
+  LockKeyhole,
   X,
 } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { zPersona } from "@/lib/generated/zod.gen";
+import { zPersona, zDepartment } from "@/lib/generated/zod.gen";
+import { activity, importsKey, pendingImport, type Job } from "@/lib/imports";
 import {
   ask,
   findScenario,
   openLibrary,
+  departments,
+  refreshLibrary,
   people,
   replay,
   scenarios,
@@ -51,6 +58,7 @@ import { Interrupted, type Progress } from "@/lib/stream";
 const Report = dynamic(() => import("./report"), { ssr: false });
 const Retrieval = dynamic(() => import("./retrieval"), { ssr: false });
 const AnswerChecks = dynamic(() => import("./answer-checks"), { ssr: false });
+const Imports = dynamic(() => import("./imports"), { ssr: false });
 
 function subscribeToReport(change: () => void) {
   window.addEventListener("hashchange", change);
@@ -80,6 +88,8 @@ interface NavigationProps {
   choose: (value: Scenario) => void;
   view: (selected: Selection) => void;
   focusId: string | undefined;
+  startImport: () => void;
+  running: number;
 }
 
 function Navigation({
@@ -88,10 +98,17 @@ function Navigation({
   choose,
   view,
   focusId,
+  startImport,
+  running,
 }: NavigationProps) {
   const [history, setHistory] = useState(true);
+  const [department, setDepartment] = useState<
+    "all" | keyof typeof departments
+  >("all");
   const items = library.documents.filter(
-    (doc) => history || doc.status === "active",
+    (doc) =>
+      (history || doc.status === "active") &&
+      (department === "all" || department === doc.department),
   );
   return (
     <div className="nav-contents">
@@ -115,7 +132,42 @@ function Navigation({
       <div className="vault-title">
         <h2 className="nav-heading">Policy vault</h2>
         <span className="numeric">{items.length}</span>
+        {library.upload && (
+          <button className="open-import" onClick={startImport}>
+            <Upload size={14} />
+            {running ? "Imports (" + running + ")" : "Import"}
+          </button>
+        )}
       </div>
+      <label className="department-filter">
+        <Building2 size={15} />
+        <span>
+          {department === "all" ? "All departments" : departments[department]}
+        </span>
+        <ChevronDown size={14} />
+        <select
+          aria-label="Filter by department"
+          value={department}
+          onChange={(event) =>
+            setDepartment(
+              event.target.value === "all"
+                ? "all"
+                : zDepartment.parse(event.target.value),
+            )
+          }
+        >
+          <option value="all">All departments</option>
+          {zDepartment.options
+            .filter((d) =>
+              library.documents.some((doc) => doc.department === d),
+            )
+            .map((d) => (
+              <option key={d} value={d}>
+                {departments[d]}
+              </option>
+            ))}
+        </select>
+      </label>
       <label className="history-switch">
         <FileClock size={15} /> Show past files
         <input
@@ -141,6 +193,12 @@ function Navigation({
               <span>
                 v{doc.version} <span>·</span>{" "}
                 {doc.status === "active" ? "Current" : "Superseded"}
+                {doc.min_role !== "employee" && (
+                  <span className="restricted-policy">
+                    <LockKeyhole size={11} />
+                    {doc.min_role === "manager" ? "Manager+" : "HR & Security"}
+                  </span>
+                )}
               </span>
             </span>
           </button>
@@ -292,9 +350,39 @@ function Failure({ retry, error }: { retry: () => void; error: Error }) {
 
 function Library(props: SessionProps) {
   const { persona } = props;
+  const [importing, setImporting] = useState(false);
   const library = useQuery({
     queryKey: ["library", persona],
     queryFn: ({ signal }) => openLibrary(persona, signal),
+  });
+  const enabled = Boolean(library.data?.upload);
+  const recent = useQuery({
+    queryKey: importsKey,
+    queryFn: ({ signal }) => activity(signal),
+    enabled,
+    retry: 1,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: ({ state }) =>
+      state.data?.some(pendingImport) ? 1250 : importing ? 8000 : false,
+  });
+  const changes =
+    recent.data
+      ?.filter(
+        (item) =>
+          item.state === "succeeded" &&
+          !library.data?.documents.some((doc) => doc.id === item.document_id),
+      )
+      .map((job) => job.document_id)
+      .sort() ?? [];
+  const published = useQuery({
+    queryKey: ["published", persona, changes],
+    queryFn: ({ signal }) => {
+      if (!library.data) throw new Error("Missing session");
+      return refreshLibrary(library.data, signal);
+    },
+    enabled: enabled && changes.length > 0,
+    placeholderData: keepPreviousData,
   });
   if (library.isError)
     return (
@@ -306,7 +394,43 @@ function Library(props: SessionProps) {
         Opening the policy library…
       </div>
     );
-  return <Workbench {...props} library={library.data} />;
+  const catalog = published.data ?? library.data;
+  return (
+    <Workbench
+      {...props}
+      library={catalog}
+      imports={
+        enabled
+          ? {
+              open: importing,
+              start: () => {
+                props.menu?.close();
+                setImporting(true);
+                void recent.refetch();
+              },
+              close: () => setImporting(false),
+              jobs: recent.data ?? [],
+              error: recent.error ?? published.error,
+              retry: () => {
+                void recent.refetch();
+                if (published.isError) void published.refetch();
+              },
+              loading: recent.isPending,
+            }
+          : undefined
+      }
+    />
+  );
+}
+
+export interface ImportActivity {
+  open: boolean;
+  start: () => void;
+  close: () => void;
+  jobs: Job[];
+  error: Error | null;
+  retry: () => void;
+  loading: boolean;
 }
 
 const pending: Record<Progress["phase"], string> = {
@@ -342,7 +466,8 @@ function Workbench({
   menu,
   setMenu,
   library,
-}: SessionProps & { library: Recording }) {
+  imports,
+}: SessionProps & { library: Recording; imports: ImportActivity | undefined }) {
   const [active, setActive] = useState<Scenario>(() => findScenario(selected));
   const [selection, setSelection] = useState<Selection>();
   const viewer = useRef<HTMLDialogElement>(null);
@@ -356,9 +481,17 @@ function Workbench({
   const [inspect, setInspect] = useState(false);
   const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState<Progress>();
+  const catalog = library.documents.map((doc) => doc.id).join(".");
+  const [externalCatalog, setExternalCatalog] = useState("");
 
   const answer = useQuery({
-    queryKey: ["question", library.persona, active.request, active.external],
+    queryKey: [
+      "question",
+      library.persona,
+      active.request,
+      active.external,
+      active.external ? externalCatalog : catalog,
+    ],
     queryFn: ({ signal }) => ask(library, active, signal, setProgress),
     refetchOnReconnect: false,
     ...(active.external ? { gcTime: 0 } : {}),
@@ -378,6 +511,7 @@ function Workbench({
     article.current?.scrollTo(0, 0);
     if (isSmall) window.scrollTo(0, 0);
     setSelection(undefined);
+    if (next.external) setExternalCatalog(catalog);
     setActive(next);
     if (next.slug !== "custom") onSelect(next.slug);
   }
@@ -408,6 +542,8 @@ function Workbench({
       choose={choose}
       view={view}
       focusId={focused?.doc.id}
+      startImport={() => imports?.start()}
+      running={imports?.jobs.filter(pendingImport).length ?? 0}
     />
   );
   const inspector = (
@@ -422,6 +558,16 @@ function Workbench({
 
   return (
     <main className="workbench">
+      {imports?.open && (
+        <Imports
+          activity={imports}
+          library={library}
+          openFile={(doc) => {
+            imports.close();
+            view({ doc });
+          }}
+        />
+      )}
       <nav className="sidebar" aria-label="Policy navigation">
         {nav}
       </nav>
@@ -462,6 +608,12 @@ function Workbench({
           <h1>
             {active.request.question.replaceAll("remote-work", "remote‑work")}
           </h1>
+          {active.external && externalCatalog !== catalog && (
+            <p className="snapshot-note" role="status">
+              The library changed. This answer uses the editions available at
+              the time of your question.
+            </p>
+          )}
           {answer.isError ? (
             <Failure
               error={answer.error}

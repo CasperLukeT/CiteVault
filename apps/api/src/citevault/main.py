@@ -6,25 +6,40 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.sse import EventSourceResponse
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.library import document_file, documents, family_by_id
-from citevault.adapters.db.session import check_database, engine_for, read_scope
+from citevault.adapters.db.session import DatabaseLogin, check_database, engine_for, read_scope
 from citevault.adapters.llm.gemini import open_gemini
 from citevault.adapters.llm.recordings import Recordings
-from citevault.api.auth import DemoSession, SessionCookie
+from citevault.api.auth import CurrentSession, DemoSession, SessionCookie
 from citevault.api.consent import Capabilities, is_local, require_opt_in
 from citevault.api.stream import safe_stream
+from citevault.api.uploads import UPLOAD_CONTRACT, Intake, register_contract
 from citevault.application.query import LiveProvider, events, inspect_query
-from citevault.core.config import AppSettings, GeminiSettings
+from citevault.core.config import AppSettings, GeminiSettings, IntakeSettings
 from citevault.domain.events import StreamEvent
-from citevault.domain.policy import Persona, SourceType
+from citevault.domain.ingestion import ImportStatus
+from citevault.domain.policy import Department, Persona, SourceType
 from citevault.domain.search import Answer, Document, Question
 from citevault.evaluation.summary import AnswerCase, StudySummary, latest, published_answers
 
 
-def create_app(settings: AppSettings | None = None) -> FastAPI:
+def create_app(
+    settings: AppSettings | None = None,
+    *,
+    build_engine: Callable[[DatabaseLogin], AsyncEngine] = engine_for,
+) -> FastAPI:
     config = settings or AppSettings()
-    engine = engine_for(config)
+    engine = build_engine(config)
+    intake_db = (
+        build_engine(
+            IntakeSettings(db_host=config.db_host, db_port=config.db_port, db_name=config.db_name),
+        )
+        if config.allow_upload and config.db_name != "citevault_study"
+        else None
+    )
+    intake = Intake(intake_db, config.worker_embeddings)
     sessions = SessionCookie(config.session_secret.get_secret_value())
     persona = Annotated[Persona, Depends(sessions.read)]
     provider: LiveProvider | None = None
@@ -35,6 +50,8 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         nonlocal provider, records
         async with AsyncExitStack() as stack:
             stack.push_async_callback(engine.dispose)
+            if intake_db is not None:
+                stack.push_async_callback(intake_db.dispose)
             records = await asyncio.to_thread(Recordings.load)
             if config.enable_live:
                 provider = await stack.enter_async_context(open_gemini(GeminiSettings()))
@@ -83,17 +100,43 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         return session
 
     @api.get("/demo/session")
-    async def current_session(role: persona) -> DemoSession:
-        return DemoSession(persona=role)
+    async def current_session(request: Request, role: persona) -> CurrentSession:
+        return CurrentSession(persona=role, allow_upload=intake.permitted(request, role))
 
     @api.get("/demo/capabilities")
     async def capabilities(request: Request, role: persona) -> Capabilities:
-        return Capabilities(live=provider is not None and is_local(request))
+        permitted = intake.permitted(request, role)
+        return Capabilities(
+            live=provider is not None and is_local(request),
+            upload=permitted,
+            upload_embeddings=permitted and intake.embeddings,
+        )
 
     @api.get("/documents")
-    async def library(role: persona, include_superseded: bool = False) -> list[Document]:
+    async def library(
+        role: persona,
+        response: Response,
+        include_superseded: bool = False,
+        department: Department | None = None,
+    ) -> list[Document]:
         async with read_scope(engine, role, history=include_superseded) as conn:
-            return await documents(conn)
+            visible = await documents(conn)
+        filtered = [doc for doc in visible if department is None or doc.department == department]
+        response.headers["X-Accessible-Count"] = str(len(filtered))
+        return filtered
+
+    @api.post("/documents", status_code=202, openapi_extra=UPLOAD_CONTRACT)
+    async def submit_document(request: Request, role: persona) -> ImportStatus:
+        """Create a draft from a PDF or UTF-8 Markdown file with X-CiteVault-Upload set to confirm."""
+        return await intake.upload(request, role)
+
+    @api.get("/documents/{document_id}/status")
+    async def import_status(document_id: UUID, request: Request, role: persona) -> ImportStatus:
+        return await intake.progress(request, role, document_id)
+
+    @api.get("/imports")
+    async def recent_imports(request: Request, role: persona) -> list[ImportStatus]:
+        return await intake.history(request, role)
 
     @api.get("/documents/{document_id}/file", response_class=Response)
     async def file(document_id: UUID, role: persona) -> Response:
@@ -135,4 +178,5 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             yield message
 
     app.include_router(api)
+    register_contract(app)
     return app

@@ -35,10 +35,11 @@ async def bootstrap(config: BootstrapSettings) -> None:
     credentials = {
         "citevault_owner": config.owner_password,
         "citevault_app": config.app_password,
+        "citevault_intake": config.intake_password,
         "citevault_worker": config.worker_password,
     }
-    if len({*credentials.values(), config.postgres_password}) != 4:
-        raise ValueError("Database roles require four different passwords")
+    if len({*credentials.values(), config.postgres_password}) != len(credentials) + 1:
+        raise ValueError("Each database role requires a different password")
     database = config.db_name
     async with admin(config, "postgres") as connection:
         async with connection.transaction():
@@ -73,6 +74,11 @@ async def bootstrap(config: BootstrapSettings) -> None:
         await connection.execute(
             f"GRANT CONNECT ON DATABASE {database} TO citevault_app, citevault_worker"
         )
+        # A local user import must never become part of a replay or benchmark run.
+        if database == "citevault_study":
+            await connection.execute(f"REVOKE CONNECT ON DATABASE {database} FROM citevault_intake")
+        else:
+            await connection.execute(f"GRANT CONNECT ON DATABASE {database} TO citevault_intake")
         await connection.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         await connection.execute("CREATE EXTENSION IF NOT EXISTS vector")
         vector = await connection.fetchval(

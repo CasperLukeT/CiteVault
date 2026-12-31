@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 import pytest
 import pytest_asyncio
+from isolated import ImportDatabase, isolated
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.session import engine_for
@@ -39,3 +40,9 @@ async def databases(seeded: None) -> AsyncIterator[Databases]:
     finally:
         await db.worker.dispose()
         await db.reader.dispose()
+
+
+@pytest.fixture
+async def imports() -> AsyncIterator[ImportDatabase]:
+    async with isolated() as db:
+        yield db

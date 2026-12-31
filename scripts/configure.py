@@ -8,7 +8,13 @@ example = root / ".env.example"
 target = root / ".env"
 
 if target.exists():
-    print("Keeping existing .env")
+    existing = target.read_text(encoding="utf-8-sig")
+    if "CITEVAULT_INTAKE_PASSWORD" not in existing:
+        with target.open("a", encoding="utf-8") as output:
+            output.write("\nCITEVAULT_INTAKE_PASSWORD=" + secrets.token_hex(32) + "\n")
+        print("Added a password for the draft submission role. Existing values are unchanged.")
+    else:
+        print("Keeping existing .env")
     raise SystemExit(0)
 
 with target.open("x", encoding="utf-8") as output:

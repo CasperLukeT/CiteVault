@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { fetchSource } from "@/lib/policy";
+import { locateParagraph } from "@/lib/markdown";
 import type { Selection } from "./inspector";
 
 interface Block {
@@ -64,13 +65,8 @@ export function MarkdownSource({ doc, match }: Selection) {
     select: (bytes) =>
       readBlocks(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
   });
-  const selected = file.data?.find(
-    (block) =>
-      block.kind === "text" &&
-      block.path === match?.source.section_path &&
-      block.ordinal === match?.source.ordinal &&
-      block.content === match?.source.content,
-  );
+  const selected =
+    match && file.data ? locateParagraph(file.data, match.source) : undefined;
 
   useEffect(() => {
     const element = marker.current;
@@ -81,7 +77,7 @@ export function MarkdownSource({ doc, match }: Selection) {
     if (rect.top < frame.top || rect.bottom > frame.bottom) {
       container.scrollTop += rect.top - frame.top - frame.height * 0.4;
     }
-  }, [selected]);
+  }, [selected?.block, selected?.start]);
 
   if (file.isError || (file.data && match && !selected))
     return (
@@ -110,10 +106,14 @@ export function MarkdownSource({ doc, match }: Selection) {
           case "text":
             return (
               <p key={key}>
-                {block === selected ? (
-                  <mark ref={marker} data-testid="text-highlight">
-                    {block.content}
-                  </mark>
+                {block === selected?.block ? (
+                  <>
+                    {block.content.slice(0, selected.start)}
+                    <mark ref={marker} data-testid="text-highlight">
+                      {block.content.slice(selected.start, selected.end)}
+                    </mark>
+                    {block.content.slice(selected.end)}
+                  </>
                 ) : (
                   block.content
                 )}

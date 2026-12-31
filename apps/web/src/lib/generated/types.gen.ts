@@ -251,6 +251,14 @@ export type Capabilities = {
      * Live
      */
     live: boolean;
+    /**
+     * Upload
+     */
+    upload: boolean;
+    /**
+     * Upload Embeddings
+     */
+    upload_embeddings: boolean;
 };
 
 /**
@@ -317,6 +325,17 @@ export type Current = {
      * Mode
      */
     mode?: 'current';
+};
+
+/**
+ * CurrentSession
+ */
+export type CurrentSession = {
+    /**
+     * Allow Upload
+     */
+    allow_upload: boolean;
+    persona: Persona;
 };
 
 /**
@@ -475,9 +494,98 @@ export type HttpValidationError = {
 };
 
 /**
+ * ImportStatus
+ */
+export type ImportStatus = {
+    /**
+     * Attempts
+     */
+    attempts: number;
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Embed Requested
+     */
+    embed_requested: boolean;
+    family: FamilyKey;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Max Attempts
+     */
+    max_attempts: number;
+    min_role: Persona;
+    /**
+     * Next Attempt At
+     */
+    next_attempt_at: string | null;
+    problem: Problem | null;
+    /**
+     * Progress
+     */
+    progress: number;
+    stage: Stage;
+    state: JobState;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Vector Count
+     */
+    vector_count: number;
+    version: Version;
+};
+
+/**
  * Issue
  */
 export type Issue = 'invalid_reference' | 'quote_mismatch' | 'table_mismatch' | 'category_mismatch' | 'untrusted_content' | 'unsupported_value' | 'duplicate' | 'wrong_edition' | 'missing_evidence' | 'inconsistent_decision' | 'incomparable';
+
+/**
+ * JobState
+ */
+export type JobState = 'queued' | 'running' | 'succeeded' | 'obsolete' | 'failed';
+
+/**
+ * NewEdition
+ */
+export type NewEdition = {
+    family: FamilyKey;
+    /**
+     * Mode
+     */
+    mode: 'edition';
+};
+
+/**
+ * NewPolicy
+ */
+export type NewPolicy = {
+    /**
+     * Code
+     */
+    code: string;
+    department: Department;
+    family: FamilyKey;
+    min_role: Persona;
+    /**
+     * Mode
+     */
+    mode: 'new';
+    /**
+     * Title
+     */
+    title: string;
+};
 
 /**
  * PairedChange
@@ -564,6 +672,11 @@ export type PassageMatch = {
  * Persona
  */
 export type Persona = 'employee' | 'manager' | 'hr_security';
+
+/**
+ * Problem
+ */
+export type Problem = 'invalid_document' | 'parse_timeout' | 'provider_unavailable' | 'embedding_disabled' | 'lease_expired' | 'write_failed' | 'internal_error';
 
 /**
  * Question
@@ -785,6 +898,11 @@ export type Specific = {
 };
 
 /**
+ * Stage
+ */
+export type Stage = 'waiting' | 'reading' | 'embedding' | 'publishing' | 'done' | 'failed';
+
+/**
  * StepEvent
  */
 export type StepEvent = {
@@ -878,6 +996,33 @@ export type StudySummary = {
      * Total
      */
     total: number;
+};
+
+/**
+ * Submission
+ */
+export type Submission = {
+    /**
+     * Effective From
+     */
+    effective_from: string;
+    /**
+     * Embed Requested
+     */
+    embed_requested?: boolean;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    source_type: SourceType;
+    /**
+     * Target
+     */
+    target: ({
+        mode: 'new';
+    } & NewPolicy) | ({
+        mode: 'edition';
+    } & NewEdition);
 };
 
 /**
@@ -1133,7 +1278,7 @@ export type CurrentSessionApiV1DemoSessionGetResponses = {
     /**
      * Successful Response
      */
-    200: DemoSession;
+    200: CurrentSession;
 };
 
 export type CurrentSessionApiV1DemoSessionGetResponse = CurrentSessionApiV1DemoSessionGetResponses[keyof CurrentSessionApiV1DemoSessionGetResponses];
@@ -1171,6 +1316,10 @@ export type LibraryApiV1DocumentsGetData = {
          * Include Superseded
          */
         include_superseded?: boolean;
+        /**
+         * Department
+         */
+        department?: Department | null;
     };
     url: '/api/v1/documents';
 };
@@ -1194,6 +1343,25 @@ export type LibraryApiV1DocumentsGetResponses = {
 };
 
 export type LibraryApiV1DocumentsGetResponse = LibraryApiV1DocumentsGetResponses[keyof LibraryApiV1DocumentsGetResponses];
+
+export type SubmitDocumentApiV1DocumentsPostData = {
+    body: {
+        file: Blob | File;
+        metadata: Submission;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/documents';
+};
+
+export type SubmitDocumentApiV1DocumentsPostResponses = {
+    /**
+     * Successful Response
+     */
+    202: ImportStatus;
+};
+
+export type SubmitDocumentApiV1DocumentsPostResponse = SubmitDocumentApiV1DocumentsPostResponses[keyof SubmitDocumentApiV1DocumentsPostResponses];
 
 export type FileApiV1DocumentsDocumentIdFileGetData = {
     body?: never;
@@ -1222,6 +1390,36 @@ export type FileApiV1DocumentsDocumentIdFileGetResponses = {
      */
     200: unknown;
 };
+
+export type ImportStatusApiV1DocumentsDocumentIdStatusGetData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/api/v1/documents/{document_id}/status';
+};
+
+export type ImportStatusApiV1DocumentsDocumentIdStatusGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImportStatusApiV1DocumentsDocumentIdStatusGetError = ImportStatusApiV1DocumentsDocumentIdStatusGetErrors[keyof ImportStatusApiV1DocumentsDocumentIdStatusGetErrors];
+
+export type ImportStatusApiV1DocumentsDocumentIdStatusGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportStatus;
+};
+
+export type ImportStatusApiV1DocumentsDocumentIdStatusGetResponse = ImportStatusApiV1DocumentsDocumentIdStatusGetResponses[keyof ImportStatusApiV1DocumentsDocumentIdStatusGetResponses];
 
 export type VersionsApiV1DocumentsDocumentIdVersionsGetData = {
     body?: never;
@@ -1320,6 +1518,24 @@ export type HealthApiV1HealthGetResponses = {
 };
 
 export type HealthApiV1HealthGetResponse = HealthApiV1HealthGetResponses[keyof HealthApiV1HealthGetResponses];
+
+export type RecentImportsApiV1ImportsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/imports';
+};
+
+export type RecentImportsApiV1ImportsGetResponses = {
+    /**
+     * Response Recent Imports Api V1 Imports Get
+     *
+     * Successful Response
+     */
+    200: Array<ImportStatus>;
+};
+
+export type RecentImportsApiV1ImportsGetResponse = RecentImportsApiV1ImportsGetResponses[keyof RecentImportsApiV1ImportsGetResponses];
 
 export type AnswerApiV1QueryPostData = {
     body: Question;

@@ -55,6 +55,8 @@ jobs:
           make e2e
       - name: Exercise local sessions, SQL and streamed answers without a provider key
         run: make e2e-api
+      - name: Publish new editions in an isolated test library
+        run: make e2e-imports
       - name: Package verified demo
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

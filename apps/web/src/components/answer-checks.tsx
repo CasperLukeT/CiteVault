@@ -174,7 +174,8 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
                       Open {doc.code} · v{doc.version} ·{" "}
                       {doc.source_type === "pdf"
                         ? "p. " + evidence.source.page
-                        : "§ " + evidence.source.section_path}{" "}
+                        : "§ " +
+                          evidence.source.section_path.split("~")[0]}{" "}
                       <ArrowUpRight size={14} />
                     </button>
                   </div>

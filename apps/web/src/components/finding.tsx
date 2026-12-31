@@ -43,6 +43,10 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
   const { status, evidence, difference } = result;
   const [before, after] = evidence;
   const delta = Number(difference?.change);
+  const longFigures =
+    evidence.some(
+      (e) => e.amount && money(e.amount.value, e.amount.currency).length > 5,
+    ) || (difference?.percent?.length ?? 0) > 7;
   const DeltaIcon =
     delta < 0 ? ArrowDownRight : delta > 0 ? ArrowUpRight : ArrowRight;
 
@@ -87,14 +91,14 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
 
       {difference && before?.amount && after?.amount ? (
         <>
-          <div className="figures">
+          <div className={longFigures ? "figures long-figures" : "figures"}>
             {value(before)}
             <ArrowRight className="direction" strokeWidth={1.2} />
             {value(after)}
             {difference.percent !== null && (
               <span className="change">
                 <DeltaIcon size={16} />
-                {Math.abs(Number(difference.percent))}%
+                {difference.percent.replace(/^-/, "").replace(/\.0$/, "")}%
               </span>
             )}
           </div>
@@ -123,7 +127,11 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
       ) : (
         <>
           {before?.amount && (
-            <div className="figures single">
+            <div
+              className={
+                "figures single" + (longFigures ? " long-figures" : "")
+              }
+            >
               {value(before)}
               <span className="unit">{before.amount.period.toLowerCase()}</span>
             </div>
@@ -177,7 +185,7 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
                   <span>
                     {doc.source_type === "pdf"
                       ? "p. " + page
-                      : "§ " + entry.source.section_path}{" "}
+                      : "§ " + entry.source.section_path.split("~")[0]}{" "}
                     · {heading}
                   </span>
                 </span>

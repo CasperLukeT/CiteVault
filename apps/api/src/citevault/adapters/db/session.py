@@ -4,10 +4,10 @@ from contextlib import asynccontextmanager
 from sqlalchemy import URL, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
-from citevault.core.config import AppSettings, OwnerSettings, WorkerSettings
+from citevault.core.config import AppSettings, IntakeSettings, OwnerSettings, WorkerSettings
 from citevault.domain.policy import Persona
 
-type DatabaseLogin = AppSettings | OwnerSettings | WorkerSettings
+type DatabaseLogin = AppSettings | OwnerSettings | WorkerSettings | IntakeSettings
 
 
 def database_url(config: DatabaseLogin) -> URL:
@@ -18,6 +18,8 @@ def database_url(config: DatabaseLogin) -> URL:
             username, password = "citevault_owner", config.owner_password
         case WorkerSettings():
             username, password = "citevault_worker", config.worker_password
+        case IntakeSettings():
+            username, password = "citevault_intake", config.intake_password
     return URL.create(
         "postgresql+asyncpg",
         username=username,
@@ -35,7 +37,7 @@ def engine_for(config: DatabaseLogin, *, pool_size: int = 5) -> AsyncEngine:
         max_overflow=0,
         pool_pre_ping=True,
         hide_parameters=True,
-        connect_args={"command_timeout": 20},
+        connect_args={"command_timeout": 20, "server_settings": {"timezone": "UTC"}},
     )
 
 

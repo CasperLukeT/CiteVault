@@ -67,13 +67,13 @@ The cases are synthetic and small. Free-form accuracy, production risk and busin
 
 ## How the answer is built
 
-- **Publication** reads numbered PDF sections, tables and Markdown. Each table row keeps its column labels, page, bounding box and edition. The source bytes and their SHA-256 digest are stored together.
+- **Publication** stores the original bytes with their SHA-256 digest. A [background worker](docs/imports.md) extracts sections and labeled table rows, then switches editions in one transaction. Each PDF row keeps its page, bounding box and edition.
 - **Retrieval** combines PostgreSQL full-text search and exact pgvector cosine ranks. It scores the first 20 merged candidates with a local cross-encoder, then expands distinct sections. Each edition has its own search budget in the same read-only snapshot under row-level security.
 - **Evidence** distinguishes a linked excerpt from a checked amount. The comparison requires matching categories, currencies and periods. Decimal arithmetic computes the change from the retrieved rows.
 - **Generation** gives Gemini numbered excerpts and requests structured claims. Each claim needs a source, an exact quote and a statement. Invalid links, altered rows and unsupported numerical values are dropped. A prose paraphrase remains labeled as linked.
 - **Inspection** checks the file digest in the browser. PDF.js maps boxes through the page rotation and zoom. Markdown opens as inert text. The Next.js client validates streamed search events against schemas generated from FastAPI.
 
-Guided questions use [recorded embeddings and model outputs](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. When a recording does not match the exact prompt and sources, local extraction can still return a relevant excerpt. The parser targets the included handbook layout.
+Guided questions use [recorded embeddings and model outputs](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. When a recording does not match the exact prompt and sources, local extraction can still return a relevant excerpt.
 
 ## Run locally
 
@@ -89,6 +89,8 @@ Open [the local replay](http://127.0.0.1:4173/). On first run the command genera
 
 For a fresh query against the database, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open [the workspace](http://127.0.0.1:3000/) or [the API docs](http://127.0.0.1:8000/docs). Try “How much is the ergonomic equipment limit?” and use the selector above the input to change editions. The demo persona is selectable by design. Keep this development service local and use fictional data only.
 
+To [publish a new policy](docs/imports.md), start `make worker` in a third terminal and choose **HR & Security**. Try changing a return deadline for managers. Check the citation in the new edition, then switch to Employee and look for the file. The default worker handles text PDFs, simple ruled tables and Markdown. An optional [Docling worker](docs/imports.md#choose-a-reader) handles layout detection on CPU.
+
 For private developer testing, [live generation](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request. Keep the public demo keyless.
 
 ## Verify the result
@@ -97,10 +99,10 @@ For private developer testing, [live generation](data/fixtures/README.md#private
 make setup db seed
 make contracts lint test
 pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
-make replay e2e e2e-api
+make replay e2e e2e-api e2e-imports
 make evaluate
 ```
 
-The API integration tests use a separate `citevault_test` database and real PostgreSQL roles. Browser checks cover both the static export and the local app backed by the seeded development database. Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
+The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
 
 Read the [decision record and trust boundaries](docs/architecture.md), the [row security tests](apps/api/tests/test_row_security.py) and the [browser scenarios](apps/web/e2e/policy.spec.ts). The Northstar Labs handbook is original synthetic material released under the [MIT license](data/seed/LICENSE).

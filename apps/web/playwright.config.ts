@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 const prefix = process.env.CITEVAULT_BASE_PATH ?? "";
 const target = process.env.CITEVAULT_TEST_URL;
 const local = process.env.CITEVAULT_TEST_LIVE === "1";
+const imports = process.env.CITEVAULT_TEST_IMPORTS === "1";
 const url =
   target ??
   (local ? "http://127.0.0.1:3000/" : "http://127.0.0.1:4173" + prefix + "/");
@@ -33,8 +34,13 @@ export default defineConfig({
     : local
       ? [
           {
-            command:
-              "uv run --frozen --directory ../api uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log",
+            command: imports
+              ? "uv run --frozen --directory ../api python tests/browser_app.py"
+              : "uv run --frozen --directory ../api uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log",
+            ...(imports
+              ? { env: { CITEVAULT_DB_NAME: "citevault_test" } }
+              : {}),
+            gracefulShutdown: { signal: "SIGTERM", timeout: 10000 },
             url: "http://127.0.0.1:8000/api/v1/health",
             timeout: 60000,
           },

@@ -93,7 +93,11 @@ async def test_external_processing_requires_two_opt_ins_and_loopback(
     web: tuple[AsyncClient, FakeModel],
 ) -> None:
     client, model = web
-    assert (await client.get("demo/capabilities")).json() == {"live": True}
+    assert (await client.get("demo/capabilities")).json() == {
+        "live": True,
+        "upload": False,
+        "upload_embeddings": False,
+    }
     payload = CURRENT.model_dump(mode="json")
     for headers in [
         {},

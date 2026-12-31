@@ -21,7 +21,7 @@ class Block:
     row: bool = False
 
 
-def _table_rows(page: Page, tables: list[Table]) -> list[Block]:
+def ruled_rows(page: Page, tables: list[Table]) -> list[Block]:
     rows: list[Block] = []
     for table in tables:
         headers, *values = table.extract()
@@ -39,7 +39,7 @@ def _table_rows(page: Page, tables: list[Table]) -> list[Block]:
 
 def _blocks(page: Page) -> list[Block]:
     tables = page.find_tables()
-    blocks = _table_rows(page, tables)
+    blocks = ruled_rows(page, tables)
     for line in page.extract_text_lines(return_chars=False):
         top = float(line["top"])
         if top < 110 or top > float(page.height) - 60:
@@ -69,7 +69,7 @@ def pdf_bounds(box: Bounds, width: float, height: float, rotation: int) -> Bound
     return round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)
 
 
-def _passages(blocks: list[Block], page: Page) -> tuple[Passage, ...]:
+def page_passages(blocks: list[Block], page: Page) -> tuple[Passage, ...]:
     groups: list[tuple[int, Block]] = []
     group = 0
     last: Block | None = None
@@ -106,12 +106,12 @@ def _sections(page: Page) -> list[Section]:
     for block in blocks[1:]:
         match = _HEADING.fullmatch(block.text)
         if match:
-            sections.append(Section(path, heading, _passages(contents, page)))
+            sections.append(Section(path, heading, page_passages(contents, page)))
             path, heading = match.groups()
             contents = []
         else:
             contents.append(block)
-    sections.append(Section(path, heading, _passages(contents, page)))
+    sections.append(Section(path, heading, page_passages(contents, page)))
     if any(not section.passages for section in sections):
         raise ValueError(f"Missing section content on page {page.page_number}")
     return sections

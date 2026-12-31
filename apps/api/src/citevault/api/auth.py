@@ -14,6 +14,10 @@ class DemoSession(Contract):
     persona: Persona
 
 
+class CurrentSession(DemoSession):
+    allow_upload: bool
+
+
 class SessionCookie:
     def __init__(self, secret: str) -> None:
         self.signer = URLSafeTimedSerializer(

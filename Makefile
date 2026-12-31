@@ -1,9 +1,10 @@
 API = uv run --frozen --directory apps/api
 WEB = pnpm --dir apps/web
 TEST_DB = CITEVAULT_DB_NAME=citevault_test
+STUDY = CITEVAULT_DB_NAME=citevault_study $(API)
 export NEXT_TELEMETRY_DISABLED = 1
 
-.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api models eval-smoke eval-answers evaluate refresh-study
+.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api e2e-imports models eval-smoke eval-answers evaluate refresh-study study worker worker-models worker-docling worker-check
 
 setup:
 	python scripts/configure.py
@@ -20,17 +21,34 @@ migrate:
 seed: migrate
 	$(API) python -m citevault.seed
 
+study:
+	$(STUDY) python -m citevault.adapters.db.bootstrap
+	$(STUDY) alembic upgrade head
+	$(STUDY) python -m citevault.seed
+
+worker:
+	$(API) python -m citevault.worker.runner
+
+worker-models:
+	$(API) --group worker python -m citevault.worker.models
+
+worker-docling: worker-models
+	CITEVAULT_WORKER_PARSER=docling $(API) --group worker python -m citevault.worker.runner
+
+worker-check: worker-models
+	CITEVAULT_TEST_DOCLING=1 $(API) --group worker pytest -q tests/test_layout.py
+
 api: models
 	$(API) uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000
 
 web:
 	$(WEB) run dev
 
-demo: setup db seed replay
+demo: setup db replay
 	python scripts/preview.py
 
-replay: models
-	$(API) python -m citevault.export replay
+replay: models study
+	$(STUDY) python -m citevault.export replay
 	CITEVAULT_REPLAY=1 $(WEB) run build
 
 contracts:
@@ -57,27 +75,31 @@ test: test-db test-web
 models:
 	$(API) python -m citevault.adapters.llm.flashrank
 
-eval-smoke: models
-	$(API) python -m citevault.record_embeddings
-	$(API) python -m citevault.evaluation.runner --smoke
+eval-smoke: models study
+	$(STUDY) python -m citevault.record_embeddings
+	$(STUDY) python -m citevault.evaluation.runner --smoke
 
 eval-answers:
 	$(API) python -m citevault.evaluation.check
 
-evaluate: models
-	$(API) python -m citevault.evaluation.runner --development
-	$(API) python -m citevault.evaluation.runner --repeat 3
-	$(API) python -m citevault.evaluation.check
+evaluate: models study
+	$(STUDY) python -m citevault.evaluation.runner --development
+	$(STUDY) python -m citevault.evaluation.runner --repeat 3
+	$(STUDY) python -m citevault.evaluation.check
 
-refresh-study: models
-	$(API) python -m citevault.evaluation.runner --development --write
-	$(API) python -m citevault.evaluation.runner --repeat 3 --write
-	$(API) python -m citevault.evaluation.contexts
-	$(API) python -m citevault.record_rewrites --write
-	$(API) python -m citevault.evaluation.release
+refresh-study: models study
+	$(STUDY) python -m citevault.evaluation.runner --development --write
+	$(STUDY) python -m citevault.evaluation.runner --repeat 3 --write
+	$(STUDY) python -m citevault.evaluation.contexts
+	$(STUDY) python -m citevault.record_rewrites --write
+	$(STUDY) python -m citevault.evaluation.release
 
 e2e:
 	$(WEB) run test:e2e
 
 e2e-api: models
 	CITEVAULT_TEST_LIVE=1 $(WEB) run test:e2e --workers=2
+
+e2e-imports: models
+	$(TEST_DB) $(API) python -m citevault.adapters.db.bootstrap
+	CITEVAULT_TEST_LIVE=1 CITEVAULT_TEST_IMPORTS=1 $(WEB) run test:e2e imports.spec.ts --workers=1

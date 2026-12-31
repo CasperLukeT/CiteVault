@@ -4,8 +4,10 @@ A reviewer needs to know which rule applied, whether they can inspect it, and wh
 
 ```mermaid
 flowchart LR
-    PDF[PDF or Markdown] --> Ingest[Extract sections and labeled rows]
-    Vectors[Recorded passage vectors] --> Worker
+    PDF[PDF or Markdown] --> Intake[Local HR intake]
+    Intake --> Queue[Draft and job]
+    Queue --> Ingest[Worker extracts sections and labeled rows]
+    Seed[Public handbook and recorded vectors] --> Worker
     Ingest --> Worker[Publish in one transaction]
     Worker --> DB[(PostgreSQL)]
     UI[Policy workspace] --> API[FastAPI]
@@ -100,12 +102,22 @@ When there is weak evidence, the private developer path may ask for one rewrite.
 
 [Validation](../apps/api/src/citevault/rag/rewrite.py) rejects identical output, changed numbers or edition mentions, links and instruction-like text. These checks cannot guarantee identical intent. The rewrite is only a search string. A new read snapshot covers all requested editions, the original question drives the final answer and no rows from the previous snapshot are carried forward. The maximum is two generation calls and two query embeddings, excluding transport retries. The [separate retry experiment](../data/eval/rewrite_report.json) tracks its incremental cost.
 
+## 009 · Separate admission from publication
+
+The local upload endpoint uses a dedicated `citevault_intake` pool after checking the persona, request origin and confirmation header. A new policy defines one audience for its entire history. A later edition takes only the family identifier. The server allocates the next version under the family lock and inherits the title, policy code, department and minimum role. A failed draft keeps its version number.
+
+The intake role can save bytes and queue work. It cannot retrieve the bytes, promote an edition, change an existing job or read its lease token. Readers have no grants on jobs or the embedding cache. This keeps the query path read-only while permitting imports in the same API process. Compromise of that process would still expose both sets of credentials.
+
+Workers claim jobs with short transactions and renew their leases during parsing and embedding. The transaction that publishes the evidence must still own the unexpired lease when it records the outcome. The local queue can repeat work after a crash. A request ID protects admission from duplicate submissions and an input digest lets a retry reuse completed embedding batches.
+
+[Two-edition walkthrough](imports.md) · [Grants and policies](../apps/api/alembic/versions/0004_ingestion.py) · [Concurrency tests](../apps/api/tests/test_ingestion.py)
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.
 - **Database.** The owner runs migrations, the worker publishes, and `citevault_app` can read scoped data. Row-level security follows the parent document down to the file, section, passage and vector. The role order is Employee → Manager → HR & Security. An unset scope returns no rows. The server is trusted to set the transaction context. Possession of database credentials is outside the protection offered by this design.
-- **Replay.** CI uses a fresh database and a public manifest. Export validates each persona's library, source excerpts and coordinates against the checked-in files. A recorded selection has to match its exact question and version filters. The browser has access to every public recording and example PDF.
-- **Input.** The baseline parser targets the numbered Northstar layout. Scans, handwriting and arbitrary external files are outside this parser's contract. Markdown displays as plain text with no link or image loading. The supplier attachment illustrates safe rendering. The generation study counts how often the marker reached the model and whether it appeared in an answer.
+- **Replay.** CI uses a fresh database and a public manifest. The study database denies connections from the intake login. Export validates each persona's library, source excerpts and coordinates against the checked-in files. A recorded selection has to match its exact question and version filters. The browser has access to every public recording and example PDF.
+- **Input.** The benchmark parser targets the numbered Northstar layout. [Local imports](imports.md#choose-a-reader) use separate, time-limited subprocesses. Scans and handwritten notes are outside the extraction contract. Markdown displays as plain text with no link or image loading. The supplier attachment illustrates safe rendering. The generation study counts how often the marker reached the model and whether it appeared in an answer.
 - **External processing.** The optional live endpoint is for isolated developer use. It requires the server flag, an explicit request header, loopback addresses and a local origin when present. Its request budget is process-local. These checks assume a trusted local machine and no public reverse proxy. The persona picker is unsuitable for an internet-facing service. [Provider setup](../data/fixtures/README.md#private-developer-mode)
 
 [Back to CiteVault](../README.md)

@@ -238,3 +238,25 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     await expect(page.getByText("Insufficient evidence")).toBeVisible();
   });
 }
+
+if (!process.env.CITEVAULT_TEST_LIVE) {
+  test("reject a replay when a displayed delta contradicts its two valid rows", async ({
+    page,
+  }) => {
+    await page.route("**/demo/employee.json", async (route) => {
+      const response = await route.fetch();
+      const original = await response.text();
+      const altered = original.replace(
+        /"change"\s*:\s*"-200"/g,
+        '"change":"-201"',
+      );
+      expect(altered).not.toBe(original);
+      await route.fulfill({ response, body: altered });
+    });
+    await page.goto("./");
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByText("Amounts verified")).toHaveCount(0);
+    await expect(page.getByText("$201", { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("highlight")).toHaveCount(0);
+  });
+}

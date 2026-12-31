@@ -109,3 +109,40 @@ test("manager files disappear with a role change", async ({
     page.getByText(/Linden register|Review Cycle Guide/),
   ).toHaveCount(0);
 });
+
+test("filter the vault using only departments visible to the selected persona", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  const nav = page.getByRole(isMobile ? "dialog" : "navigation", {
+    name: isMobile ? "Choose a question or policy" : "Policy navigation",
+  });
+  const filter = nav.getByRole("combobox", { name: "Filter by department" });
+  await filter.selectOption("finance");
+  await expect(
+    nav.getByRole("button", { name: /Business Travel/ }),
+  ).toHaveCount(2);
+  await expect(nav.getByText("Purchase Approvals")).toHaveCount(0);
+  await expect(nav.getByText("Remote Work Policy")).toHaveCount(0);
+  await nav.getByLabel("Show past files").uncheck();
+  await expect(
+    nav.getByRole("button", { name: /Business Travel/ }),
+  ).toHaveCount(1);
+  await filter.selectOption("all");
+  await expect(
+    nav.getByRole("button", { name: /Remote Work Policy/ }),
+  ).toHaveCount(1);
+  if (!process.env.CITEVAULT_TEST_LIVE) {
+    if (isMobile) await page.keyboard.press("Escape");
+    await page.getByLabel("Demo persona").selectOption("hr_security");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(
+      nav.getByRole("button", { name: /Restricted Case Handling/ }),
+    ).toContainText("HR & Security");
+    await expect(nav.getByRole("button", { name: /^Import/ })).toHaveCount(0);
+  }
+});
