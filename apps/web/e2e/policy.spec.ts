@@ -166,13 +166,23 @@ test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
   await page.goto("./");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  const widths = await page.evaluate(() =>
-    [
-      document.documentElement,
-      ...document.querySelectorAll("article, .figures, .answer-body"),
-    ].map((e) => e.scrollWidth - e.clientWidth),
-  );
-  for (const width of widths) expect(width).toBeLessThanOrEqual(1);
+  for (const width of isMobile
+    ? [320, 340, 360, 371, 390]
+    : [1152, 1280, 1440]) {
+    await page.setViewportSize({ width, height: isMobile ? 640 : 720 });
+    const excess = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          "html, .masthead, article, .figures, .answer-body, .question-header",
+        ),
+      ].map((e) => ({
+        name: e.className || e.tagName,
+        pixels: e.scrollWidth - e.clientWidth,
+      })),
+    );
+    for (const { name, pixels } of excess)
+      expect(pixels, name + " at " + width + "px").toBeLessThanOrEqual(1);
+  }
 });
 
 if (process.env.CITEVAULT_TEST_LIVE) {

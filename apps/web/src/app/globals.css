@@ -1062,10 +1062,17 @@ dialog::backdrop {
     padding: 9px 7px;
   }
   .figures {
-    gap: 9px;
+    gap: 2vw;
+  }
+  .dollars {
+    font-size: clamp(28px, 8.7vw, 32px);
+  }
+  .dollars sup {
+    margin-left: 2px;
   }
   .change {
     font-size: 11px;
+    padding-inline: 6px;
   }
   .direction {
     width: 18px;
