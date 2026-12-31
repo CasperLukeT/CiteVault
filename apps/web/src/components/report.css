@@ -270,6 +270,28 @@ html:has(.report[open]) {
 .case-detail {
   padding: clamp(24px, 3vw, 46px);
 }
+.return-list {
+  display: none;
+}
+.case-actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 22px;
+}
+.case-url {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.case-url input {
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  width: 100%;
+  margin-top: 5px;
+}
 .case-meta {
   display: flex;
   flex-wrap: wrap;
@@ -546,6 +568,9 @@ html:has(.report[open]) {
   }
 }
 @media (max-width: 760px) {
+  .detail-anchor {
+    scroll-margin-top: var(--top);
+  }
   .study-body {
     padding: 0 5.2vw;
   }
@@ -646,7 +671,24 @@ html:has(.report[open]) {
     padding: 3px;
   }
   .case-detail {
-    padding: 22px 15px;
+    padding: 6px 15px 22px;
+  }
+  .return-list {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 15px;
+    min-height: 38px;
+    color: var(--deep);
+    font-weight: 530;
+    font-size: 12px;
+  }
+  .case-actions {
+    justify-content: space-between;
+    column-gap: 8px;
+  }
+  .case-actions .jump-outcome {
+    font-size: 12px;
   }
   .case-detail h3 {
     font-size: 26px;

@@ -18,12 +18,13 @@ import {
   FileText,
   GitCompareArrows,
   KeyRound,
-  ListFilter,
+  Search,
   Menu,
   RotateCcw,
   ScanSearch,
   ListChecks,
   ArrowUpRight,
+  ArrowRight,
   UserRound,
   Upload,
   Building2,
@@ -33,6 +34,7 @@ import {
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { zPersona, zDepartment } from "@/lib/generated/zod.gen";
+import { openReport, useReportPosition } from "@/lib/report-navigation";
 import { activity, importsKey, pendingImport, type Job } from "@/lib/imports";
 import {
   ask,
@@ -53,17 +55,15 @@ import { Finding, RemoveEvidence } from "./finding";
 import { Inspector, type Selection } from "./inspector";
 import { SearchForm } from "./search-form";
 import { Brand } from "./brand";
+import { QuickFind } from "./quick-find";
+import { usePanels } from "./panels";
+import type { Destination } from "@/lib/quick-find";
 import { Interrupted, type Progress } from "@/lib/stream";
 
 const Report = dynamic(() => import("./report"), { ssr: false });
 const Retrieval = dynamic(() => import("./retrieval"), { ssr: false });
 const AnswerChecks = dynamic(() => import("./answer-checks"), { ssr: false });
 const Imports = dynamic(() => import("./imports"), { ssr: false });
-
-function subscribeToReport(change: () => void) {
-  window.addEventListener("hashchange", change);
-  return () => window.removeEventListener("hashchange", change);
-}
 
 const narrow = "(max-width: 1000px)";
 function subscribe(change: () => void) {
@@ -215,16 +215,36 @@ function Navigation({
 }
 
 export function Workspace() {
-  const report = useSyncExternalStore(
-    subscribeToReport,
-    () => location.hash.startsWith("#results"),
-    () => false,
-  );
-  const viaWorkspace = useRef(false);
-  const [lastReport, setLastReport] = useState("");
+  const report = useReportPosition();
+  const resultsHref = report?.href ?? "#results";
   const [persona, setPersona] = useState<Persona>("employee");
   const [choice, setChoice] = useState("compare");
   const [menu, setMenu] = useState<HTMLDialogElement | null>(null);
+  const [finding, setFinding] = useState(false);
+  const [keys, setKeys] = useState("Ctrl K");
+  useEffect(() => {
+    if (/Macintosh|iPad|iPhone/.test(navigator.userAgent)) setKeys("⌘ K");
+    if (!menu || report?.visible) return;
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== "k"
+      )
+        return;
+      if (document.querySelector("dialog[open]:not(.quick-find)")) return;
+      event.preventDefault();
+      if (!event.repeat) setFinding((active) => !active);
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [menu, report?.visible]);
+  useEffect(() => {
+    if (report?.visible || !menu) setFinding(false);
+  }, [menu, report?.visible]);
   return (
     <>
       <header className="masthead">
@@ -239,12 +259,34 @@ export function Workspace() {
         <Brand />
         <span className="mast-label">Policy workspace</span>
         <div className="mast-actions">
+          <button
+            className="quick-launch"
+            aria-keyshortcuts="Control+k Meta+k"
+            aria-haspopup="dialog"
+            disabled={!menu}
+            onClick={(event) => {
+              // Some browsers leave a clicked button unfocused. Give the
+              // native dialog a return target before moving into search.
+              event.currentTarget.focus({ preventScroll: true });
+              setFinding(true);
+            }}
+          >
+            <Search size={16} /> <span>Quick find</span> <kbd>{keys}</kbd>
+          </button>
           <a
             className="results-link"
-            href={lastReport || "#results"}
-            onClick={() => {
-              viaWorkspace.current = true;
-              if (!lastReport) setLastReport("#results");
+            href={resultsHref}
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.altKey ||
+                event.shiftKey ||
+                event.button !== 0
+              )
+                return;
+              event.preventDefault();
+              openReport(resultsHref);
             }}
           >
             <ChartNoAxesCombined size={16} /> <span>Results</span>
@@ -270,27 +312,15 @@ export function Workspace() {
           </label>
         </div>
       </header>
-      {(report || lastReport) && (
-        <Report
-          visible={report}
-          onExit={() => {
-            setLastReport(location.hash);
-            if (viaWorkspace.current) {
-              viaWorkspace.current = false;
-              window.history.back();
-            } else {
-              window.location.replace(
-                window.location.pathname + window.location.search + "#",
-              );
-            }
-          }}
-        />
-      )}
+      {report && <Report position={report} />}
       <Session
         key={persona}
         persona={persona}
         selected={choice}
         onSelect={setChoice}
+        changeRole={setPersona}
+        finding={finding && !report?.visible}
+        setFinding={setFinding}
         menu={menu}
         setMenu={setMenu}
       />
@@ -302,6 +332,9 @@ interface SessionProps {
   persona: Persona;
   selected: string;
   onSelect: (slug: string) => void;
+  changeRole: (persona: Persona) => void;
+  finding: boolean;
+  setFinding: (show: boolean) => void;
   menu: HTMLDialogElement | null;
   setMenu: (dialog: HTMLDialogElement | null) => void;
 }
@@ -471,6 +504,9 @@ function Waiting({ progress }: { progress: Progress | undefined }) {
 function Workbench({
   selected,
   onSelect,
+  changeRole,
+  finding,
+  setFinding,
   menu,
   setMenu,
   library,
@@ -488,6 +524,7 @@ function Workbench({
   }>();
   const viewer = useRef<HTMLDialogElement>(null);
   const article = useRef<HTMLElement>(null);
+  const panels = usePanels();
   const isSmall = useSyncExternalStore(
     subscribe,
     () => matchMedia(narrow).matches,
@@ -531,11 +568,11 @@ function Workbench({
     ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(-1);
+  const alternate =
+    library.persona === "hr_security" ? "employee" : "hr_security";
   const focused =
     (selection?.catalog === snapshot ? selection.source : undefined) ??
     (primary ? { doc: primary.source.document, match: primary } : undefined);
-  const sourceKey =
-    focused?.match?.source.passage_id ?? focused?.doc.id ?? "none";
 
   function choose(next: Scenario) {
     menu?.close();
@@ -560,6 +597,26 @@ function Workbench({
     setSelection({ source, catalog: snapshot });
     if (isSmall) expand();
   }
+  function navigate(to: Destination) {
+    switch (to.kind) {
+      case "role":
+        changeRole(to.item);
+        break;
+      case "document": {
+        const match = answer.data?.result.evidence.find(
+          (e) => e.source.document.id === to.item.id,
+        );
+        view(match ? { doc: to.item, match } : { doc: to.item });
+        break;
+      }
+      case "question":
+        choose(to.item);
+        break;
+      case "report":
+        openReport(to.item);
+        break;
+    }
+  }
   function toggle() {
     choose({
       ...active,
@@ -582,8 +639,16 @@ function Workbench({
   );
   const inspector = (
     <Inspector
-      key={sourceKey}
       selection={focused}
+      history={
+        snapshot === catalog
+          ? {
+              documents: library.documents,
+              evidence: answer.data?.result.evidence ?? [],
+              show: (source) => setSelection({ source, catalog: snapshot }),
+            }
+          : undefined
+      }
       close={() => viewer.current?.close()}
       expanded={full}
       onExpand={() => (full ? viewer.current?.close() : expand())}
@@ -591,7 +656,14 @@ function Workbench({
   );
 
   return (
-    <main className="workbench">
+    <main className="workbench" style={panels?.style}>
+      {finding && (
+        <QuickFind
+          library={library}
+          close={() => setFinding(false)}
+          select={navigate}
+        />
+      )}
       {imports?.open && (
         <Imports
           activity={imports}
@@ -602,9 +674,10 @@ function Workbench({
           }}
         />
       )}
-      <nav className="sidebar" aria-label="Policy navigation">
+      <nav className="sidebar" aria-label="Policy navigation" id="policy-vault">
         {nav}
       </nav>
+      {panels?.vault}
       <dialog
         ref={setMenu}
         className="nav-drawer"
@@ -619,11 +692,19 @@ function Workbench({
         </button>
         {nav}
       </dialog>
-      <article className="answer-panel" ref={article}>
+      <article className="answer-panel" id="policy-answer" ref={article}>
         <div className="answer-body" key={active.request.question}>
           <header className="question-header">
-            <button className="mobile-choice" onClick={() => menu?.showModal()}>
-              <ListFilter size={15} /> Questions & policies
+            <button
+              className="mobile-choice"
+              aria-label="Quick find"
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                setFinding(true);
+              }}
+            >
+              <Search size={15} /> Quick find
             </button>
             <span className="eyebrow desktop-crumb">
               {active.request.scope?.mode === "compare"
@@ -679,6 +760,23 @@ function Workbench({
               }
             />
           )}
+          {answer.data && active.slug === "access" && (
+            <div className="explanation role-example">
+              <UserRound size={17} />
+              <div>
+                <p>
+                  Keep this question and change which policies the demo persona
+                  can read.
+                </p>
+                <button
+                  className="text-link"
+                  onClick={() => changeRole(alternate)}
+                >
+                  Try as {people[alternate]} <ArrowRight size={15} />
+                </button>
+              </div>
+            </div>
+          )}
           {!active.external && (
             <RemoveEvidence item={active} onToggle={toggle} />
           )}
@@ -731,6 +829,7 @@ function Workbench({
           </footer>
         )}
       </article>
+      {panels?.answer}
       <aside className="source-panel">{!isSmall && !full && inspector}</aside>
       <dialog
         ref={viewer}

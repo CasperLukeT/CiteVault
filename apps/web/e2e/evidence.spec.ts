@@ -1,0 +1,204 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page, type Locator } from "@playwright/test";
+import { z } from "zod";
+import {
+  zAnswer,
+  zAnswerCase,
+  zAnswerScore,
+  zPassageMatch,
+  zRetryStudy,
+  zPersona,
+  zEvidence,
+  zQuestion,
+} from "@/lib/generated/zod.gen";
+import type { Evidence } from "@/lib/policy";
+
+const scenarios = z
+  .array(z.object({ slug: z.string(), label: z.string(), request: zQuestion }))
+  .parse(JSON.parse(readFileSync("src/data/scenarios.json", "utf8")));
+const studyCases = z.object({
+  answers: z.array(zAnswerCase),
+  citations: z.record(z.string(), zPassageMatch),
+  summary: z.object({ retry: zRetryStudy }),
+  cases: z.array(
+    z.object({
+      id: z.string(),
+      question: z.string(),
+      evidence: z.array(zEvidence),
+    }),
+  ),
+});
+
+const recorded = z.object({
+  persona: zPersona,
+  scenarios: z.record(z.string(), z.object({ result: zAnswer })),
+});
+
+async function checkPassage(root: Page | Locator, source: Evidence["source"]) {
+  const panel = root.getByRole("region", { name: "Source viewer" });
+  const doc = source.document;
+  const pdf = doc.source_type === "pdf";
+  const suffix = pdf ? ".pdf" : ".md";
+  const original = panel.getByRole("link", { name: /Open original/ });
+  await expect(original).toBeVisible();
+  expect(
+    (await original.getAttribute("href"))?.endsWith("/demo/" + doc.id + suffix),
+  ).toBe(true);
+  const passage = panel.getByRole("region", { name: "Cited passage" });
+  await expect(passage).toContainText("§ " + source.section_path.split("~")[0]);
+  if (source.kind === "table_row") {
+    const cells = await passage
+      .locator("dl > div")
+      .evaluateAll((rows) =>
+        rows.map(
+          (row) =>
+            row.querySelector("dt")?.textContent +
+            ": " +
+            row.querySelector("dd")?.textContent,
+        ),
+      );
+    expect(cells.join(" | ")).toEqual(source.content);
+  } else {
+    await expect(passage.locator("p")).toHaveText(source.content);
+  }
+  if (pdf) {
+    await expect(
+      panel.getByLabel(doc.title + ", page " + source.page, { exact: true }),
+    ).toBeVisible();
+    await expect(panel.getByTestId("highlight")).toBeInViewport();
+  } else {
+    await expect(panel.getByTestId("text-highlight")).toHaveText(
+      source.content,
+    );
+    await expect(panel.getByTestId("text-highlight")).toBeInViewport();
+  }
+}
+
+function citedKeys(score: z.output<typeof zAnswerScore>) {
+  return Array.from(
+    score.text.matchAll(/\[(\d+)\]/g),
+    (m) => score.cited[Number(m[1]) - 1],
+  );
+}
+
+if (!process.env.CITEVAULT_TEST_LIVE) {
+  for (const role of zPersona.options) {
+    test(
+      "follow every guided citation as " + role,
+      async ({ page, isMobile }) => {
+        test.setTimeout(90000);
+        const bundle = recorded.parse(
+          await (await page.request.get("./demo/" + role + ".json")).json(),
+        );
+        expect(bundle.persona).toBe(role);
+        await page.goto("./");
+        await expect(page.getByText("Amounts verified")).toBeVisible();
+        if (role !== "employee") {
+          await page.getByLabel("Demo persona").selectOption(role);
+          await expect(page.getByText("Amounts verified")).toBeVisible();
+        }
+        const checked = new Set<string>();
+        for (const item of scenarios) {
+          if (isMobile)
+            await page.getByRole("button", { name: "Open menu" }).click();
+          await page
+            .getByRole("button", { name: item.label, exact: true })
+            .click();
+          for (const partial of item.request.scope?.mode === "compare"
+            ? [false, true]
+            : [false]) {
+            const key = item.slug + (partial ? "-partial" : "");
+            await test.step(key, async () => {
+              if (partial) await page.getByLabel("Remove v1 evidence").check();
+              const sample = bundle.scenarios[key];
+              if (!sample) throw new Error("Missing demonstration " + key);
+              const { result } = sample;
+              const answer = page.getByRole("region", {
+                name: "Policy answer",
+              });
+              await expect(answer).toBeVisible();
+              const cards = answer.locator(".citation");
+              await expect(cards).toHaveCount(result.evidence.length);
+              if (!result.evidence.length) {
+                await expect(
+                  answer.getByText("Insufficient evidence"),
+                ).toBeVisible();
+                await expect(page.getByTestId("highlight")).toHaveCount(0);
+              }
+              for (const [index, entry] of result.evidence.entries()) {
+                await cards.nth(index).click();
+                await checkPassage(page, entry.source);
+                if (isMobile) await page.keyboard.press("Escape");
+              }
+              checked.add(key);
+            });
+          }
+        }
+        expect(checked).toEqual(new Set(Object.keys(bundle.scenarios)));
+      },
+    );
+  }
+
+  test("follow every required passage from the published evaluation", async ({
+    page,
+  }) => {
+    test.setTimeout(150000);
+    const study = studyCases.parse(
+      JSON.parse(readFileSync("../../data/eval/study.json", "utf8")),
+    );
+    const report = page.getByRole("dialog", { name: "Evaluation results" });
+    const proof = page.getByRole("dialog", { name: "Benchmark source" });
+    const checked = new Set<string>();
+    for (const [position, item] of study.cases.entries()) {
+      await test.step(item.id, async () => {
+        await page.goto("./#results/" + item.id);
+        await expect(
+          report.getByRole("heading", { name: item.question, exact: true }),
+        ).toBeVisible();
+        const links = report.locator("button.proof");
+        await expect(links).toHaveCount(item.evidence.length);
+        for (const [index, entry] of item.evidence.entries()) {
+          await links.nth(index).click();
+          await expect(proof).toBeVisible();
+          await checkPassage(proof, entry.source);
+          await page.keyboard.press("Escape");
+          await expect(proof).toHaveCount(0);
+        }
+        const answer = study.answers[position];
+        if (!answer || answer.id !== item.id)
+          throw new Error("Missing case result");
+        const retry = study.summary.retry.trials.find((t) => t.id === item.id);
+        const shown = [
+          answer.answer,
+          ...(answer.answer.outcome !== answer.without_category.outcome
+            ? [answer.without_category]
+            : []),
+          ...(retry?.rewrite.used ? [retry.result] : []),
+          answer.extraction,
+        ].flatMap(citedKeys);
+        const outcome = report.getByRole("region", {
+          name: "Recorded outcome",
+        });
+        await outcome.getByText("Compare with simple extraction").click();
+        const citations = outcome.locator("button.study-ref");
+        await expect(citations).toHaveCount(shown.length);
+        for (const [index, key] of shown.entries()) {
+          const entry = key ? study.citations[key] : undefined;
+          if (!key || !entry) throw new Error("Unresolved citation");
+          const link = citations.nth(index);
+          await expect(link).toHaveAccessibleName(
+            new RegExp(
+              "in " + entry.document.code + " v" + entry.document.version + "$",
+            ),
+          );
+          await link.click();
+          await checkPassage(proof, entry);
+          await page.keyboard.press("Escape");
+          await expect(proof).toHaveCount(0);
+          checked.add(key);
+        }
+      });
+    }
+    expect(checked).toEqual(new Set(Object.keys(study.citations)));
+  });
+}

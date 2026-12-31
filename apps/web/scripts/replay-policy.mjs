@@ -53,5 +53,7 @@ if (
     count++;
   }
   if (!count) throw new Error("No static pages found.");
-  console.log("Set content security policy on %d exported pages.", count);
+  process.stdout.write(
+    "Set content security policy on " + count + " exported pages.\n",
+  );
 }

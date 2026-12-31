@@ -38,8 +38,9 @@ def test_published_case_links_exist_in_both_studies() -> None:
         for link in re.findall(r"\]\(([^ )\n]+)\)", guide.read_text(encoding="utf-8"))
         if link.startswith(PAGE + "#")
     }
-    assert {PAGE + "#results", PAGE + "#results/answers"} <= routes
+    sections = {"results", "results/answers", "results/budget", "results/methods"}
+    assert {PAGE + "#" + section for section in sections} <= routes
     for route in routes:
         fragment = urlsplit(route).fragment
-        if fragment not in {"results", "results/answers"}:
+        if fragment not in sections:
             assert fragment.startswith("results/") and fragment.partition("/")[2] in common, route

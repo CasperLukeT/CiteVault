@@ -378,7 +378,11 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
       .click();
     await expect(page.getByLabel(title + ", page 2")).toBeVisible();
     await expect(page.getByTestId("highlight")).toBeVisible();
-    await expect(page.getByText(/Maximum: USD 300/)).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Cited passage" })
+        .getByText("USD 300", { exact: true }),
+    ).toBeVisible();
     await shot(page, info, "pdf-citation");
     if (isMobile) await page.keyboard.press("Escape");
     await page.getByLabel("Remove v1 evidence").check();

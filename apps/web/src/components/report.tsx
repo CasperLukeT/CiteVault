@@ -9,15 +9,24 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  ArrowUp,
   BookOpen,
   ChevronDown,
   Check,
   ChevronRight,
   FileText,
+  Link2,
   Search,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { people, replay, type Evidence } from "@/lib/policy";
+import {
+  closeReport,
+  reportSections,
+  showSection,
+  type Section,
+  type ReportPosition,
+} from "@/lib/report-navigation";
 import {
   fetchStudy,
   methods,
@@ -257,6 +266,55 @@ function SourceProof({
   );
 }
 
+function CopyCaseLink({ id }: { id: string }) {
+  const [state, setState] = useState<"ready" | "copied" | "manual">("ready");
+  const input = useRef<HTMLInputElement>(null);
+  // The study is public. Do not copy any query string, persona or local server address.
+  const url =
+    "https://casperluket.github.io/CiteVault/#results/" +
+    encodeURIComponent(id);
+  useEffect(() => {
+    if (state === "manual") {
+      input.current?.focus();
+      input.current?.select();
+    }
+    if (state !== "copied") return;
+    const timer = window.setTimeout(() => setState("ready"), 2400);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setState("copied");
+    } catch {
+      setState("manual");
+    }
+  }
+  return state === "manual" ? (
+    <label className="case-url">
+      Copy public link
+      <input
+        ref={input}
+        value={url}
+        readOnly
+        onFocus={(event) => event.target.select()}
+      />
+    </label>
+  ) : (
+    <button className="jump-outcome" onClick={copy} aria-live="polite">
+      {state === "copied" ? (
+        <>
+          <Check size={14} /> Link copied
+        </>
+      ) : (
+        <>
+          <Link2 size={14} /> Copy case link
+        </>
+      )}
+    </button>
+  );
+}
+
 function CaseDetail({
   study,
   item,
@@ -280,19 +338,23 @@ function CaseDetail({
           {item.evidence.length ? "Answer expected" : "Refusal expected"}
         </span>
       </div>
-      <h3>{item.question}</h3>
+      <h3 tabIndex={-1}>{item.question}</h3>
       <p>{inspectCopy(item)}</p>
-      <button
-        className="jump-outcome"
-        onClick={(event) =>
-          event.currentTarget
-            .closest(".case-detail")
-            ?.querySelector(".sample-answer")
-            ?.scrollIntoView({ block: "start" })
-        }
-      >
-        Jump to the answer <ChevronDown size={14} />
-      </button>
+      <div className="case-actions">
+        <button
+          className="jump-outcome"
+          onClick={(event) => {
+            const outcome = event.currentTarget
+              .closest(".case-detail")
+              ?.querySelector<HTMLElement>(".sample-answer");
+            outcome?.focus({ preventScroll: true });
+            outcome?.scrollIntoView({ block: "start" });
+          }}
+        >
+          Jump to the answer <ChevronDown size={14} />
+        </button>
+        <CopyCaseLink id={item.id} />
+      </div>
       <div className="case-controls">
         <strong>First match by method</strong>
         <label>
@@ -347,6 +409,14 @@ function CaseDetail({
   );
 }
 
+function showCase(panel: HTMLElement | null, focus: boolean) {
+  const detail = panel?.querySelector<HTMLElement>(".detail-anchor");
+  if (focus)
+    detail?.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+  const target = matchMedia("(max-width:760px)").matches ? detail : panel;
+  target?.scrollIntoView({ block: "start" });
+}
+
 function Explorer({
   study,
   selected,
@@ -362,6 +432,7 @@ function Explorer({
   const [filter, setFilter] = useState("all");
   const list = useRef<HTMLDivElement>(null);
   const detail = useRef<HTMLDivElement>(null);
+  const previous = useRef(selected.id);
   const matches = study.cases.filter(
     (c) =>
       (filter === "all" || filter === c.category) &&
@@ -370,6 +441,14 @@ function Explorer({
         .includes(search.trim().toLowerCase()),
   );
   useEffect(() => {
+    if (previous.current !== selected.id) {
+      previous.current = selected.id;
+      if (!matches.some((item) => item.id === selected.id)) {
+        setSearch("");
+        setFilter("all");
+        return;
+      }
+    }
     const target = list.current?.querySelector("[aria-pressed=true]");
     if (target && list.current) {
       const area = list.current.getBoundingClientRect();
@@ -379,8 +458,19 @@ function Explorer({
   }, [selected.id, filter, search]);
   function choose(id: string) {
     select(id);
-    if (matchMedia("(max-width:760px)").matches)
-      detail.current?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => {
+      const target = detail.current?.closest<HTMLElement>(".study-zone");
+      if (target) showCase(target, true);
+    });
+  }
+  function showList() {
+    const rail = list.current;
+    if (!rail) return;
+    const active = rail.querySelector<HTMLElement>("[aria-pressed=true]");
+    const target = active ?? rail.closest(".case-rail")?.querySelector("input");
+    target?.focus({ preventScroll: true });
+    rail.closest(".study-zone")?.scrollIntoView({ block: "start" });
+    active?.scrollIntoView({ block: "nearest" });
   }
   return (
     <div className="explorer">
@@ -407,7 +497,10 @@ function Explorer({
               </option>
             ))}
           </select>
-          <span className="numeric">{matches.length}</span>
+          <span className="numeric" role="status">
+            {matches.length}
+            <span className="sr-only"> matching cases</span>
+          </span>
         </div>
         <div className="case-list" ref={list}>
           {matches.map((c) => (
@@ -426,6 +519,9 @@ function Explorer({
         </div>
       </div>
       <div className="detail-anchor" ref={detail}>
+        <button className="return-list" onClick={showList}>
+          <ArrowUp size={14} /> Back to case list
+        </button>
         <CaseDetail
           key={selected.id}
           study={study}
@@ -611,43 +707,55 @@ function Budget({ summary }: { summary: Summary }) {
   );
 }
 
-const tabs = ["Case explorer", "All methods", "Candidate budget", "Answers"];
-function Results({ study }: { study: Study }) {
-  const [selected, setSelected] = useState(
-    () =>
-      study.cases.find((c) => c.id === location.hash.split("/")[1])?.id ??
-      "lost-laptop",
-  );
-  const [tab, setTab] = useState(() =>
-    location.hash === "#results/answers" ? 3 : 0,
-  );
+interface ReportProps {
+  position: ReportPosition;
+}
+
+function Results({ study, position }: ReportProps & { study: Study }) {
+  const { section, sample, href, visible } = position;
   const [generation, setGeneration] = useState(0);
   const [proof, setProof] = useState<Evidence>();
   const viewer = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const current = study.cases.find((c) => c.id === selected) ?? study.cases[0];
+  const visited = useRef("");
+  const requested = study.cases.find((c) => c.id === sample);
+  const current =
+    requested ??
+    study.cases.find((c) => c.id === "lost-laptop") ??
+    study.cases[0];
+
+  function switchTab(next: Section, id = current?.id ?? "lost-laptop") {
+    showSection(next, id);
+    // In-report controls place the reader at the panel or the selected detail.
+    visited.current = location.hash;
+  }
   function select(id: string) {
-    setSelected(id);
-    window.history.replaceState(window.history.state, "", "#results/" + id);
+    switchTab("cases", id);
   }
-  function switchTab(index: number) {
-    setTab(index);
-    window.history.replaceState(
-      window.history.state,
-      "",
-      "#results/" + (index === 3 ? "answers" : selected),
-    );
-  }
-  function explore(id: string) {
-    setTab(0);
-    setGeneration((n) => n + 1);
-    select(id);
+  function showPanel(next: Section) {
+    switchTab(next);
     panel.current?.scrollIntoView({ block: "start" });
   }
+  function explore(id: string) {
+    setGeneration((n) => n + 1);
+    select(id);
+    requestAnimationFrame(() => showCase(panel.current, true));
+  }
   useEffect(() => {
-    if (location.hash.split("/")[1])
-      panel.current?.scrollIntoView({ block: "start" });
-  }, []);
+    viewer.current?.close();
+    if (!visible || href === visited.current) return;
+    const frame = requestAnimationFrame(() => {
+      visited.current = href;
+      if (href === "#results") {
+        panel.current?.closest(".report")?.scrollTo(0, 0);
+      } else if (section === "cases" && requested) {
+        showCase(panel.current, true);
+      } else {
+        panel.current?.scrollIntoView({ block: "start" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [href, visible, requested, section]);
   const { summary } = study;
   if (!current) return <p role="alert">No cases are available.</p>;
   return (
@@ -655,24 +763,26 @@ function Results({ study }: { study: Study }) {
       <StudyLead
         summary={summary}
         explore={explore}
-        answers={() => {
-          switchTab(3);
-          panel.current?.scrollIntoView({ block: "start" });
-        }}
+        answers={() => showPanel("answers")}
       />
       <div className="study-zone" ref={panel}>
         <nav className="study-tabs" aria-label="Report sections">
-          {tabs.map((title, i) => (
+          {reportSections.map(([key, title]) => (
             <button
-              key={title}
-              aria-pressed={tab === i}
-              onClick={() => switchTab(i)}
+              key={key}
+              aria-pressed={section === key}
+              onClick={() => showPanel(key)}
             >
               {title}
             </button>
           ))}
         </nav>
-        <div hidden={tab !== 0}>
+        <div hidden={section !== "cases"}>
+          {!requested && (
+            <p role="status">
+              That case is unavailable. Showing a sample from the study.
+            </p>
+          )}
           <div className="shortlist">
             <span>Try a case</span>
             {featured.map(([id, label]) => (
@@ -693,13 +803,13 @@ function Results({ study }: { study: Study }) {
             }}
           />
         </div>
-        <div hidden={tab !== 1}>
+        <div hidden={section !== "methods"}>
           <Methods summary={summary} />
         </div>
-        <div hidden={tab !== 2}>
+        <div hidden={section !== "budget"}>
           <Budget summary={summary} />
         </div>
-        <div hidden={tab !== 3}>
+        <div hidden={section !== "answers"}>
           <AnswerStudy summary={summary} explore={explore} />
         </div>
       </div>
@@ -744,7 +854,7 @@ function Results({ study }: { study: Study }) {
   );
 }
 
-function StudyLoader() {
+function StudyLoader({ position }: ReportProps) {
   const resource = useQuery({
     queryKey: ["study"],
     queryFn: ({ signal }) => fetchStudy(signal),
@@ -766,16 +876,11 @@ function StudyLoader() {
         Opening the evaluation…
       </div>
     );
-  return <Results study={resource.data} />;
+  return <Results study={resource.data} position={position} />;
 }
 
-export default function Report({
-  visible,
-  onExit,
-}: {
-  visible: boolean;
-  onExit: () => void;
-}) {
+export default function Report({ position }: ReportProps) {
+  const { visible } = position;
   const dialog = useRef<HTMLDialogElement>(null);
   const [client] = useState(() => new QueryClient());
   useEffect(() => {
@@ -792,18 +897,18 @@ export default function Report({
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        onExit();
+        closeReport();
       }}
     >
       <header className="masthead">
         <Brand />
         <span className="mast-label">Evaluation results</span>
-        <button className="back-workspace" onClick={onExit}>
+        <button className="back-workspace" onClick={closeReport}>
           <ArrowLeft size={16} /> Back to workspace
         </button>
       </header>
       <QueryClientProvider client={client}>
-        <StudyLoader />
+        <StudyLoader position={position} />
       </QueryClientProvider>
     </dialog>
   );

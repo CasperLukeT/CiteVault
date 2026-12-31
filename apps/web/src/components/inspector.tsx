@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { MarkdownSource } from "./markdown-source";
+import { TableRow } from "./table-row";
 import {
   effectiveDate,
   fileUrl,
@@ -36,17 +38,72 @@ export interface Selection {
   match?: Evidence;
 }
 
+interface VersionHistory {
+  documents: Policy[];
+  evidence: Evidence[];
+  show: (selection: Selection) => void;
+}
+
 interface Props {
   selection: Selection | undefined;
   close: () => void;
   expanded: boolean;
   onExpand: () => void;
+  history?: VersionHistory | undefined;
 }
 
-export function Inspector({ selection, close, expanded, onExpand }: Props) {
-  const [page, setPage] = useState(selection?.match?.source.page ?? 1);
-  const [zoom, setZoom] = useState(100);
-  const [rotation, setRotation] = useState(0);
+function status(doc: Policy) {
+  return doc.status === "active" ? "Current" : "Superseded";
+}
+
+function EditionMenu({
+  doc,
+  editions,
+  history,
+}: {
+  doc: Policy;
+  editions: Policy[];
+  history: VersionHistory;
+}) {
+  return (
+    <label className={"edition-select " + doc.status}>
+      <span aria-hidden="true">
+        v{doc.version}
+        <span> · </span>
+        {status(doc)}
+      </span>
+      <ChevronDown size={14} />
+      <select
+        aria-label="Policy version"
+        value={doc.id}
+        onChange={(event) => {
+          const target = editions.find(
+            (item) => item.id === event.target.value,
+          );
+          if (!target) return;
+          const match = history.evidence.find(
+            (e) => e.source.document.id === target.id,
+          );
+          history.show(match ? { doc: target, match } : { doc: target });
+        }}
+      >
+        {editions.map((item) => (
+          <option value={item.id} key={item.id}>
+            v{item.version} · {status(item)} · {effectiveDate(item)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function Inspector({
+  selection,
+  close,
+  expanded,
+  onExpand,
+  history,
+}: Props) {
   if (!selection) {
     return (
       <section className="inspector empty">
@@ -57,9 +114,19 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
     );
   }
   const { doc, match } = selection;
-  const markdown = doc.source_type === "markdown";
-  const original = markdown ? "Open original Markdown" : "Open original PDF";
-  const atMatch = page === match?.source.page;
+  const original =
+    doc.source_type === "markdown"
+      ? "Open original Markdown"
+      : "Open original PDF";
+  const editions =
+    history?.documents
+      .filter((item) => item.family === doc.family)
+      .sort((a, b) => b.version - a.version) ?? [];
+  const priorMatch =
+    history?.evidence.find((e) => e.source.document.id === doc.id) ??
+    history?.evidence.find((e) => e.source.document.family === doc.family);
+  const canSwitch =
+    editions.length > 1 && editions.some((item) => item.id === doc.id);
   return (
     <section
       className={"inspector" + (expanded ? " expanded" : "")}
@@ -75,12 +142,19 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
         </button>
         <div className="source-head">
           <h2 title={doc.title + " v" + doc.version}>
-            {doc.title} <span>v{doc.version}</span>
+            {doc.title}
+            {!canSwitch && <span> v{doc.version}</span>}
           </h2>
           <div>
-            {doc.code} <span>·</span> Effective {effectiveDate(doc)}
+            {doc.code} <span>·</span>{" "}
+            <time dateTime={doc.effective_from}>
+              Effective {effectiveDate(doc)}
+            </time>
           </div>
         </div>
+        {history && canSwitch && (
+          <EditionMenu doc={doc} editions={editions} history={history} />
+        )}
         <a
           target="_blank"
           rel="noopener noreferrer"
@@ -101,6 +175,53 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
           </button>
         )}
       </header>
+      <SourcePages
+        key={match?.source.passage_id ?? doc.id}
+        selection={selection}
+        expanded={expanded}
+        onExpand={onExpand}
+      />
+      {!match && priorMatch && history && (
+        <div className="passage-footer">
+          {priorMatch.source.document.id !== doc.id && (
+            <span role="status">This answer does not cite v{doc.version}.</span>
+          )}
+          <button
+            className="text-link"
+            onClick={() =>
+              history.show({
+                doc: priorMatch.source.document,
+                match: priorMatch,
+              })
+            }
+          >
+            <ArrowLeft size={15} />
+            {priorMatch.source.document.id === doc.id
+              ? "Show cited passage"
+              : "Return to cited v" + priorMatch.source.document.version}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Remount page controls and highlights for each source, leaving the version picker focused.
+function SourcePages({
+  selection,
+  expanded,
+  onExpand,
+}: Pick<Props, "expanded" | "onExpand"> & {
+  selection: Selection;
+}) {
+  const { doc, match } = selection;
+  const [page, setPage] = useState(match?.source.page ?? 1);
+  const [zoom, setZoom] = useState(100);
+  const [rotation, setRotation] = useState(0);
+  const markdown = doc.source_type === "markdown";
+  const atMatch = page === match?.source.page;
+  return (
+    <>
       {markdown ? (
         <>
           <div className="pdf-commands">
@@ -221,7 +342,14 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
             <span>§ {match.source.section_path.split("~")[0]}</span>
           </div>
           {atMatch ? (
-            <p>{match.source.content}</p>
+            match.source.kind === "table_row" ? (
+              <TableRow
+                className="passage-values"
+                content={match.source.content}
+              />
+            ) : (
+              <p>{match.source.content}</p>
+            )
           ) : (
             <button
               className="text-link"
@@ -232,6 +360,6 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
           )}
         </div>
       )}
-    </section>
+    </>
   );
 }

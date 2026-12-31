@@ -4,22 +4,24 @@
 
 At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $300** on January 1, 2026. A claim at the old limit would exceed the new cap by **$200 (40% of the old limit)**. This example measures a policy change. No business savings are assumed.
 
-**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Search results](https://casperluket.github.io/CiteVault/#results) · [Answer quality](https://casperluket.github.io/CiteVault/#results/answers) · [Engineering decisions](docs/architecture.md)
+**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Search study](https://casperluket.github.io/CiteVault/#results) · [Answer quality](https://casperluket.github.io/CiteVault/#results/answers) · [Engineering decisions](docs/architecture.md)
 
 [![CiteVault compares the two monthly limits and highlights the current value in its source table.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
 
 ## Try it in 40 seconds
 
 1. Select **$500** and **$300**. Check the highlighted row on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
-2. Select **Remove v1 evidence**. The second amount stands on its own. Both the percentage and the dollar change disappear.
-3. Choose **Restricted case** as Employee, then switch to **HR & Security**. Watch how the answer and source library change.
-4. Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked.
+2. Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked.
+3. Select **Remove v1 evidence**. The current limit stays visible. Both the percentage and the dollar change disappear.
+4. Choose **Restricted case** as Employee, then select **Try as HR & Security**. The same question now has a source.
 
 GitHub Pages replays a fixed set of PostgreSQL searches and recorded Gemini responses. Visitors need no key. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
 
+Use **Quick find** (Ctrl+K or ⌘K) to open a policy by code, such as **HR-104**. Switch versions inside the viewer to check whether the answer cites that edition. On wide screens, drag a divider or focus it and use the arrow keys. Press Enter to reset it.
+
 ## Can search find the evidence?
 
-The [study](https://casperluket.github.io/CiteVault/#results) compares the same questions, roles and editions with a budget of four distinct sections. A matching heading alone can miss the relevant row. The largest gain here came from keeping neighboring passages.
+The [study](https://casperluket.github.io/CiteVault/#results) compares the same questions, roles and editions with a budget of four distinct sections. A matching heading alone can miss the relevant row. The largest gain here came from keeping neighboring passages. Compare [all methods](https://casperluket.github.io/CiteVault/#results/methods) or inspect the [cost of reranking more candidates](https://casperluket.github.io/CiteVault/#results/budget).
 
 <!-- retrieval-study:start -->
 
@@ -123,6 +125,6 @@ make evaluate
 
 The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
 
-From the deployed revision, use `make verify-public` to [check the public files](docs/operations.md#verify-the-published-demo) against the current commit, report and source documents.
+Use [the browser checks](docs/operations.md#check-evidence-in-a-browser) to follow every example and run selected scenarios in Firefox and WebKit. From the deployed revision, use `make verify-public` to [check the public files](docs/operations.md#verify-the-published-demo) against the current commit, report and source documents.
 
 Read the [decision record and trust boundaries](docs/architecture.md), the [row security tests](apps/api/tests/test_row_security.py) and the [browser scenarios](apps/web/e2e/policy.spec.ts). The Northstar Labs handbook is original synthetic material released under the [MIT license](data/seed/LICENSE).

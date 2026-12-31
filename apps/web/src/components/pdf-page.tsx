@@ -87,11 +87,28 @@ export default function PdfPage({ doc, page, rotation, match }: PageProps) {
     const marker = mark.current;
     const parent = marker?.closest(".page-scroll");
     if (!marker || !parent) return;
-    const rect = marker.getBoundingClientRect();
-    const area = parent.getBoundingClientRect();
-    if (rect.top < area.top || rect.bottom > area.bottom) {
-      parent.scrollTop += rect.top - area.top - area.height * 0.42;
+    function reveal(node: HTMLElement, area: Element) {
+      const rect = node.getBoundingClientRect();
+      const box = area.getBoundingClientRect();
+      if (rect.top < box.top || rect.bottom > box.top + area.clientHeight) {
+        area.scrollTop +=
+          rect.top -
+          box.top -
+          Math.max(12, (area.clientHeight - rect.height) * 0.45);
+      }
+      if (rect.left < box.left || rect.right > box.left + area.clientWidth) {
+        area.scrollLeft +=
+          rect.left -
+          box.left -
+          Math.max(12, (area.clientWidth - rect.width) / 2);
+      }
     }
+    // Resizing or zooming changes the marker's display position without repainting the PDF.
+    const observer = new ResizeObserver(() => reveal(marker, parent));
+    observer.observe(parent);
+    observer.observe(marker);
+    reveal(marker, parent);
+    return () => observer.disconnect();
   }, [state]);
 
   return (

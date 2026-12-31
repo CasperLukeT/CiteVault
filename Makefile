@@ -10,7 +10,7 @@ export NEXT_TELEMETRY_DISABLED = 1
 
 .PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api e2e-imports models eval-smoke eval-answers evaluate refresh-study study worker worker-models worker-docling worker-check mcp mcp-example
 
-.PHONY: configure up browse up-layout check-layout-image stop verify-local
+.PHONY: configure up browse up-layout check-layout-image stop verify-local e2e-browsers
 
 configure:
 	python3 scripts/configure.py
@@ -135,6 +135,9 @@ refresh-study: models study
 
 e2e:
 	$(WEB) run test:e2e
+
+e2e-browsers:
+	CITEVAULT_TEST_ENGINES=1 $(WEB) run test:e2e --workers=2 --grep @compat
 
 e2e-api: models
 	# Each browser suite has its own server and the normal per-peer search limit.

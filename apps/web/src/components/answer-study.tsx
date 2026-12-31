@@ -81,7 +81,11 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
   const n = study.summary.generation;
   const changed = row.answer.outcome !== row.without_category.outcome;
   return (
-    <section className="sample-answer" aria-label="Recorded outcome">
+    <section
+      className="sample-answer"
+      aria-label="Recorded outcome"
+      tabIndex={-1}
+    >
       <h4>What reached the reader?</h4>
       <p className="sample-caption">
         Fixed search · hybrid + reranker, full sections. The method controls

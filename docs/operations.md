@@ -48,6 +48,19 @@ The [public inventory](https://casperluket.github.io/CiteVault/build.json) lists
 
 Run `make verify-public` from a checkout of the deployed commit with uv and Python 3.12. This [independent check](../scripts/verify_pages.py) fetches the published index, all three persona bundles, the study and all twelve editions. It compares each file with the public inventory and checks the study and source documents against the checkout. This finds stale or mixed deployments. A manifest on the same origin cannot authenticate the publisher. Use the [deployment history](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) to trace a release.
 
+## Check evidence in a browser
+
+From a development checkout, build the local replay with `make setup db replay`. Run `make e2e` with Playwright Chromium installed. The [citation tests](../apps/web/e2e/evidence.spec.ts) follow every guided answer for each persona, each required passage in the evaluation and the references shown in the answer comparisons. They compare the edition, original file link, selected page and visible text with the recorded evidence.
+
+To check compatibility, install two additional browser engines and run the shorter suite.
+
+```sh
+pnpm --dir apps/web exec playwright install --with-deps firefox webkit
+make e2e-browsers
+```
+
+These scenarios check focus return, persona changes, policy history, rotated highlights, the results dialog and script restrictions. Mobile checks use a simulated touch viewport. They cannot establish compatibility with every physical device.
+
 ## Limits
 
 | Control | Default | Scope |

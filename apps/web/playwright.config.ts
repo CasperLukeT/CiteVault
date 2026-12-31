@@ -4,6 +4,12 @@ const prefix = process.env.CITEVAULT_BASE_PATH ?? "";
 const target = process.env.CITEVAULT_TEST_URL;
 const local = process.env.CITEVAULT_TEST_LIVE === "1";
 const imports = process.env.CITEVAULT_TEST_IMPORTS === "1";
+const compatibility = process.env.CITEVAULT_TEST_ENGINES === "1";
+const phone = {
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+};
 const url =
   target ??
   (local ? "http://127.0.0.1:3000/" : "http://127.0.0.1:4173" + prefix + "/");
@@ -26,17 +32,28 @@ export default defineConfig({
     screenshot: "only-on-failure",
     reducedMotion: "reduce",
   },
-  projects: [
-    { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
-    {
-      name: "mobile",
-      use: {
-        viewport: { width: 390, height: 844 },
-        isMobile: true,
-        hasTouch: true,
-      },
-    },
-  ],
+  projects: compatibility
+    ? [
+        {
+          name: "firefox",
+          use: {
+            browserName: "firefox",
+            viewport: { width: 1366, height: 768 },
+          },
+        },
+        {
+          name: "webkit",
+          use: {
+            browserName: "webkit",
+            viewport: { width: 1280, height: 800 },
+          },
+        },
+        { name: "webkit-phone", use: { browserName: "webkit", ...phone } },
+      ]
+    : [
+        { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
+        { name: "mobile", use: phone },
+      ],
   webServer: target
     ? []
     : local

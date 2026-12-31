@@ -6,6 +6,25 @@ const report = parseStudy(
   JSON.parse(readFileSync("../../data/eval/study.json", "utf8")),
 );
 describe("published answer experiment", () => {
+  it("keeps every published case address unique and separate from report sections", () => {
+    const first = report.cases[0];
+    if (!first) throw new Error("Missing first case");
+    for (const id of [
+      "answers",
+      "methods",
+      "cases",
+      "budget",
+      "case/one",
+      "a#b",
+      first.id,
+    ]) {
+      const copy = structuredClone(report);
+      const item = copy.cases[1];
+      if (!item) throw new Error("Missing test case");
+      item.id = id;
+      expect(() => parseStudy(copy)).toThrow(/unique case link/);
+    }
+  });
   it("rejects orphaned citations in a comparison method", () => {
     const edited = structuredClone(report);
     edited.citations = {};

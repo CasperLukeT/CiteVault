@@ -15,6 +15,7 @@ import {
   type Evidence,
   type Scenario,
 } from "@/lib/policy";
+import { TableRow } from "./table-row";
 
 interface Props {
   item: Scenario;
@@ -137,27 +138,16 @@ export function Finding({ item, result, focusId, onFocus }: Props) {
             </div>
           )}
           {before && !before.amount && before.source.kind === "table_row" ? (
-            <dl className="key-values">
-              {before.source.content.split(" | ").map((cell) => {
-                const divider = cell.indexOf(": ");
-                return (
-                  <div key={cell}>
-                    <dt>{cell.slice(0, divider)}</dt>
-                    <dd>{cell.slice(divider + 2)}</dd>
-                  </div>
-                );
-              })}
-            </dl>
+            <TableRow className="key-values" content={before.source.content} />
           ) : (
             <p className="verdict">{result.answer.replace(/ \[\d+\]/g, "")}</p>
           )}
-          {status === "abstained" && (
+          {status === "abstained" && item.slug !== "access" && (
             <div className="explanation">
               <Info size={16} />
               <p>
-                {item.slug === "access"
-                  ? "Try this same question as HR & Security to see how the available evidence changes."
-                  : "A policy owner would need to confirm this. No answer was inferred from unrelated sections."}
+                A policy owner would need to confirm this. No answer was
+                inferred from unrelated sections.
               </p>
             </div>
           )}

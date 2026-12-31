@@ -7,6 +7,7 @@ import {
   zAnswerCase,
 } from "./generated/zod.gen";
 import { basePath } from "./policy";
+import { validCaseId } from "./report-navigation";
 
 const firstPassage = z.object({
   title: z.string(),
@@ -108,6 +109,13 @@ export function methodKey(key: string, expand: boolean) {
 
 export function parseStudy(payload: unknown): Study {
   const data = study.parse(payload);
+  const keys = new Set(data.cases.map((item) => item.id));
+  if (
+    keys.size !== data.cases.length ||
+    [...keys].some((id) => !validCaseId(id))
+  ) {
+    throw new Error("Every question needs a unique case link.");
+  }
   validateAnswers(data);
   const scores = [
     ...data.answers.flatMap((row) => [

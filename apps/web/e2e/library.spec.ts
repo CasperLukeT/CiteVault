@@ -18,7 +18,11 @@ test("trace the increase in the nightly hotel cap", async ({
     .getByRole("button", { name: "Show citation 1 for version 1" })
     .click();
   await expect(page.getByTestId("highlight")).toBeVisible();
-  await expect(page.getByText(/Maximum: USD 180/)).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Cited passage" })
+      .getByText("USD 180", { exact: true }),
+  ).toBeVisible();
 });
 
 test("read the incident matrix on a page stored with a 90 degree rotation", async ({
@@ -27,8 +31,16 @@ test("read the incident matrix on a page stored with a 90 degree rotation", asyn
 }, testInfo) => {
   await page.goto("./");
   await open(page, isMobile, "IT response time");
-  await expect(page.getByText("45 minutes", { exact: true })).toBeVisible();
-  await expect(page.getByText("8 hours", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Policy answer" })
+      .getByText("45 minutes", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Policy answer" })
+      .getByText("8 hours", { exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: /Service Desk Handbook v1.*Priority matrix/ })
     .click();

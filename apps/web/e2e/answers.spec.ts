@@ -73,7 +73,11 @@ test("compare answer controls, inspect a refusal and a retry", async ({
       .getByRole("button", { name: "Open reference 1 in HR-104 v2" })
       .click();
     const proof = page.getByRole("dialog", { name: "Benchmark source" });
-    await expect(proof.getByText(/Maximum: USD 300/)).toBeVisible();
+    await expect(
+      proof
+        .getByRole("region", { name: "Cited passage" })
+        .getByText("USD 300", { exact: true }),
+    ).toBeVisible();
     await expect(proof.getByTestId("highlight")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(proof).toHaveCount(0);

@@ -27,6 +27,46 @@ if (local) {
   });
 }
 
+test(
+  "keep the sealed-case question when switching demo views from its answer",
+  { tag: "@compat" },
+  async ({ page, isMobile }, info) => {
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("button", { name: "Restricted case" }).click();
+    const role = page.getByLabel("Demo persona");
+    const question = page.getByRole("heading", {
+      name: /escalation deadline for a sealed case/,
+    });
+    await expect(page.getByText("Insufficient evidence")).toBeVisible();
+    await expect(role).toHaveValue("employee");
+    await expect(question).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(
+      /Juniper|Restricted Case Handling/,
+    );
+    const retry = page.getByRole("button", { name: "Try as HR & Security" });
+    await expect(retry).toBeInViewport();
+    await page.screenshot({ path: info.outputPath("employee-case.png") });
+    await retry.click();
+    await expect(role).toHaveValue("hr_security");
+    await expect(question).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Policy answer" }),
+    ).toContainText("Juniper desk");
+    if (!isMobile) await expect(page.getByTestId("highlight")).toBeInViewport();
+    await page.screenshot({ path: info.outputPath("hr-case.png") });
+    await page.getByRole("button", { name: "Try as Employee" }).click();
+    await expect(role).toHaveValue("employee");
+    await expect(question).toBeVisible();
+    await expect(page.getByText("Insufficient evidence")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(
+      /Juniper|Restricted Case Handling/,
+    );
+    await expect(page.getByTestId("highlight")).toHaveCount(0);
+  },
+);
+
 test("discard a delayed HR response after a switch to Employee", async ({
   page,
   isMobile,
