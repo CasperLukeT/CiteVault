@@ -13,6 +13,7 @@ from citevault.domain.search import (
     PassageMatch,
     Question,
 )
+from citevault.rag.edition_scope import EDITION, scope_conflict
 from citevault.rag.guardrails import mentions_instructions
 
 _AMOUNT = re.compile(
@@ -32,7 +33,6 @@ _LIMIT_TERMS = frozenset(
 _SHORT_WORDS = frozenset(
     "a an and are as at be by can did do for get has how i in is it me my of on or our the to us was we you".split()
 )
-_EDITION = re.compile(r"\b(?:v|version\s*)(\d+)\b", re.IGNORECASE)
 
 
 def amount_in(match: PassageMatch) -> Amount | None:
@@ -58,7 +58,7 @@ def _terms(text: str) -> set[str]:
 
 def expense_matches(question: str, match: PassageMatch) -> bool:
     # Short qualifiers such as "car" or "tax" are meaningful in an expense request.
-    words = set(re.findall(r"[^\W_]+", _EDITION.sub(" ", question).casefold()))
+    words = set(re.findall(r"[^\W_]+", EDITION.sub(" ", question).casefold()))
     terms = words - _SHORT_WORDS - _COMMON
     amount = amount_in(match)
     if amount is None:
@@ -86,7 +86,7 @@ def _relevant(question: str, match: PassageMatch) -> bool:
         return False
     if amount_in(match) is not None:
         return expense_matches(question, match)
-    terms = _terms(_EDITION.sub(" ", question))
+    terms = _terms(EDITION.sub(" ", question))
     overlap = terms & _words(match.content + " " + match.heading)
     return len(overlap) >= 2 and len(overlap) * 3 >= len(terms) * 2
 
@@ -122,13 +122,9 @@ def describe(evidence: Evidence) -> str:
 
 def answer_from(question: Question, candidates: Sequence[Sequence[PassageMatch]]) -> Answer:
     selected: list[Evidence] = []
-    cited_versions = {int(v) for v in _EDITION.findall(question.question)}
-    if cited_versions and not cited_versions.issubset(question.versions):
-        return Answer(
-            status="abstained",
-            answer="The question mentions an edition outside the selected scope. Choose the edition or comparison first.",
-            evidence=(),
-        )
+    conflict = scope_conflict(question, (p.document for branch in candidates for p in branch))
+    if conflict:
+        return Answer(status="abstained", answer=conflict, evidence=())
     expects_amount = any(
         amount_in(hit) is not None and _relevant(question.question, hit)
         for ranking in candidates

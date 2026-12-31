@@ -143,6 +143,16 @@ In the local workspace, each comparison keeps both selected file IDs while a que
 
 [Selected context](../apps/api/tests/test_export.py) · [Calculation tests](../apps/web/src/lib/allowance.test.ts) · [PDF coordinates](../apps/web/e2e/expense.spec.ts) · [Publication with an open estimate](../apps/web/e2e/publication.spec.ts)
 
+## 014 · Check which edition the question requires
+
+“What was the previous monthly remote-work allowance?” can bring back a perfectly legible $300 row from the current policy. Verifying the currency and figure alone would give the reader the wrong limit. CiteVault asks the reader to choose an earlier edition. A question about how the amount changed requires a pair.
+
+The [edition checks](../apps/api/src/citevault/rag/edition_scope.py) catch explicit version numbers outside the selection and common English references to past, present and changed rules. With external processing enabled, the server checks the visible edition status for relative questions before reserving a request or sharing text. Both extraction and prompt preparation check the retrieved documents. **Reuse question** restores the text and focuses the edition picker. It clears permission to send that question to the model.
+
+The reader still chooses the exact files. “Previous” can refer to any selected superseded edition in a longer history. The checks can miss unusual wording and do not resolve arbitrary dates in free text. Only the [guided purchase calculation](#013--use-the-purchase-date-only-when-the-policy-says-to) applies a reviewed date rule.
+
+[Matching and conflicting scopes](../apps/api/tests/test_edition_scope.py) · [Provider admission](../apps/api/tests/test_live.py) · [Correction in the browser](../apps/web/e2e/policy.spec.ts)
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.

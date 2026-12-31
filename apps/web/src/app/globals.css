@@ -825,13 +825,28 @@ h1 {
   padding-inline: 8px;
   border-radius: 6px;
 }
-.ask > div {
+.correct-scope {
+  justify-content: space-between;
+  min-height: 36px;
+  border-top: 1px solid var(--rule);
+  padding-top: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.correct-scope .text-link {
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.question-input {
   border: 1px solid #d7dcd5;
   border-radius: 9px;
   gap: 8px;
   padding: 7px 8px 7px 15px;
 }
-.ask > div:focus-within {
+.question-input:focus-within {
   border-color: var(--accent);
 }
 .ask input {
@@ -882,7 +897,7 @@ h1 {
 .pending-answer p {
   margin: 8px 0 0;
 }
-.ask button {
+.ask button[type="submit"] {
   display: grid;
   place-items: center;
   background: var(--accent);

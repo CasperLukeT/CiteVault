@@ -8,10 +8,10 @@ from citevault.domain.assistance import Gate, RunInfo
 from citevault.domain.events import RewriteInfo, SearchTrace
 from citevault.domain.generation import Rewrite
 from citevault.domain.search import Answer, Question
-from citevault.rag.guardrails import assess, best, mentions_instructions, scope_conflict, signals
+from citevault.rag.edition_scope import EDITION, scope_conflict
+from citevault.rag.guardrails import assess, best, mentions_instructions, signals
 
 _NUMBERS = re.compile(r"\d+(?:[.,:]\d+)*")
-_EDITION = re.compile(r"\b(?:v|version\s*)(\d+)\b", re.I)
 
 
 def eligible(question: Question, trace: SearchTrace, extraction: Answer) -> bool:
@@ -37,7 +37,7 @@ def revised(question: Question, text: str) -> Question | None:
     if (
         phrase.casefold() == original.casefold()
         or _NUMBERS.findall(phrase) != _NUMBERS.findall(original)
-        or _EDITION.findall(phrase) != _EDITION.findall(original)
+        or EDITION.findall(phrase) != EDITION.findall(original)
         or mentions_instructions(phrase)
         or scope_conflict(revised)
         or re.search(r"https?://|[<>{}\n\r]", phrase, re.I)

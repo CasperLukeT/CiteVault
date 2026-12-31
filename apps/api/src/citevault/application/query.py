@@ -31,9 +31,10 @@ from citevault.domain.events import (
 from citevault.domain.generation import Generator
 from citevault.domain.policy import Persona
 from citevault.domain.search import Question
+from citevault.rag.edition_scope import scope_conflict
 from citevault.rag.evidence import answer_from
 from citevault.rag.fusion import CANDIDATES
-from citevault.rag.guardrails import mentions_instructions, scope_conflict
+from citevault.rag.guardrails import mentions_instructions
 from citevault.rag.inspection import rank_editions
 from citevault.rag.prompts import replay_key, rewrite_prompt
 from citevault.rag.ranking import SECTION_BUDGET, CrossEncoder

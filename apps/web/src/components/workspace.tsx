@@ -584,6 +584,7 @@ function Workbench({
     ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(-1);
+  const scopeConflict = answer.data?.review?.gate === "conflict";
   const latest =
     snapshot === catalog
       ? newerPolicy(library.documents, active.request.scope)
@@ -787,6 +788,7 @@ function Workbench({
             />
           ) : answer.data ? (
             <Finding
+              scopeConflict={scopeConflict}
               result={answer.data.result}
               focusId={focused?.match?.source.passage_id}
               action={allowances && <PurchaseCheck rules={allowances} />}
@@ -822,14 +824,17 @@ function Workbench({
           )}
           {answer.data && (
             <div className="answer-inspect">
-              <button
-                className="inspect-link"
-                aria-haspopup="dialog"
-                onClick={focusTrigger(() => setInspect(true))}
-              >
-                <ScanSearch size={16} /> Retrieval X-Ray{" "}
-                <ArrowUpRight size={14} />
-              </button>
+              {(!scopeConflict ||
+                answer.data.trace.ranking.some((r) => r.passages.length)) && (
+                <button
+                  className="inspect-link"
+                  aria-haspopup="dialog"
+                  onClick={focusTrigger(() => setInspect(true))}
+                >
+                  <ScanSearch size={16} /> Retrieval X-Ray{" "}
+                  <ArrowUpRight size={14} />
+                </button>
+              )}
               {answer.data.review && (
                 <button
                   className="inspect-link"
@@ -862,6 +867,7 @@ function Workbench({
         </div>
         {!replay && (
           <SearchForm
+            recover={scopeConflict ? active.request.question : undefined}
             documents={library.documents}
             catalog={catalog}
             choose={choose}

@@ -220,6 +220,37 @@ def test_rewrite_cannot_change_edition_numbers_or_inject_instructions(new: str) 
 
 
 @pytest.mark.integration
+async def test_edition_conflicts_cost_no_credit_and_send_no_text(
+    web: tuple[AsyncClient, FakeModel],
+) -> None:
+    client, model = web
+    past = "What was the previous monthly remote-work allowance?"
+    for version, question in [(None, past), (2, past), (1, CURRENT.question)]:
+        scope = (
+            {"mode": "current"}
+            if version is None
+            else {"mode": "version", "family": "remote-work", "version": version}
+        )
+        payload = {"question": question, "scope": scope}
+        local = await client.post("query", json=payload)
+        assert local.status_code == 200 and local.json()["status"] == "abstained"
+        stream = await client.post(LIVE, json=payload, headers=CONSENT)
+        assert stream.status_code == 200
+        frames = [
+            json.loads(line[6:]) for line in stream.text.splitlines() if line.startswith("data: ")
+        ]
+        assert not {"token", "sources"} & {frame["type"] for frame in frames}
+        assert frames[-2]["result"] == local.json()
+        assert frames[-2]["review"]["gate"] == "conflict"
+    assert not model.inputs and not model.prompts
+    # Both slots are still available to the matching question.
+    for _ in range(2):
+        response = await client.post(LIVE, json=CURRENT.model_dump(mode="json"), headers=CONSENT)
+        assert response.status_code == 200
+    assert len(model.inputs) == len(model.prompts) == 2
+
+
+@pytest.mark.integration
 async def test_last_slot_is_shared_and_blocked_questions_consume_no_credits(
     web: tuple[AsyncClient, FakeModel],
 ) -> None:

@@ -97,6 +97,8 @@ make up
 
 Open the [local workspace](http://127.0.0.1:3000/). Ask “How much is the ergonomic equipment limit?” Change the edition above the input to check the previous amount. Choose **HR & Security** to [publish a new policy](docs/imports.md) and see what changes for a manager.
 
+To test [how CiteVault handles an edition mismatch](docs/architecture.md#014--check-which-edition-the-question-requires), select **All current policies** and ask “What was the previous monthly remote-work allowance?” When prompted to choose an earlier edition, click **Reuse question**, select **Remote Work Policy · v1** and submit again to see the $500 row.
+
 The first build downloads the dependencies and pinned [reranker](docs/architecture.md#005--compare-the-cost-of-reranking). It generates local credentials, migrates PostgreSQL and seeds the handbook. All Compose modes run without a provider key. `make stop` keeps the data. Keep the generated `.env` with its volume.
 
 | Command | What you can try |

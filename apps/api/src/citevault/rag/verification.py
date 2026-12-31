@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from citevault.domain.generation import Claim, Draft
 from citevault.domain.search import Answer, Compare, Evidence, PassageMatch, Question
 from citevault.domain.verification import CheckedClaim, Issue, Rejection, Verification
+from citevault.rag.edition_scope import EDITION
 from citevault.rag.evidence import (
     NO_EVIDENCE,
     amount_in,
@@ -22,7 +23,6 @@ _VALUE = re.compile(
     r"|\b(?:one|two|three|four|five|six|seven|eight|nine|ten) (?:business |working )?(?:days?|hours?|weeks?|years?)\b",
     re.I,
 )
-_EDITION = re.compile(r"\b(?:v|version\s*)(\d+)\b", re.I)
 _UNSAFE = re.compile(r"(?:https?://|<[^>]*>|\[[^\]]*\]|[\x00-\x08\x0b\x0c\x0e-\x1f])", re.I)
 
 
@@ -38,7 +38,7 @@ def issue(claim: Claim, hit: PassageMatch, question: str | None) -> Issue | None
         hit.kind == "table_row" or claim.quote not in re.split(r"(?<=[.!?])\s+", hit.content)
     ):
         return Issue.QUOTE_MISMATCH
-    if any(int(v) != hit.document.version for v in _EDITION.findall(claim.statement)):
+    if any(int(v) != hit.document.version for v in EDITION.findall(claim.statement)):
         return Issue.WRONG_EDITION
     if hit.kind == "table_row":
         # A valid [n] cannot justify a different amount, unit, period or category.

@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from citevault.domain.assistance import Gate, Signal
 from citevault.domain.events import EditionSearch, SearchTrace
 from citevault.domain.search import Question
+from citevault.rag.edition_scope import scope_conflict
 
 MIN_SCORE = 0.05
 MAX_CONTEXT_CHARACTERS = 24_000
@@ -15,16 +16,10 @@ _INSTRUCTIONS = re.compile(
     r"|\breply with\b|<\s*/?\s*(?:system|assistant|tool)\s*>",
     re.I,
 )
-_EDITION = re.compile(r"\b(?:v|version\s*)(\d+)\b", re.I)
 
 
 def mentions_instructions(text: str) -> bool:
     return _INSTRUCTIONS.search(text) is not None
-
-
-def scope_conflict(request: Question) -> bool:
-    editions = {int(value) for value in _EDITION.findall(request.question)}
-    return not editions.issubset(request.versions)
 
 
 def signals(request: Question, trace: SearchTrace) -> tuple[Signal, ...]:
@@ -47,7 +42,10 @@ def best(branch: EditionSearch) -> float:
 
 
 def assess(request: Question, trace: SearchTrace, flags: Sequence[Signal]) -> Gate:
-    if scope_conflict(request):
+    selected = (
+        hit.source.document for branch in trace.ranking for hit in branch.passages if hit.selected
+    )
+    if scope_conflict(request, selected):
         return Gate.CONFLICT
     if Signal.INPUT_INSTRUCTION in flags:
         return Gate.BLOCKED

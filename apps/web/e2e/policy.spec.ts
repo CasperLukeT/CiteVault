@@ -204,6 +204,66 @@ test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
 });
 
 if (process.env.CITEVAULT_TEST_LIVE) {
+  test("correct a conflicting edition without retyping the question", async ({
+    page,
+  }, info) => {
+    await page.goto("./");
+    const input = page.getByRole("textbox", { name: "Ask about a policy" });
+    const picker = page.getByRole("combobox", { name: "Search scope" });
+    const answer = page.getByRole("region", { name: "Policy answer" });
+    const reuse = page.getByRole("button", { name: "Reuse question" });
+    const correct = async (
+      question: string,
+      edition: string,
+      result: string,
+    ) => {
+      await input.fill(question);
+      await input.press("Enter");
+      await expect(answer).toContainText("Check the selected editions");
+      await expect(answer).toContainText("Search scope");
+      await expect(answer.getByRole("button")).toHaveCount(0);
+      await expect(answer).not.toContainText(/policy owner|USD/);
+      await expect(reuse).toBeInViewport();
+      if (edition.endsWith("v1")) {
+        await expect(
+          page.getByRole("button", { name: "Retrieval X-Ray" }),
+        ).toHaveCount(0);
+        await expect(
+          page.getByText("Search scope", { exact: true }),
+        ).toBeInViewport();
+        await page.screenshot({
+          path: info.outputPath("edition-conflict.png"),
+        });
+        await input.fill("Another question");
+        await expect(reuse).toHaveCount(0);
+        await input.clear();
+      }
+      await reuse.click();
+      await expect(picker).toBeFocused();
+      await expect(input).toHaveValue(question);
+      await picker.selectOption({ label: edition });
+      await input.press("Enter");
+      await expect(answer).toContainText(result);
+      await expect(answer).toContainText("Amounts verified");
+      await expect(reuse).toHaveCount(0);
+    };
+    await correct(
+      "What was the previous monthly remote-work allowance?",
+      "Remote Work Policy · v1",
+      "USD 500",
+    );
+    await correct(
+      "What is the current monthly remote-work allowance?",
+      "Remote Work Policy · v2 (current)",
+      "USD 300",
+    );
+    await correct(
+      "How did the remote work allowance change?",
+      "Remote Work Policy · v1 vs v2",
+      "40%",
+    );
+  });
+
   test("search the current library, a named edition and a comparison", async ({
     page,
     isMobile,

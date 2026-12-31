@@ -34,7 +34,8 @@ from citevault.domain.ingestion import ImportStatus
 from citevault.domain.policy import Department, Persona, SourceType
 from citevault.domain.search import Answer, Document, Question
 from citevault.evaluation.summary import AnswerCase, StudySummary, latest, published_answers
-from citevault.rag.guardrails import mentions_instructions, scope_conflict
+from citevault.rag.edition_scope import needs_status, scope_conflict
+from citevault.rag.guardrails import mentions_instructions
 
 
 def create_app(
@@ -84,6 +85,17 @@ def create_app(
             yield
             provider = None
 
+    async def can_send(payload: Question, role: Persona) -> bool:
+        if mentions_instructions(payload.question) or scope_conflict(payload):
+            return False
+        if not needs_status(payload):
+            return True
+        # Reject a known conflict before spending a live slot or sending the question.
+        # The answer and generation gates check the actual retrieval snapshot again.
+        async with read_scope(engine, role, history=True) as conn:
+            visible = await documents(conn, payload.scope.family)
+        return scope_conflict(payload, visible) is None
+
     async def begin_stream(
         request: Request, response: Response, payload: Question, role: persona, live: bool = False
     ) -> StreamRequest:
@@ -91,7 +103,7 @@ def create_app(
         trace = QueryTrace(role, "stream", payload.scope.mode)
         if live:
             require_opt_in(request, provider is not None)
-            if mentions_instructions(payload.question) or scope_conflict(payload):
+            if not await can_send(payload, role):
                 live = False
             else:
                 await admit_live(audit_db, trace, config.live_query_limit)

@@ -21,6 +21,7 @@ import { TableRow } from "./table-row";
 
 interface Props {
   item: Scenario;
+  scopeConflict: boolean;
   action?: ReactNode;
   result: Answer;
   focusId: string | undefined;
@@ -43,7 +44,14 @@ const labels = {
   abstained: "Insufficient evidence",
 };
 
-export function Finding({ item, result, focusId, onFocus, action }: Props) {
+export function Finding({
+  item,
+  result,
+  focusId,
+  onFocus,
+  action,
+  scopeConflict,
+}: Props) {
   const { status, evidence, difference } = result;
   const [before, after] = evidence;
   const delta = Number(difference?.change);
@@ -84,7 +92,7 @@ export function Finding({ item, result, focusId, onFocus, action }: Props) {
           ) : (
             <CircleDashed size={15} />
           )}
-          {labels[status]}
+          {scopeConflict ? "Check the selected editions" : labels[status]}
         </span>
         {evidence.length > 0 && (
           <span className="count">
@@ -145,15 +153,17 @@ export function Finding({ item, result, focusId, onFocus, action }: Props) {
           ) : (
             <p className="verdict">{result.answer.replace(/ \[\d+\]/g, "")}</p>
           )}
-          {status === "abstained" && item.slug !== "access" && (
-            <div className="explanation">
-              <Info size={16} />
-              <p>
-                A policy owner would need to confirm this. No answer was
-                inferred from unrelated sections.
-              </p>
-            </div>
-          )}
+          {status === "abstained" &&
+            !scopeConflict &&
+            item.slug !== "access" && (
+              <div className="explanation">
+                <Info size={16} />
+                <p>
+                  A policy owner would need to confirm this. No answer was
+                  inferred from unrelated sections.
+                </p>
+              </div>
+            )}
         </>
       )}
 

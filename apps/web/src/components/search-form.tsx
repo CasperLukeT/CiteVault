@@ -1,5 +1,5 @@
-import { ArrowUp, ChevronDown, Layers } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowUp, ChevronDown, Layers, RotateCcw } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import type { Policy, Scenario } from "@/lib/policy";
 import {
   current,
@@ -13,12 +13,15 @@ export function SearchForm({
   catalog,
   choose,
   live,
+  recover,
 }: {
   documents: Policy[];
   catalog: string;
   choose: (value: Scenario) => void;
   live?: boolean | undefined;
+  recover: string | undefined;
 }) {
+  const picker = useRef<HTMLSelectElement>(null);
   const [input, setInput] = useState("");
   const [selection, setSelection] = useState<ScopeSelection>(current);
   const [permission, setPermission] = useState<string>();
@@ -58,12 +61,31 @@ export function SearchForm({
         setPermission(undefined);
       }}
     >
+      {recover && (
+        <div className="correct-scope">
+          <strong>Search scope</strong>
+          {!input && (
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => {
+                setInput(recover);
+                setPermission(undefined);
+                picker.current?.focus();
+              }}
+            >
+              <RotateCcw size={14} /> Reuse question
+            </button>
+          )}
+        </div>
+      )}
       <section className="search-scopes" aria-label="Choose editions">
         <label className="scope-picker">
           <Layers size={14} />
           <span>{label ?? "Choose a policy"}</span>
           <ChevronDown size={13} />
           <select
+            ref={picker}
             aria-label="Search scope"
             value={target?.key ?? ""}
             onChange={(event) => {
@@ -124,7 +146,7 @@ export function SearchForm({
           </span>
         </label>
       )}
-      <div>
+      <div className="question-input">
         <input
           value={input}
           onChange={(event) => setInput(event.target.value)}

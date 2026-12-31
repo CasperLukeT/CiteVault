@@ -20,7 +20,8 @@ const gates = {
   ready: "The selected sections met the search threshold.",
   blocked:
     "The question included an instruction that could interfere with checking policy evidence.",
-  conflict: "The question mentions an edition outside the selected scope.",
+  conflict:
+    "The selected editions do not match the question. No answer was generated.",
   too_long: "The evidence exceeded the input budget.",
 };
 
