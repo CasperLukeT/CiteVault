@@ -13,7 +13,7 @@ from citevault.application.generation import (
     recorded_completion,
     stream_completion,
 )
-from citevault.domain.assistance import Gate, Review, RunInfo
+from citevault.domain.assistance import EvidenceRule, Gate, Review, RunInfo
 from citevault.domain.events import (
     Event,
     SearchTrace,
@@ -27,6 +27,7 @@ from citevault.domain.search import Answer, Question
 from citevault.domain.verification import Verification
 from citevault.rag.evidence import NO_EVIDENCE
 from citevault.rag.incremental import Preview
+from citevault.rag.policy_evidence import resolve, unsupported_allowance
 from citevault.rag.prompts import Preparation, key_for_prompt, prepare, replay_key
 from citevault.rag.verification import verify
 
@@ -65,12 +66,47 @@ def select_result(
     return VerificationEvent(result=result, review=review)
 
 
+def with_policy_evidence(
+    request: Question, trace: SearchTrace, decision: VerificationEvent
+) -> VerificationEvent:
+    review = decision.review
+    if review is None or review.gate not in {Gate.READY, Gate.WEAK}:
+        return decision
+    resolution = resolve(request, trace, decision.result)
+    if resolution is None:
+        if unsupported_allowance(request.question, decision.result):
+            return VerificationEvent(
+                result=Answer(
+                    status="abstained",
+                    answer="I couldn't verify the requested period or unit from the leave policy.",
+                    evidence=(),
+                ),
+                review=review.model_copy(
+                    update={
+                        "answer_origin": "refusal",
+                        "evidence_rule": EvidenceRule.UNSUPPORTED_PERIOD,
+                    }
+                ),
+            )
+        return decision
+    # Keep the draft and its rejections intact. The additional evidence
+    # comes from a local check, never from an invented model claim.
+    return VerificationEvent(
+        result=resolution.answer,
+        review=review.model_copy(
+            update={"answer_origin": "extraction", "evidence_rule": resolution.rule}
+        ),
+    )
+
+
 async def assistance(
     request: Question,
     trace: SearchTrace,
     extraction: Answer,
     records: Recordings | None,
     model: Generator | None,
+    *,
+    policy_checks: bool = True,
 ) -> AsyncGenerator[Event]:
     job = prepare(request, trace)
     run = None
@@ -116,6 +152,8 @@ async def assistance(
             raise IncompleteGeneration() from None
         checks = verify(request, draft, job.sources)
     decision = select_result(extraction, job, run, checks)
+    if policy_checks:
+        decision = with_policy_evidence(request, trace, decision)
     yield StepEvent(
         node="verify", status="completed", latency_ms=round(1000 * (perf_counter() - start), 2)
     )

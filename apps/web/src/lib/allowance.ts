@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cents } from "./figures";
+import { filingPair } from "./policy-rules";
 import { displayDate, type Evidence, type Policy } from "./policy";
 import type { Inspection, SearchTrace } from "./stream";
 
@@ -96,9 +97,53 @@ export function allowanceRules(
 const day = z.iso.date();
 
 export function precedingDay(iso: string): string {
+  return addCalendarDays(iso, -1);
+}
+
+export function addCalendarDays(iso: string, days: number) {
   const date = new Date(iso);
-  date.setUTCDate(date.getUTCDate() - 1);
+  date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+}
+
+// The filing request is separate from the cap search. Bind both results
+// to the same files before applying this interpretation of HR-104.
+export function filingEstimate(
+  rules: Record<keyof Allowances, Pick<Allowance, "row" | "effective">>,
+  search: Inspection,
+  purchaseDate: string,
+) {
+  if (
+    !day.safeParse(purchaseDate).success ||
+    purchaseDate < rules.previous.effective ||
+    search.review?.evidence_rule !== "matched_deadlines"
+  )
+    return;
+  const pair = filingPair(search.result);
+  if (!pair) return;
+  for (const key of ["previous", "current"] as const) {
+    const { source, pattern, text } = pair[key];
+    const doc = rules[key].row.document;
+    if (
+      source.document.id !== doc.id ||
+      source.document.file_sha256 !== doc.file_sha256 ||
+      !source.bounds ||
+      source.heading !== "Filing a claim" ||
+      source.content !==
+        text + " The employee's manager approves the business purpose." ||
+      pattern !==
+        "Attach an itemized receipt and submit the claim to Finance within # calendar days of purchase."
+    )
+      return;
+  }
+  const item =
+    purchaseDate >= rules.current.effective ? pair.current : pair.previous;
+  const days = item.daysOrHours;
+  return {
+    days,
+    date: addCalendarDays(purchaseDate, days),
+    source: item.source,
+  };
 }
 
 export function localDay(date: Date): string {

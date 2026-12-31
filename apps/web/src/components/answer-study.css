@@ -225,7 +225,22 @@
   padding: 13px 15px;
   margin-top: 15px;
 }
-.sample-alternative strong {
+.sample-recovered {
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #eaf5ee;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+.sample-recovered small {
+  color: #355444;
+}
+.sample-answer details strong {
+  margin-top: 12px;
+}
+.sample-alternative strong,
+.sample-recovered strong,
+.sample-answer details strong {
   display: block;
   font-weight: 600;
 }

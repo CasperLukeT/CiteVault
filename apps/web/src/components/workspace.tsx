@@ -9,6 +9,7 @@ import {
   BookOpen,
   Check,
   ChartNoAxesCombined,
+  CalendarRange,
   BedDouble,
   Clock3,
   GitBranch,
@@ -78,6 +79,7 @@ function subscribe(change: () => void) {
 
 const symbols: Record<string, typeof FileText> = {
   compare: GitCompareArrows,
+  filing: CalendarRange,
   lodging: BedDouble,
   support: Clock3,
   release: GitBranch,
@@ -791,7 +793,16 @@ function Workbench({
               scopeConflict={scopeConflict}
               result={answer.data.result}
               focusId={focused?.match?.source.passage_id}
-              action={allowances && <PurchaseCheck rules={allowances} />}
+              rule={answer.data.review?.evidence_rule}
+              action={
+                allowances && (
+                  <PurchaseCheck
+                    rules={allowances}
+                    library={library}
+                    catalog={catalog}
+                  />
+                )
+              }
               item={active}
               onFocus={(match) => view({ doc: match.source.document, match })}
             />

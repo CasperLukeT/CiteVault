@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { verifyFigures } from "./figures";
+import { validateRule } from "./policy-rules";
 import {
   readInspection,
   Interrupted,
@@ -310,6 +311,7 @@ function validateInspection(
     }
   }
   verifyFigures(result, request);
+  validateRule(inspection, request);
   if (check) verifyFigures(check.answer, request);
   for (const claim of check?.claims ?? []) {
     const cited = check?.answer.evidence[claim.citation - 1];

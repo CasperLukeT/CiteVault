@@ -248,6 +248,64 @@
   color: var(--ink);
   font-weight: 580;
 }
+.filing-check {
+  margin: -7px 0 6px;
+}
+.filing-toggle,
+.filing-result button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  font-weight: 580;
+  color: var(--deep);
+}
+.filing-toggle {
+  width: 100%;
+  font-size: 14px;
+}
+.filing-toggle svg:last-child {
+  margin-left: auto;
+}
+.filing-toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.filing-toggle:hover,
+.filing-result button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.filing-result {
+  padding: 12px 15px;
+  background: #f2f4ec;
+  color: #41564b;
+  border-radius: 8px;
+  margin: 4px 0 14px;
+  scroll-margin-bottom: 15px;
+}
+.filing-result > div {
+  display: flex;
+  gap: 1px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.filing-result button {
+  margin-left: auto;
+}
+.filing-result strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 735px) {
+  .filing-result button {
+    margin-left: 0;
+  }
+  .filing-result > div {
+    align-items: start;
+    flex-direction: column;
+  }
+}
 @media (max-width: 735px) {
   .purchase-check {
     width: min(96vw, 465px);

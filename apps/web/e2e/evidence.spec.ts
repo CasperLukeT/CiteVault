@@ -169,12 +169,16 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
           throw new Error("Missing case result");
         const retry = study.summary.retry.trials.find((t) => t.id === item.id);
         const shown = [
+          ...(answer.policy_evidence ? [answer.policy_evidence.result] : []),
           answer.answer,
           ...(answer.answer.outcome !== answer.without_category.outcome
             ? [answer.without_category]
             : []),
           ...(retry?.rewrite.used ? [retry.result] : []),
           answer.extraction,
+          ...(answer.local_only.text !== answer.extraction.text
+            ? [answer.local_only]
+            : []),
         ].flatMap(citedKeys);
         const outcome = report.getByRole("region", {
           name: "Recorded outcome",

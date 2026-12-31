@@ -50,6 +50,11 @@ async def test_public_replay_is_complete_reproducible_and_scoped(
     for role in Persona:
         body = (tmp_path / f"{role}.json").read_bytes()
         comparison = json.loads(body)["scenarios"]["compare"]
+        replay = json.loads(body)["scenarios"]
+        assert replay["filing"]["review"]["evidence_rule"] == "matched_deadlines"
+        assert replay["filing"]["review"]["response"] is None
+        assert replay["filing-partial"]["review"]["evidence_rule"] is None
+        assert replay["filing-partial"]["result"]["status"] == "abstained"
         comparison.pop("request")
         assert_purchase_evidence(Inspection.model_validate(comparison))
         assert (b"Juniper" in body) == (role == Persona.HR_SECURITY)

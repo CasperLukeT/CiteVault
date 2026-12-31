@@ -570,6 +570,49 @@ h1 {
   font-weight: 650;
   color: var(--ink);
 }
+.deadline-pair {
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #3e4641;
+}
+.deadline-pair > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.deadline-pair > div:last-child {
+  padding-bottom: 0;
+}
+.deadline-pair > div > span {
+  font: 530 13px var(--mono);
+}
+.deadline-pair strong {
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--deep);
+  background: #e6f2e8;
+}
+.allowance-condition {
+  margin-top: 12px;
+}
+.deadline-pair button,
+.allowance-condition button {
+  min-width: 28px;
+  min-height: 26px;
+  font: 550 12px var(--mono);
+  border-radius: 4px;
+  color: var(--deep);
+  background: #e4eee6;
+}
+.deadline-pair button:hover,
+.allowance-condition button:hover {
+  text-decoration: underline;
+}
 .answer-head + .verdict {
   margin-top: 18px;
 }

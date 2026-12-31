@@ -143,6 +143,26 @@ async def test_external_processing_requires_two_opt_ins_and_loopback(
 
 
 @pytest.mark.integration
+async def test_two_matching_filing_rules_avoid_a_generation_and_retry(
+    web: tuple[AsyncClient, FakeModel],
+) -> None:
+    client, model = web
+    question = next(s.request for s in scenarios() if s.slug == "filing")
+    response = await client.post(LIVE, json=question.model_dump(mode="json"), headers=CONSENT)
+    assert response.status_code == 200
+    frames = [
+        json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")
+    ]
+    assert len(model.inputs) == 1 and not model.prompts
+    assert [f["type"] for f in frames if f["type"] != "step"] == ["trace", "verification", "done"]
+    decision = frames[-2]
+    assert decision["review"]["gate"] == "weak"
+    assert decision["review"]["evidence_rule"] == "matched_deadlines"
+    assert decision["result"]["status"] == "linked"
+    assert [e["source"]["document"]["version"] for e in decision["result"]["evidence"]] == [1, 2]
+
+
+@pytest.mark.integration
 async def test_rewrite_once_private_query_is_always_answered_in_original_scope(
     web: tuple[AsyncClient, FakeModel],
     imports: ImportDatabase,

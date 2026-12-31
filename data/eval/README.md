@@ -54,6 +54,17 @@ The reader sees **one of four outcomes** in the application. An independently ch
 
 The generation gate uses the highest local reranker score among selected passages **per edition**. On the 14 development examples, 0.05 retained all ten answerable cases and filtered three of four expected refusals. A higher threshold blocked legitimate hotel rows yet admitted a missing leave benefit. The threshold stayed at 0.05 on the regression questions. A score below it suppresses model generation for that edition. A separately verified amount can still be shown. This is a cost and relevance heuristic. A low score does not establish that the policy is silent.
 
+### Same-context follow-up
+
+After inspecting the base errors, we added [local policy rules](../../apps/api/src/citevault/rag/policy_evidence.py) for lodging terminology, leave periods and matching filing instructions. We ran them twice on the original selected passages. Neither run changes the ranking, prompt, generation threshold or scoring labels.
+
+- **Local extraction with the rules** runs the application with the same retrieved context and no answer generator. The saved query and document embeddings still participate in retrieval. This isolates what the local logic could do without an answer model.
+- **Base run with the rules** preserves every original model response and rejection. The final answer can separately cite evidence from selected sections. Each changed answer in [the study](study.json) carries a rule name and its own score in `policy_evidence`. A null value means the base answer was unchanged. Each row has a `local_only` score for the other control.
+
+The one-rewrite arm and the new local checks are **separate comparisons with the same base**. Adding their gains would mix different execution paths. The original retry records reproduce the old selection policy. The running service can skip a rewrite when the initial context already supports a local answer. The optional filing-date calculator issues a separate guided query and is outside this answer experiment.
+
+The [contrast cases](../../apps/api/tests/test_policy_evidence.py) vary source text, editions, units, request wording and missing evidence. These are engineering tests designed around known failure modes. They do not estimate accuracy on customer questions. The base ID continues to cover the original fields. The follow-up ID also covers both new controls. Changing a published result without updating its case, sources or totals fails validation.
+
 ### Denominators and limits
 
 - **Complete answer** requires every required evidence group in the linked citations and every labeled phrase somewhere in the final answer. The program checks case-insensitive literal spans with word boundaries and collapsed whitespace. The answer must have no partial status. Expected evidence keys include the edition. Required facts can overlap across passages, and a phrase match cannot establish logical entailment. The [grader](../../apps/api/src/citevault/evaluation/answers.py) separately reports missing facts and sources.

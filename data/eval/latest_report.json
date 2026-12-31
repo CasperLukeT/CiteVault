@@ -448,6 +448,41 @@
       "ties": 14,
       "wins": 16
     },
+    "policy_evidence": {
+      "effect": {
+        "difference": 0.1,
+        "groups": 24,
+        "high": 0.2259305210918096,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 27,
+        "wins": 3
+      },
+      "local_only": {
+        "complete": 13,
+        "declined": 17,
+        "incomplete": 0,
+        "overreach": 0,
+        "refused": 10
+      },
+      "over_local_only": {
+        "difference": 0.5333333333333333,
+        "groups": 24,
+        "high": 0.7096774193548387,
+        "losses": 0,
+        "low": 0.3548387096774194,
+        "ties": 14,
+        "wins": 16
+      },
+      "run_id": "81abd25cf20231e0f011e4fc164dca43de5fe4c78e2b4a0ba2ae47f5344b56d2",
+      "totals": {
+        "complete": 29,
+        "declined": 1,
+        "incomplete": 0,
+        "overreach": 0,
+        "refused": 10
+      }
+    },
     "retrieval_sha256": "b63623c5746a14c59fac4aeb5598e7e59768a6b879d8ce85f77409bac5c1cd33",
     "run_id": "1298d511db79a9bbd348b6e16bcdd7543a3fe1a0d91be75af6c830eb08ab70f0",
     "submitted": 34,

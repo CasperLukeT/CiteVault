@@ -18,12 +18,15 @@ import {
 import type { ReactNode } from "react";
 import { focusTrigger } from "@/lib/dialog";
 import { TableRow } from "./table-row";
+import type { EvidenceRule } from "@/lib/generated/types.gen";
+import { filingPair } from "@/lib/policy-rules";
 
 interface Props {
   item: Scenario;
   scopeConflict: boolean;
   action?: ReactNode;
   result: Answer;
+  rule: EvidenceRule | null | undefined;
   focusId: string | undefined;
   onFocus: (evidence: Evidence) => void;
 }
@@ -47,6 +50,7 @@ const labels = {
 export function Finding({
   item,
   result,
+  rule,
   focusId,
   onFocus,
   action,
@@ -54,6 +58,7 @@ export function Finding({
 }: Props) {
   const { status, evidence, difference } = result;
   const [before, after] = evidence;
+  const filing = rule === "matched_deadlines" ? filingPair(result) : undefined;
   const delta = Number(difference?.change);
   const longFigures =
     evidence.some(
@@ -148,8 +153,57 @@ export function Finding({
               <span className="unit">{before.amount.period.toLowerCase()}</span>
             </div>
           )}
-          {before && !before.amount && before.source.kind === "table_row" ? (
-            <TableRow className="key-values" content={before.source.content} />
+          {filing ? (
+            <div className="deadline-pair">
+              {[filing.previous, filing.current].map((line) => {
+                const amount = line.daysOrHours + " " + line.unit;
+                const [start, end] = line.text.split(amount);
+                return (
+                  <div key={line.index}>
+                    <span>v{line.source.document.version}</span>
+                    <p>
+                      {start}
+                      <strong>{amount}</strong>
+                      {end}{" "}
+                      <button
+                        onClick={focusTrigger(() =>
+                          onFocus({ source: line.source, index: line.index }),
+                        )}
+                        aria-label={
+                          "Show filing rule in v" + line.source.document.version
+                        }
+                      >
+                        [{line.index}]
+                      </button>
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : before &&
+            !before.amount &&
+            before.source.kind === "table_row" &&
+            (evidence.length === 1 || rule === "allowance_period") ? (
+            <>
+              <TableRow
+                className="key-values"
+                content={before.source.content}
+              />
+              {rule === "allowance_period" && after && (
+                <p className="verdict allowance-condition">
+                  {result.answer
+                    .slice(before.source.content.length)
+                    .replace(/ \[\d+\]/g, "")
+                    .trim()}{" "}
+                  <button
+                    aria-label="Show the allowance period"
+                    onClick={focusTrigger(() => onFocus(after))}
+                  >
+                    [2]
+                  </button>
+                </p>
+              )}
+            </>
           ) : (
             <p className="verdict">{result.answer.replace(/ \[\d+\]/g, "")}</p>
           )}
@@ -193,6 +247,11 @@ export function Finding({
                       ? "p. " + page
                       : "§ " + entry.source.section_path.split("~")[0]}{" "}
                     · {heading}
+                    {rule === "allowance_period"
+                      ? entry.index === 1
+                        ? " · Allowance"
+                        : " · Period"
+                      : ""}
                   </span>
                 </span>
                 <span className="cite-status">

@@ -65,14 +65,16 @@ class Preparation:
     prompt: Prompt | None
 
 
-def ordered_sources(request: Question, trace: SearchTrace) -> tuple[PassageMatch, ...]:
+def ordered_sources(
+    request: Question, trace: SearchTrace, *, include_weak: bool = False
+) -> tuple[PassageMatch, ...]:
     # Preserve the edition split and reading order within each source. Scores
     # are diagnostics and must never be treated as evidence by a generator.
     ordered = []
     for version, branch in zip(request.versions, trace.ranking, strict=True):
         if branch.version != version or (branch.omitted and branch.passages):
             raise ValueError("Invalid edition search")
-        if best(branch) < MIN_SCORE:
+        if not include_weak and best(branch) < MIN_SCORE:
             continue
         selected = []
         for hit in branch.passages:

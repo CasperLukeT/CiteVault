@@ -64,5 +64,18 @@
       "question": "How many days of paid study leave can I take?",
       "scope": { "mode": "current" }
     }
+  },
+  {
+    "slug": "filing",
+    "label": "Filing deadlines",
+    "request": {
+      "question": "Compare the filing deadlines for a home office expense claim.",
+      "scope": {
+        "mode": "compare",
+        "family": "remote-work",
+        "earlier": 1,
+        "later": 2
+      }
+    }
   }
 ]

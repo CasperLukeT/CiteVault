@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, ListChecks, X } from "lucide-react";
 import { useModal } from "@/lib/dialog";
 import type { Inspection } from "@/lib/stream";
 import type { Evidence } from "@/lib/policy";
+import { ruleNotes } from "@/lib/policy-rules";
 import "./answer-checks.css";
 
 const decisions = {
@@ -78,6 +79,12 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
               ? "Quotes are matched to source text. Linked paraphrases can still omit conditions or change the meaning."
               : ""}
         </p>
+        {review.evidence_rule && (
+          <div className="checks-rule">
+            <h3>Local policy check</h3>
+            <p>{ruleNotes[review.evidence_rule]}</p>
+          </div>
+        )}
         {result.difference && beforeValue && afterValue && (
           <div className="checks-math">
             <span>

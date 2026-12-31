@@ -76,6 +76,8 @@ export type AnswerCase = {
      * Id
      */
     id: string;
+    local_only: AnswerScore;
+    policy_evidence: EvidenceResult | null;
     /**
      * Recording
      */
@@ -178,6 +180,7 @@ export type AnswerSummary = {
      */
     model: string;
     over_extraction: PairedChange;
+    policy_evidence: EvidenceStudy;
     /**
      * Retrieval Sha256
      */
@@ -456,6 +459,33 @@ export type Evidence = {
      */
     index: number;
     source: PassageMatch;
+};
+
+/**
+ * EvidenceResult
+ */
+export type EvidenceResult = {
+    result: AnswerScore;
+    rule: EvidenceRule;
+};
+
+/**
+ * EvidenceRule
+ */
+export type EvidenceRule = 'lodging' | 'allowance_period' | 'unsupported_period' | 'matched_deadlines';
+
+/**
+ * EvidenceStudy
+ */
+export type EvidenceStudy = {
+    effect: PairedChange;
+    local_only: Totals;
+    over_local_only: PairedChange;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    totals: Totals;
 };
 
 /**
@@ -790,6 +820,7 @@ export type Review = {
      * Answer Origin
      */
     answer_origin: 'calculation' | 'extraction' | 'model' | 'refusal';
+    evidence_rule?: EvidenceRule | null;
     gate: Gate;
     response: RunInfo | null;
     /**

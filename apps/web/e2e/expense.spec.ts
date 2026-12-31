@@ -101,6 +101,61 @@ test(
   },
 );
 
+test(
+  "estimate the filing date from a second search without sending the purchase",
+  { tag: "@compat" },
+  async ({ page, isMobile }, info) => {
+    if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("./");
+    await page.getByRole("button", { name: "Try a purchase" }).click();
+    const check = page.getByRole("dialog", { name: "Remote-work allowance" });
+    const calls: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() !== "GET") calls.push(r.postData() ?? "");
+    });
+    await check.getByLabel("Purchase price").fill("389.23");
+    await check.getByRole("button", { name: "When should I file?" }).click();
+    const viewer = page.getByRole("dialog", { name: "Purchase evidence" });
+    for (const [preset, days, estimated, version] of [
+      ["Dec 31, 2025", "30", "Jan 30, 2026", "v1"],
+      ["Jan 1, 2026", "45", "Feb 15, 2026", "v2"],
+    ] as const) {
+      await check.getByRole("button", { name: preset }).click();
+      const show = check.getByRole("button", {
+        name: version + " · " + days + " calendar days",
+      });
+      await expect(show).toBeVisible();
+      await expect(check.getByText(estimated)).toBeVisible();
+      await expect(check.getByText(/next day as day one/)).toBeVisible();
+      await show.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: info.outputPath("estimate-" + version + ".png"),
+      });
+      await show.click();
+      await expect(viewer.getByRole("heading")).toContainText(
+        "Remote Work Policy " + version,
+      );
+      await expect(
+        viewer.getByRole("region", { name: "Cited passage" }),
+      ).toContainText("within " + days + " calendar days of purchase.");
+      await expect(viewer.getByTestId("highlight")).toBeInViewport();
+      await page.screenshot({
+        path: info.outputPath("filing-source-" + version + ".png"),
+      });
+      await page.keyboard.press("Escape");
+      await expect(show).toBeFocused();
+      await expect(check.getByLabel("Purchase price")).toHaveValue("389.23");
+    }
+    if (process.env.CITEVAULT_TEST_LIVE) {
+      expect(calls).toHaveLength(1);
+      expect(calls[0]).toContain("Compare the filing deadlines");
+    } else expect(calls).toEqual([]);
+    expect(calls.join("")).not.toMatch(/389\.23|2026-01-01|2025-12-31/);
+    await check.getByLabel("Purchase price").fill("0");
+    await expect(check.getByText("Estimated filing date")).toHaveCount(0);
+  },
+);
+
 test("keep balances separate by month and remove the result when an input is invalid", async ({
   page,
 }, testInfo) => {

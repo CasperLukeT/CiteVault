@@ -8,14 +8,21 @@ from typing import Literal
 import numpy as np
 
 from citevault.adapters.llm.recordings import Recordings
-from citevault.application.assistance import select_result
+from citevault.application.assistance import select_result, with_policy_evidence
 from citevault.domain.generation import MODEL, Draft
 from citevault.domain.search import Answer, PassageMatch
 from citevault.evaluation.contexts import PATH, Scores, rebuild
 from citevault.evaluation.dataset import Case, cases, key_for
 from citevault.evaluation.metrics import PairedChange, paired_interval
 from citevault.evaluation.runner import Report, Result
-from citevault.evaluation.summary import AnswerCase, AnswerScore, AnswerSummary, Totals
+from citevault.evaluation.summary import (
+    AnswerCase,
+    AnswerScore,
+    AnswerSummary,
+    EvidenceResult,
+    EvidenceStudy,
+    Totals,
+)
 from citevault.rag.evidence import answer_from
 from citevault.rag.guardrails import MIN_SCORE, best
 from citevault.rag.prompts import digest, prepare, replay_key
@@ -89,6 +96,9 @@ def evaluate(
         checks = verify(case.request, draft, job.sources)
         unchecked = without_category_check(case.request, draft, job.sources)
     final = select_result(extraction, job, run, checks)
+    revised = with_policy_evidence(case.request, trace, final)
+    rule = revised.review.evidence_rule if revised.review else None
+    local = with_policy_evidence(case.request, trace, select_result(extraction, job, None, None))
     before = select_result(extraction, job, run, unchecked)
     return AnswerCase(
         id=case.id,
@@ -107,6 +117,10 @@ def evaluate(
         extraction=grade(case, extraction),
         without_category=grade(case, before.result),
         answer=grade(case, final.result),
+        local_only=grade(case, local.result),
+        policy_evidence=EvidenceResult(rule=rule, result=grade(case, revised.result))
+        if rule is not None
+        else None,
     )
 
 
@@ -139,11 +153,24 @@ def summarize(sha: str, rows: Sequence[AnswerCase]) -> AnswerSummary:
     extracted = [r.extraction for r in rows]
     unchecked = [r.without_category for r in rows]
     checked = [r.answer for r in rows]
+    with_evidence = [r.policy_evidence.result if r.policy_evidence else r.answer for r in rows]
+    local = [r.local_only for r in rows]
     return AnswerSummary(
         over_extraction=compared(extracted, checked),
         category_effect=compared(unchecked, checked),
         retrieval_sha256=sha,
-        run_id=digest([r.model_dump(mode="json") for r in rows]),
+        # Preserve the ID of the baseline experiment. The additional arm
+        # fingerprints the baseline and all local decisions together.
+        run_id=digest(
+            [r.model_dump(mode="json", exclude={"policy_evidence", "local_only"}) for r in rows]
+        ),
+        policy_evidence=EvidenceStudy(
+            run_id=digest([r.model_dump(mode="json") for r in rows]),
+            effect=compared(checked, with_evidence),
+            totals=totals(with_evidence),
+            local_only=totals(local),
+            over_local_only=compared(local, with_evidence),
+        ),
         model=MODEL,
         min_score=MIN_SCORE,
         calls=len(runs),

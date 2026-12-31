@@ -52,5 +52,21 @@ describe("published answer experiment", () => {
     expect(item?.checked).toBe(0);
     expect(item?.answer.outcome).toBe("refused");
     expect(item?.without_category.outcome).toBe("overreach");
+    expect(item?.policy_evidence).toBeNull();
+  });
+  it("binds the two rule controls to source links and paired outcomes", () => {
+    const forged = structuredClone(report);
+    forged.summary.generation.policy_evidence.totals.complete++;
+    expect(() => parseStudy(forged)).toThrow(/answer outcomes/);
+    const local = structuredClone(report);
+    local.summary.generation.policy_evidence.over_local_only.wins--;
+    expect(() => parseStudy(local)).toThrow(/paired answers/);
+    const missing = structuredClone(report);
+    const evidence = missing.answers.find(
+      (a) => a.id === "jury-duty",
+    )?.policy_evidence;
+    if (!evidence) throw new Error("Missing period");
+    evidence.result.cited.pop();
+    expect(() => parseStudy(missing)).toThrow(/answer citation/);
   });
 });

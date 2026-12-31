@@ -83,7 +83,9 @@ async def record(model: LiveProvider | None, write: bool) -> None:
             raise ValueError("The recorded rewrite vectors differ")
     else:
         fixtures = FixtureProvider({})
-    await replay(samples, RewriteFixtures(records, fixtures), model, write)
+    await replay(
+        samples, RewriteFixtures(records, fixtures, historical_baseline=True), model, write
+    )
 
 
 async def replay(

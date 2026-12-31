@@ -93,7 +93,7 @@ The [stream](../apps/api/src/citevault/application/assistance.py) emits one prev
 
 ## 008 · Limit the second search
 
-When there is weak evidence, the private developer path may ask for one rewrite. A new search is unnecessary if independent extraction has already verified the figure, there are no selected passages, or a demonstration intentionally removes an edition. The rewrite request contains the question alone. No document text, retrieved scores or tool definitions are provided.
+When there is weak evidence, the private developer path may ask for one rewrite. A new search is unnecessary if independent extraction has already verified the figure, [a local rule](#015--read-the-conditions-next-to-the-figures) resolves the question, there are no selected passages, or a demonstration intentionally removes an edition. The rewrite request contains the question alone. No document text, retrieved scores or tool definitions are provided.
 
 [Validation](../apps/api/src/citevault/rag/rewrite.py) rejects identical output, changed numbers or edition mentions, links and instruction-like text. These checks cannot guarantee identical intent. The rewrite is only a search string. A new read snapshot covers all requested editions, the original question drives the final answer and no rows from the previous snapshot are carried forward. The maximum is two generation calls and two query embeddings, excluding transport retries. The [separate retry experiment](../data/eval/rewrite_report.json) tracks its incremental cost.
 
@@ -139,6 +139,10 @@ The [calculation](../apps/web/src/lib/allowance.ts) applies a reviewed rule to t
 
 The browser keeps purchase entries in memory, separately by month for prior spending. It compares calendar dates through today's local date and allocates integer cents. For example, with $50 already used under the $300 limit, only $250 of a $420 purchase fits and $170 exceeds the cap. This simulation assumes an approved remote employee. It cannot determine eligibility, check receipts, submit a claim or measure savings.
 
+**When should I file?** runs a separate, fixed comparison against the same two editions. In the public replay the result is in the persona bundle. In local mode only the policy question and scope go to the server. No purchase values or dates are sent. The [browser checks](../apps/web/src/lib/policy-rules.ts) require matching file identities, source text and units. If the two filings cannot be reconciled, the cap check still works.
+
+The documents say “within” a number of calendar days of purchase. They do not define day one or a transition rule for open claims. The estimate uses the edition in force at purchase and treats the next calendar day as day one. December 31, 2025 plus 30 days is January 30, 2026. January 1 plus 45 days is February 15. The calculator makes no weekend adjustment. Finance must confirm the actual cutoff.
+
 In the local workspace, each comparison keeps both selected file IDs while a question is being composed. Publication can change the list of available editions. It cannot silently retarget a comparison. The browser flags historical results, links to the current file and clears pending provider consent when the inventory changes.
 
 [Selected context](../apps/api/tests/test_export.py) · [Calculation tests](../apps/web/src/lib/allowance.test.ts) · [PDF coordinates](../apps/web/e2e/expense.spec.ts) · [Publication with an open estimate](../apps/web/e2e/publication.spec.ts)
@@ -152,6 +156,20 @@ The [edition checks](../apps/api/src/citevault/rag/edition_scope.py) catch expli
 The reader still chooses the exact files. “Previous” can refer to any selected superseded edition in a longer history. The checks can miss unusual wording and do not resolve arbitrary dates in free text. Only the [guided purchase calculation](#013--use-the-purchase-date-only-when-the-policy-says-to) applies a reviewed date rule.
 
 [Matching and conflicting scopes](../apps/api/tests/test_edition_scope.py) · [Provider admission](../apps/api/tests/test_live.py) · [Correction in the browser](../apps/web/e2e/policy.spec.ts)
+
+## 015 · Read the conditions next to the figures
+
+The first answer run missed facts even though every labeled passage was present. A [small set of local checks](../apps/api/src/citevault/rag/policy_evidence.py) can use selected, role-visible passages without a second model call. The same check runs after a recorded answer, a live draft or local extraction. The draft's original rejections, source links and cost remain inspectable.
+
+| Question | Required evidence | Reason to withhold the result |
+| --- | --- | --- |
+| How much for an overseas hotel? | One bounded row for international lodging with a nightly cap. A short vocabulary covers the type of stay and geography. | A different currency or period, unclear geography or an extra item like breakfast. A cap alone cannot establish eligibility. |
+| How much paid leave per event? | The named absence row and the introductory sentence that specifies its period, in the same section and edition. Each gets a citation. | Missing or conflicting periods, or a request to convert a daily allowance into hours or an annual total. |
+| Did the filing deadline change? | The requested subject, the same filing section and one matching sentence per edition. Only the integer may differ. | Missing edition, ambiguous sentence, changed time unit, trigger or recipient. Both results stay labeled as linked text. |
+
+These are narrow English patterns with no access to the evaluation labels. Relevance still gates generation. Weak search results cannot enter the model prompt through this path. When the rules do not recognize a request the normal evidence checks still apply. The test corpus is synthetic, and other writing styles or unmodeled exceptions can defeat the assumptions.
+
+[Contrast tests](../apps/api/tests/test_policy_evidence.py) · [Keyword-only queries against PostgreSQL](../apps/api/tests/test_policy_paths.py) · [Generation boundary](../apps/api/tests/test_live.py) · [Answer experiment](../data/eval/README.md#controls)
 
 ## Trust boundaries
 

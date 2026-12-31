@@ -36,6 +36,7 @@ from citevault.rag.evidence import answer_from
 from citevault.rag.fusion import CANDIDATES
 from citevault.rag.guardrails import mentions_instructions
 from citevault.rag.inspection import rank_editions
+from citevault.rag.policy_evidence import resolve
 from citevault.rag.prompts import replay_key, rewrite_prompt
 from citevault.rag.ranking import SECTION_BUDGET, CrossEncoder
 from citevault.rag.rewrite import audit, eligible
@@ -64,6 +65,7 @@ class LiveProvider(Embedder, Generator, Protocol):
 class RewriteFixtures:
     records: Recordings
     vectors: FixtureProvider
+    historical_baseline: bool = False
 
 
 async def events(
@@ -95,6 +97,7 @@ async def events(
         yield DoneEvent()
         return
     original = request
+    policy_checks = not (rewrites and rewrites.historical_baseline)
     models = await asyncio.to_thread(local_models)
     rewrite: RewriteInfo | None = None
     for attempt in range(2):
@@ -128,6 +131,9 @@ async def events(
         extraction = answer_from(original, [e.context for e in ranked])
         if attempt or not (live or rewrites) or not eligible(original, trace, extraction):
             break
+        if policy_checks and resolve(original, trace, extraction):
+            # A local rule already has both sources. A rewrite would replace them.
+            break
 
         yield StepEvent(node="rewrite", status="started")
         start = perf_counter()
@@ -153,7 +159,9 @@ async def events(
         # Only the search text changes. No old passages survive a retry.
         request = original.model_copy(update={"question": rewrite.search_text})
     yield TraceEvent(trace=trace)
-    async with aclosing(assistance(original, trace, extraction, records, live)) as stream:
+    async with aclosing(
+        assistance(original, trace, extraction, records, live, policy_checks=policy_checks)
+    ) as stream:
         async for message in stream:
             yield message
     yield DoneEvent()

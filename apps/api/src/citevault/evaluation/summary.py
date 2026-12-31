@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import TypeAdapter
 
-from citevault.domain.assistance import Gate, RunInfo, Signal
+from citevault.domain.assistance import EvidenceRule, Gate, RunInfo, Signal
 from citevault.domain.events import RewriteInfo
 from citevault.domain.search import Contract
 from citevault.domain.verification import Issue
@@ -47,6 +47,11 @@ class AnswerScore(Contract):
     missing_facts: tuple[str, ...]
 
 
+class EvidenceResult(Contract):
+    rule: EvidenceRule
+    result: AnswerScore
+
+
 class AnswerCase(Contract):
     id: str
     gate: Gate
@@ -64,6 +69,8 @@ class AnswerCase(Contract):
     extraction: AnswerScore
     without_category: AnswerScore
     answer: AnswerScore
+    policy_evidence: EvidenceResult | None
+    local_only: AnswerScore
 
 
 class Totals(Contract):
@@ -72,6 +79,14 @@ class Totals(Contract):
     incomplete: int
     refused: int
     overreach: int
+
+
+class EvidenceStudy(Contract):
+    run_id: str
+    effect: PairedChange
+    totals: Totals
+    local_only: Totals
+    over_local_only: PairedChange
 
 
 class AnswerSummary(Contract):
@@ -96,6 +111,7 @@ class AnswerSummary(Contract):
     extraction: Totals
     without_category: Totals
     answer: Totals
+    policy_evidence: EvidenceStudy
 
 
 class RetryCase(Contract):

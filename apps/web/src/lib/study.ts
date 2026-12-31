@@ -50,6 +50,8 @@ function validateAnswers({ answers, summary, cases }: Study) {
   const { generation, retry } = summary;
   const trials = new Map(retry.trials.map((t) => [t.id, t]));
   const applied = answers.map((a) => trials.get(a.id)?.result ?? a.answer);
+  const withRules = answers.map((a) => a.policy_evidence?.result ?? a.answer);
+  const rules = generation.policy_evidence;
   if (
     answers.length !== cases.length ||
     generation.retrieval_sha256 !== summary.timings.input_sha256 ||
@@ -74,6 +76,8 @@ function validateAnswers({ answers, summary, cases }: Study) {
   }
   for (const [scores, totals] of [
     [applied, retry.totals],
+    [withRules, rules.totals],
+    [answers.map((a) => a.local_only), rules.local_only],
     [answers.map((a) => a.answer), generation.answer],
     [answers.map((a) => a.extraction), generation.extraction],
     [answers.map((a) => a.without_category), generation.without_category],
@@ -90,6 +94,28 @@ function validateAnswers({ answers, summary, cases }: Study) {
       )
         throw new Error("The answer outcomes differ.");
     }
+  }
+  for (const [field, effect] of [
+    ["answer", rules.effect],
+    ["local_only", rules.over_local_only],
+  ] as const) {
+    let wins = 0,
+      losses = 0,
+      ties = 0;
+    for (const [i, row] of answers.entries()) {
+      if (!cases[i]?.evidence.length) continue;
+      const before = row[field].outcome === "complete";
+      const after = withRules[i]?.outcome === "complete";
+      if (before === after) ties += 1;
+      else if (after) wins += 1;
+      else losses += 1;
+    }
+    if (
+      effect.wins !== wins ||
+      effect.losses !== losses ||
+      effect.ties !== ties
+    )
+      throw new Error("The paired answers differ.");
   }
 }
 
@@ -122,6 +148,8 @@ export function parseStudy(payload: unknown): Study {
       row.answer,
       row.without_category,
       row.extraction,
+      row.local_only,
+      ...(row.policy_evidence ? [row.policy_evidence.result] : []),
     ]),
     ...data.summary.retry.trials.map((t) => t.result),
   ];

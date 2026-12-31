@@ -24,7 +24,14 @@ def test_rebuild_study_from_recorded_calls_and_edition_keys(tmp_path: Path) -> N
         b"\r\n", b"\n"
     )
     g = summary.generation
-    for arm in [g.answer, g.without_category, g.extraction, summary.retry.totals]:
+    for arm in [
+        g.answer,
+        g.without_category,
+        g.extraction,
+        summary.retry.totals,
+        g.policy_evidence.totals,
+        g.policy_evidence.local_only,
+    ]:
         assert arm.complete + arm.declined + arm.incomplete == summary.answerable
         assert arm.refused + arm.overreach == summary.total - summary.answerable
     assert g.answer.refused == summary.total - summary.answerable
@@ -35,6 +42,16 @@ def test_rebuild_study_from_recorded_calls_and_edition_keys(tmp_path: Path) -> N
     assert samples["coffee-budget"].without_category.outcome == "overreach"
     assert samples["jury-duty"].answer.missing_facts == ("per event",)
     assert samples["supplier-approval"].answer.outcome == "complete"
+    assert g.policy_evidence.totals.overreach == g.policy_evidence.local_only.overreach == 0
+    assert samples["coffee-budget"].policy_evidence is None
+    assert g.policy_evidence.effect.wins == 3 and g.policy_evidence.effect.losses == 0
+    for key in ("jury-duty", "overseas-hotel", "home-claim-window"):
+        row = samples[key]
+        assert row.policy_evidence and row.policy_evidence.result.outcome == "complete"
+        assert row.local_only == row.policy_evidence.result
+        assert row.answer.outcome in {"declined", "incomplete"}
+    assert samples["overseas-hotel"].rejected == ("category_mismatch",)
+    assert samples["home-claim-window"].run is None
     retry = next(t for t in summary.retry.trials if t.id == "lost-laptop")
     assert retry.result.outcome == "complete"
     assert samples["lost-laptop"].answer.outcome == "declined"

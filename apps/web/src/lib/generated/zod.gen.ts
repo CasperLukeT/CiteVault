@@ -97,6 +97,24 @@ export const zDoneEvent = z.object({
 });
 
 /**
+ * EvidenceRule
+ */
+export const zEvidenceRule = z.enum([
+    'lodging',
+    'allowance_period',
+    'unsupported_period',
+    'matched_deadlines'
+]);
+
+/**
+ * EvidenceResult
+ */
+export const zEvidenceResult = z.object({
+    result: zAnswerScore,
+    rule: zEvidenceRule
+});
+
+/**
  * FailureEvent
  */
 export const zFailureEvent = z.object({
@@ -379,6 +397,17 @@ export const zTotals = z.object({
 });
 
 /**
+ * EvidenceStudy
+ */
+export const zEvidenceStudy = z.object({
+    effect: zPairedChange,
+    local_only: zTotals,
+    over_local_only: zPairedChange,
+    run_id: z.string(),
+    totals: zTotals
+});
+
+/**
  * AnswerSummary
  */
 export const zAnswerSummary = z.object({
@@ -397,6 +426,7 @@ export const zAnswerSummary = z.object({
     min_score: z.number(),
     model: z.string(),
     over_extraction: zPairedChange,
+    policy_evidence: zEvidenceStudy,
     retrieval_sha256: z.string(),
     run_id: z.string(),
     submitted: z.int(),
@@ -439,6 +469,8 @@ export const zAnswerCase = z.object({
     failed_attempts: z.int(),
     gate: zGate,
     id: z.string(),
+    local_only: zAnswerScore,
+    policy_evidence: zEvidenceResult.nullable(),
     recording: z.string().nullable(),
     rejected: z.array(zIssue),
     run: zRunInfo.nullable(),
@@ -693,6 +725,7 @@ export const zReview = z.object({
         'model',
         'refusal'
     ]),
+    evidence_rule: zEvidenceRule.nullish(),
     gate: zGate,
     response: zRunInfo.nullable(),
     signals: z.array(zSignal),

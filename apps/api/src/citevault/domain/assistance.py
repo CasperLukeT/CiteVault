@@ -32,6 +32,13 @@ class RunInfo(Contract):
     usage: Usage
 
 
+class EvidenceRule(StrEnum):
+    LODGING = "lodging"
+    ALLOWANCE_PERIOD = "allowance_period"
+    UNSUPPORTED_PERIOD = "unsupported_period"
+    MATCHED_DEADLINES = "matched_deadlines"
+
+
 class Review(Contract):
     gate: Gate
     signals: tuple[Signal, ...]
@@ -39,3 +46,4 @@ class Review(Contract):
     response: RunInfo | None
     verification: Verification | None
     answer_origin: Literal["calculation", "extraction", "model", "refusal"]
+    evidence_rule: EvidenceRule | None = None

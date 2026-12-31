@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addCalendarDays,
   checkPurchase,
   localDay,
   precedingDay,
@@ -48,6 +49,10 @@ describe("an allowance on the purchase date", () => {
     );
   });
   it("keeps local calendar days separate from timestamp arithmetic", () => {
+    expect(addCalendarDays("2025-12-31", 30)).toBe("2026-01-30");
+    expect(addCalendarDays("2026-01-01", 45)).toBe("2026-02-15");
+    expect(addCalendarDays("2024-01-30", 30)).toBe("2024-02-29");
+    expect(addCalendarDays("2026-03-15", 30)).toBe("2026-04-14");
     expect(localDay(new Date(2026, 0, 1, 0, 1))).toEqual("2026-01-01");
     expect(precedingDay("2026-01-01")).toEqual("2025-12-31");
     expect(precedingDay("2024-03-01")).toEqual("2024-02-29");

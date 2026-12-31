@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import type { Study, Summary, Sample } from "@/lib/study";
 import { replay, type Evidence } from "@/lib/policy";
 import { focusTrigger } from "@/lib/dialog";
+import { ruleNotes } from "@/lib/policy-rules";
 import "./answer-study.css";
 
 const labels = {
@@ -82,6 +83,8 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
   if (!row) return null;
   const n = study.summary.generation;
   const changed = row.answer.outcome !== row.without_category.outcome;
+  const resolved = row.policy_evidence;
+  const localChanged = row.local_only.text !== row.extraction.text;
   return (
     <section
       className="sample-answer"
@@ -93,14 +96,33 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
         Fixed search · hybrid + reranker, full sections. The method controls
         above only change the search comparison.
       </p>
-      <div role="group" aria-label="Checked answer">
-        <ResultText score={row.answer} study={study} open={open} />
+      <div
+        role="group"
+        aria-label="Checked answer"
+        className={resolved ? "sample-recovered" : undefined}
+      >
+        {resolved && <strong>After the local policy check</strong>}
+        <ResultText
+          score={resolved?.result ?? row.answer}
+          study={study}
+          open={open}
+        />
+        {resolved && (
+          <small>
+            {ruleNotes[resolved.rule]} This check used no additional model call.
+          </small>
+        )}
       </div>
+      {resolved && (
+        <div className="sample-alternative">
+          <strong>Before the local check</strong>
+          <ResultText score={row.answer} study={study} open={open} />
+        </div>
+      )}
       {row.gate === "weak" && (
         <p className="sample-caption">
           Best relevance {Math.max(...row.best_scores).toFixed(5)} · below the{" "}
-          {n.min_score} generation threshold. Independently checked amounts
-          remain available.
+          {n.min_score} threshold. No answer model ran on the first search.
         </p>
       )}
       {row.run && (
@@ -137,7 +159,7 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
       )}
       {retry && (
         <div className="sample-alternative">
-          <strong>One rewrite allowed</strong>
+          <strong>Separate test with one rewrite allowed</strong>
           <p className="sample-caption">
             {retry.rewrite.search_text
               ? "“" + retry.rewrite.search_text + "”"
@@ -156,7 +178,18 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
       )}
       <details>
         <summary>Compare with simple extraction</summary>
+        <strong>First matching passage</strong>
         <ResultText score={row.extraction} study={study} open={open} />
+        {localChanged ? (
+          <>
+            <strong>Extraction with local checks, no answer model</strong>
+            <ResultText score={row.local_only} study={study} open={open} />
+          </>
+        ) : (
+          <small>
+            Adding local checks to extraction produced the same text.
+          </small>
+        )}
       </details>
     </section>
   );
@@ -170,13 +203,13 @@ const examples = [
   ],
   [
     "overseas-hotel",
-    "A correct answer lost",
-    "The wording “hotel abroad” fails the literal check for “international lodging”.",
+    "A hotel abroad",
+    "Match an international lodging cap without promising reimbursement.",
   ],
   [
-    "jury-duty",
-    "An omitted condition",
-    "The model found the time allowance but missed the sentence that sets its frequency.",
+    "home-claim-window",
+    "Two filing deadlines",
+    "Compare the same instruction across editions even when both search scores are low.",
   ],
   [
     "lost-laptop",
@@ -195,15 +228,14 @@ export function AnswerStudy({
   const { generation: g, answerable: total, retry } = summary;
   const negative = summary.total - total;
   const extra = retry.trials.length + retry.answer_calls;
+  const rules = g.policy_evidence;
   const arms = [
     { label: "Extract a matching passage", score: g.extraction },
+    { label: "Extraction + local rules", score: rules.local_only },
     { label: "Gemini + source checks", score: g.without_category },
-    {
-      label: "Also check the expense category",
-      score: g.answer,
-      highlight: true,
-    },
-    { label: "Also allow one rewrite", score: retry.totals },
+    { label: "Base run with category check", score: g.answer },
+    { label: "Base + one optional rewrite", score: retry.totals },
+    { label: "Base + local rules", score: rules.totals, highlight: true },
   ];
   return (
     <div className="answer-study">
@@ -211,17 +243,18 @@ export function AnswerStudy({
         <div>
           <p className="eyebrow">From search to answer</p>
           <h2>
-            {g.answer.complete} of {total} answers included every required fact
-            and citation.
+            Local checks raised complete answers from {g.answer.complete} to{" "}
+            {rules.totals.complete} out of {total}.
           </h2>
           <p>
-            All {total} answerable questions had their sources in the retrieved
-            sections. After checks, {g.answer.declined} were declined and{" "}
-            {g.answer.incomplete} missed a required detail. The other {negative}{" "}
-            cases called for a refusal.
+            Search found every required passage for {total} questions. We
+            studied the errors, added three rules and replayed the same searches
+            and drafts. No extra model calls were needed. The system still
+            declined all {rules.totals.refused} questions without an accessible
+            answer.
           </p>
           <button className="study-cta" onClick={() => explore("jury-duty")}>
-            See the missing condition <ArrowRight size={16} />
+            Find the missing leave condition <ArrowRight size={16} />
           </button>
         </div>
         <div
@@ -236,7 +269,7 @@ export function AnswerStudy({
             <div key={label} className={highlight ? "main-arm" : undefined}>
               <div>
                 <strong>{label}</strong>
-                {highlight && <small>Base run</small>}
+                {highlight && <small>No retry</small>}
               </div>
               <div className="arm-score">
                 <span className="arm-track" aria-hidden="true">
@@ -256,13 +289,15 @@ export function AnswerStudy({
         </div>
       </div>
       <p className="answer-difference">
-        Compared with extraction on the same {total} questions, the base run
-        gained {g.over_extraction.wins} complete answers, lost{" "}
-        {g.over_extraction.losses} and tied on {g.over_extraction.ties}. The
-        paired gain was {(g.over_extraction.difference * 100).toFixed(1)}{" "}
-        percentage points (95% group bootstrap interval{" "}
-        {(g.over_extraction.low * 100).toFixed(1)} to{" "}
-        {(g.over_extraction.high * 100).toFixed(1)}).
+        The base run checks Gemini’s citations, numbers and expense categories.
+        The last two rows test separate changes to that run. Local checks
+        improved {rules.effect.wins} answers, lost {rules.effect.losses} and
+        tied on {rules.effect.ties}. The paired gain was{" "}
+        {(rules.effect.difference * 100).toFixed(1)} percentage points (95%
+        group bootstrap interval {(rules.effect.low * 100).toFixed(1)} to{" "}
+        {(rules.effect.high * 100).toFixed(1)}). With the same local rules,
+        using Gemini added {rules.over_local_only.wins} complete answers over
+        extraction and lost {rules.over_local_only.losses}.
       </p>
       <div className="answer-examples">
         {examples.map(([id, label, description]) => (

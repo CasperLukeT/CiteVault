@@ -11,11 +11,13 @@ At fictional Northstar Labs, the monthly remote-work limit fell from **$500 to $
 ## Check the evidence
 
 1. Select **$500** and **$300**. Check the highlighted rows on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
-2. Select **Try a purchase** and switch between the two dates. Open **Why this date?** to see the rule above the table. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) checks the monthly limit. Claim approval requires a separate review.
+2. Select **Try a purchase** and switch between the two dates. Open **Why this date?** to see the rule above the table. Then choose **When should I file?** and follow the link to the 30 or 45 calendar days in the PDF. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) counts from the next day. Finance confirms the cutoff and eligibility.
 3. Close the estimate and select **Remove v1 evidence**. Only the current limit remains. The change and the calculator disappear.
 4. Choose **Restricted case** as Employee, then select **Try as HR & Security**. The same question now has a source.
 
 Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked. In version 2 the date rule moved from tenth place to second after reranking. The allowance row ranked first at both stages.
+
+Try **Filing deadlines** for a different decision. Both paragraphs scored too low for generation. The app can still quote the matching instructions side by side. [See the original miss and both citations](https://casperluket.github.io/CiteVault/#results/home-claim-window).
 
 GitHub Pages replays a fixed set of PostgreSQL searches and recorded Gemini responses. Visitors need no key. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
 
@@ -52,14 +54,18 @@ Reranked hybrid search retrieved every required passage for **30/30** questions.
 | --- | ---: | ---: |
 | Extract the first matching passage per edition | 10/30 | 10/10 |
 | Gemini with citation, excerpt and value checks | 27/30 | 9/10 |
-| Add the expense category check | 26/30 | 10/10 |
-| Also allow one search rewrite | 27/30 | 10/10 |
+| Base run with a literal expense check | 26/30 | 10/10 |
+| Base run + one optional search rewrite | 27/30 | 10/10 |
+| Local extraction + policy rules, no answer model | 13/30 | 10/10 |
+| Base run + policy rules, no retry | 29/30 | 10/10 |
 
-**34/34** draft references pointed to supplied passages. **32/34** statements passed the content checks. An exact row for a [general allowance](https://casperluket.github.io/CiteVault/#results/coffee-budget) did not establish a separate coffee benefit. The category check caught this but also rejected a [valid hotel paraphrase](https://casperluket.github.io/CiteVault/#results/overseas-hotel).
+**29/30 complete answers with no extra model calls.** After inspecting errors, we added [three local checks](docs/architecture.md#015--read-the-conditions-next-to-the-figures). They match a [hotel paraphrase](https://casperluket.github.io/CiteVault/#results/overseas-hotel), cite the [period above a leave table](https://casperluket.github.io/CiteVault/#results/jury-duty) and compare [filing deadlines](https://casperluket.github.io/CiteVault/#results/home-claim-window) across editions. The same saved searches and drafts yielded 3 gains and 0 losses (95% group bootstrap interval +0.0 to +22.6 percentage points). The separate retry experiment recovered the [laptop case](https://casperluket.github.io/CiteVault/#results/lost-laptop).
 
-The checked pipeline gained 16 complete answers and lost 0 against extraction (95% group bootstrap interval for the paired difference +35.5 to +71.0 percentage points). Allowing one retry required 8 completed rewrites, 4 additional searches, 1 new answer and 1 failed attempt. The base run recorded 30 successful gemini-3.5-flash-lite generations and 1 failed attempt. Successful calls took 1.77 s at p50 and 5.29 s at p95, excluding search and pacing.
+**34/34** draft references pointed to supplied passages. **32/34** statements passed the content checks. An exact row for a [general allowance](https://casperluket.github.io/CiteVault/#results/coffee-budget) did not establish a separate coffee benefit. The base expense check caught this and the local rules preserved the refusal.
 
-This is a synthetic regression set. The category check and shared citation handling changed after we saw errors. A pass requires every labeled phrase and source. That test can miss a good paraphrase or overlook an unrelated extra claim. [Answer run `1298d511db79`](data/eval/latest_report.json) · [Recorded calls](data/fixtures/generations.json) · [Rewrite results](data/eval/rewrite_report.json)
+With the same local rules, using Gemini for answers gained 16 complete answers and lost 0 against extraction (95% group bootstrap interval for the paired difference +35.5 to +71.0 percentage points). Allowing one retry required 8 completed rewrites, 4 additional searches, 1 new answer and 1 failed attempt. The base run recorded 30 successful gemini-3.5-flash-lite generations and 1 failed attempt. Successful calls took 1.77 s at p50 and 5.29 s at p95, excluding search and pacing.
+
+This is a synthetic regression set. The category check and shared citation handling changed after we saw errors. A pass requires every labeled phrase and source. That test can miss a good paraphrase or overlook an unrelated extra claim. [Local checks `81abd25cf202`](data/eval/latest_report.json) · [Base run `1298d511db79`](data/eval/study.json) · [Recorded calls](data/fixtures/generations.json) · [Rewrite results](data/eval/rewrite_report.json)
 
 <!-- retrieval-study:end -->
 

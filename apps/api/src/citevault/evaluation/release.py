@@ -105,10 +105,18 @@ def build() -> tuple[StudySummary, dict[str, object]]:
     cited = {
         key
         for answer in answers
-        for variant in (answer.answer, answer.extraction, answer.without_category)
+        for variant in (
+            answer.answer,
+            answer.local_only,
+            answer.extraction,
+            answer.without_category,
+        )
         for key in variant.cited
     }
     cited.update(key for trial in summary.retry.trials for key in trial.result.cited)
+    cited.update(
+        key for a in answers if a.policy_evidence for key in a.policy_evidence.result.cited
+    )
     passages = {
         k: {
             "title": library[k].document.title,

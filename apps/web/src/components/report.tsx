@@ -139,9 +139,10 @@ function StudyLead({
         ))}
         <p className="study-footnote">
           {summary.total} synthetic cases · {summary.total - summary.answerable}{" "}
-          expected refusals excluded. After generation and checks,{" "}
-          {summary.generation.answer.complete} answers included every labeled
-          fact and citation.
+          expected refusals excluded. Local policy checks raised complete
+          answers from {summary.generation.answer.complete} to{" "}
+          {summary.generation.policy_evidence.totals.complete} on the same saved
+          responses.
         </p>
       </div>
     </section>
@@ -156,6 +157,10 @@ function inspectCopy(entry: StudyCase) {
       return "Both passages are in the right section. The web portal and phone have different start rules. Compare the hybrid list before and after reranking.";
     case "jury-duty":
       return "The table gives the allowance and recipient. A separate sentence establishes that the limit applies per event. Both passages are required.";
+    case "home-claim-window":
+      return "Both filing rules ranked below the threshold for generation. The documents use the same sentence with different numbers of calendar days.";
+    case "overseas-hotel":
+      return "The question asks about a hotel abroad. The table calls this international lodging. Check the domestic and international limits on the same page.";
     default:
       return entry.evidence.length === 0
         ? "No accessible answer was expected. A nearby passage can still rank first. Check whether the system refused below."

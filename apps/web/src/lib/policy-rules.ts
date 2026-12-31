@@ -1,0 +1,145 @@
+import type { EvidenceRule } from "./generated/types.gen";
+import type { Answer, RequestPayload } from "./policy";
+import type { Inspection } from "./stream";
+
+export const ruleNotes = {
+  lodging:
+    "The question specifies both a place and a type of stay. A short list of equivalent terms links it to one nightly cap. Other expenses and eligibility need separate evidence.",
+  allowance_period:
+    "The table gives the allowance and recipient. The sentence above it specifies how often it applies. Both have separate citations in the same section.",
+  matched_deadlines:
+    "The filing instructions match word for word apart from the number of days or hours. The application quotes each edition directly.",
+  unsupported_period:
+    "The leave table does not establish the requested period or unit. The application withheld the row to avoid implying a different allowance.",
+} satisfies Record<EvidenceRule, string>;
+
+export function filingPair(result: Answer) {
+  const [a, b] = result.evidence;
+  if (!a || !b || result.evidence.length !== 2 || result.status !== "linked")
+    return;
+  const left = a.source,
+    right = b.source;
+  if (
+    left.kind !== "paragraph" ||
+    right.kind !== "paragraph" ||
+    left.document.family !== right.document.family ||
+    left.document.id === right.document.id ||
+    left.document.version >= right.document.version ||
+    left.section_path !== right.section_path ||
+    left.heading !== right.heading
+  )
+    return;
+  const matches = [a, b].map(({ source, index }) => {
+    const sentences = source.content
+      .split(/(?<=[.!?])\s+/)
+      .filter((t) => /\bwithin\b/i.test(t));
+    const text = sentences[0];
+    if (sentences.length !== 1 || !text) return;
+    const time =
+      /\bwithin ([1-9]\d{0,3}) ((?:(?:calendar|business|working) )?(?:days?|hours?)) of /i.exec(
+        text,
+      );
+    if (!time?.[1] || !time[2]) return;
+    const label =
+      "v" + source.document.version + " · " + text + " [" + index + "]";
+    const pattern = text.replace(/\bwithin \d+ /i, "within # ");
+    return {
+      text,
+      pattern,
+      label,
+      daysOrHours: Number(time[1]),
+      unit: time[2],
+      source,
+      index,
+    };
+  });
+  const [first, second] = matches;
+  if (
+    !first ||
+    !second ||
+    first.pattern !== second.pattern ||
+    result.answer !== first.label + " " + second.label
+  )
+    return;
+  return { previous: first, current: second };
+}
+
+export function validateRule(
+  { review, result }: Inspection,
+  request: RequestPayload,
+) {
+  const rule = review?.evidence_rule;
+  if (!rule) return;
+  const [one, two] = result.evidence;
+  const invalid = () => {
+    throw new Error("The local check does not match the cited evidence.");
+  };
+  if (rule === "unsupported_period") {
+    if (
+      review.answer_origin !== "refusal" ||
+      result.evidence.length ||
+      result.status !== "abstained"
+    )
+      invalid();
+    return;
+  }
+  if (
+    review.answer_origin !== "extraction" ||
+    request.omit_earlier_evidence ||
+    (review.gate !== "ready" && review.gate !== "weak")
+  )
+    invalid();
+  if (rule === "matched_deadlines") {
+    const pair = filingPair(result);
+    if (
+      request.scope?.mode !== "compare" ||
+      !pair ||
+      pair.previous.source.document.version !== request.scope.earlier ||
+      pair.current.source.document.version !== request.scope.later ||
+      pair.current.source.document.family !== request.scope.family
+    )
+      invalid();
+    return;
+  }
+  if (request.scope?.mode === "compare") invalid();
+  if (rule === "lodging") {
+    if (
+      !one?.amount ||
+      one.amount.period !== "Per night" ||
+      !["Domestic lodging", "International lodging"].includes(
+        one.amount.category,
+      ) ||
+      result.status !== "verified" ||
+      result.answer !==
+        one.amount.category +
+          " in v" +
+          one.source.document.version +
+          " is " +
+          one.amount.currency +
+          " " +
+          one.amount.value +
+          " per night [1]. The cap alone does not establish eligibility."
+    )
+      invalid();
+    return;
+  }
+  if (
+    !one ||
+    !two ||
+    result.evidence.length !== 2 ||
+    result.status !== "linked" ||
+    one.source.kind !== "table_row" ||
+    two.source.kind !== "paragraph" ||
+    one.source.document.id !== two.source.document.id ||
+    one.source.section_id !== two.source.section_id ||
+    one.source.ordinal <= two.source.ordinal ||
+    !two.source.content
+      .split(/(?<=[.!?])\s+/)
+      .some(
+        (t) =>
+          /^The listed allowance is per [a-z]+\.$/i.test(t) &&
+          result.answer === one.source.content + " [1] " + t + " [2]",
+      )
+  )
+    invalid();
+}

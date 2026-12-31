@@ -26,12 +26,15 @@ _VALUE = re.compile(
 _UNSAFE = re.compile(r"(?:https?://|<[^>]*>|\[[^\]]*\]|[\x00-\x08\x0b\x0c\x0e-\x1f])", re.I)
 
 
+def unsafe_excerpt(text: str) -> bool:
+    return mentions_instructions(text) or _UNSAFE.search(text) is not None
+
+
 def issue(claim: Claim, hit: PassageMatch, question: str | None) -> Issue | None:
     if (
         mentions_instructions(hit.content)
-        or mentions_instructions(claim.statement)
+        or unsafe_excerpt(claim.statement)
         or "untrusted attachment" in hit.heading.casefold()
-        or _UNSAFE.search(claim.statement)
     ):
         return Issue.UNTRUSTED_CONTENT
     if claim.quote != hit.content and (

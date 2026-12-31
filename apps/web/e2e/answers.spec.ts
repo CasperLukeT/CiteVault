@@ -63,6 +63,8 @@ test("compare answer controls, inspect a refusal and a retry", async ({
   ).toHaveAttribute("aria-pressed", "true");
   const chart = report.getByRole("region", { name: "Answer comparison" });
   await expect(chart.getByText("26/30", { exact: true })).toBeVisible();
+  await expect(chart.getByText("29/30", { exact: true })).toBeVisible();
+  await expect(chart.getByText("13/30", { exact: true })).toBeVisible();
   await expect(chart.getByText("27/30", { exact: true })).toHaveCount(2);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: testInfo.outputPath("answers.png") });
@@ -108,7 +110,85 @@ test("compare answer controls, inspect a refusal and a retry", async ({
   await expect(result.getByText("Answer missed")).toHaveCount(2);
 });
 
+test(
+  "compare low scoring deadlines, see the local decision, then remove the older source",
+  { tag: "@compat" },
+  async ({ page, isMobile }, info) => {
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("button", { name: "Filing deadlines", exact: true })
+      .click();
+    const result = page.getByRole("region", { name: "Policy answer" });
+    await expect(result.getByText("Source linked")).toBeVisible();
+    await expect(
+      result.getByText("30 calendar days", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      result.getByText("45 calendar days", { exact: true }),
+    ).toBeVisible();
+    await page.screenshot({ path: info.outputPath("filing.png") });
+    await result
+      .getByRole("button", { name: "Show filing rule in v1" })
+      .click();
+    await expect(
+      page.getByRole("region", { name: "Cited passage" }),
+    ).toContainText("within 30 calendar days");
+    if (isMobile) await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Answer checks" }).click();
+    const checks = page.getByRole("dialog", { name: "Answer checks" });
+    await expect(checks.getByText("Local policy check")).toBeVisible();
+    await expect(checks.getByText("No answer generation")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Remove v1 evidence").check();
+    await expect(result.getByText("Insufficient evidence")).toBeVisible();
+    await expect(result).not.toContainText("calendar days");
+  },
+);
+
+test("open the additional evidence behind the leave allowance", async ({
+  page,
+}, info) => {
+  await page.goto("./#results/answers");
+  const report = page.getByRole("dialog", { name: "Evaluation results" });
+  await report
+    .getByRole("button", { name: "Find the missing leave condition" })
+    .click();
+  await report.getByRole("button", { name: "Jump to the answer" }).click();
+  const current = report.getByRole("group", { name: "Checked answer" });
+  await expect(current).toContainText("The listed allowance is per event.");
+  await expect(
+    report.getByText(/Missing in the answer · per event/),
+  ).toBeVisible();
+  await expect(current.getByText(/no additional model call/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath("recovered.png") });
+  if (!local) {
+    await current.getByRole("button", { name: /Open reference 2/ }).click();
+    const proof = page.getByRole("dialog", { name: "Benchmark source" });
+    await expect(
+      proof.getByRole("region", { name: "Cited passage" }),
+    ).toContainText("The listed allowance is per event.");
+    await expect(proof.getByTestId("highlight")).toBeInViewport();
+  }
+});
+
 if (local) {
+  test("quote the frequency with its own link, then withhold an unsupported annual total", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    const input = page.getByLabel("Ask about a policy");
+    const result = page.getByRole("region", { name: "Policy answer" });
+    await input.fill("Moving home allowance per event?");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(result).toContainText("1 working day");
+    await expect(result).toContainText("The listed allowance is per event.");
+    await input.fill("Jury duty allowance per year?");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(result).toContainText("Insufficient evidence");
+    await expect(result).not.toContainText("10 working days");
+  });
   test("the offline site needs no Google consent or key", async ({ page }) => {
     const urls: string[] = [];
     page.on("request", (r) => {

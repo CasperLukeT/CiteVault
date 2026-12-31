@@ -2,23 +2,33 @@
 
 import {
   ArrowUpRight,
+  CalendarDays,
+  ChevronDown,
   FileText,
   ReceiptText,
   RotateCcw,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { focusTrigger, useModal } from "@/lib/dialog";
 import { createPortal } from "react-dom";
 import {
   checkPurchase,
+  filingEstimate,
   localDay,
   precedingDay,
   usd,
   type Allowances,
   type Balance,
 } from "@/lib/allowance";
-import { displayDate, type Evidence } from "@/lib/policy";
+import {
+  ask,
+  findScenario,
+  displayDate,
+  type Evidence,
+  type Recording,
+} from "@/lib/policy";
 import { Inspector } from "./inspector";
 import "./purchase-check.css";
 
@@ -32,7 +42,13 @@ function example(rules: Allowances): Example {
   return { price: "420", date: rules.current.effective, usedByMonth: {} };
 }
 
-export function PurchaseCheck({ rules }: { rules: Allowances }) {
+interface PurchaseProps {
+  rules: Allowances;
+  library: Recording;
+  catalog: string;
+}
+
+export function PurchaseCheck({ rules, library, catalog }: PurchaseProps) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(() => example(rules));
   return (
@@ -48,6 +64,8 @@ export function PurchaseCheck({ rules }: { rules: Allowances }) {
         createPortal(
           <CheckDialog
             rules={rules}
+            library={library}
+            catalog={catalog}
             value={value}
             update={setValue}
             close={() => setOpen(false)}
@@ -58,8 +76,7 @@ export function PurchaseCheck({ rules }: { rules: Allowances }) {
   );
 }
 
-interface DialogProps {
-  rules: Allowances;
+interface DialogProps extends PurchaseProps {
   value: Example;
   update: (next: Example) => void;
   close: () => void;
@@ -67,10 +84,18 @@ interface DialogProps {
 
 type ShowPassage = (source: Evidence["source"]) => void;
 
-function CheckDialog({ rules, value, update, close }: DialogProps) {
+function CheckDialog({
+  rules,
+  library,
+  catalog,
+  value,
+  update,
+  close,
+}: DialogProps) {
   const dialog = useModal();
   const viewer = useRef<HTMLDialogElement>(null);
   const [source, setSource] = useState<Evidence["source"]>();
+  const [filing, setFiling] = useState(false);
 
   const show: ShowPassage = (passage) => {
     setSource(passage);
@@ -207,8 +232,29 @@ function CheckDialog({ rules, value, update, close }: DialogProps) {
             )}
           </div>
           <footer>
-            <strong>Estimate only.</strong> Check eligibility, receipts and
-            deadlines separately. Your entries stay in this tab.
+            {"balance" in result && (
+              <div className="filing-check">
+                <button
+                  className="filing-toggle"
+                  aria-expanded={filing}
+                  onClick={() => setFiling(!filing)}
+                >
+                  <CalendarDays size={16} /> When should I file?
+                  <ChevronDown size={16} />
+                </button>
+                {filing && (
+                  <FilingDate
+                    rules={rules}
+                    library={library}
+                    catalog={catalog}
+                    purchaseDate={date}
+                    show={show}
+                  />
+                )}
+              </div>
+            )}
+            <strong>Estimate only.</strong> Confirm eligibility with Finance.
+            Your entries stay in this tab.
           </footer>
         </div>
       </dialog>
@@ -229,6 +275,65 @@ function CheckDialog({ rules, value, update, close }: DialogProps) {
         )}
       </dialog>
     </>
+  );
+}
+
+function FilingDate({
+  rules,
+  library,
+  catalog,
+  purchaseDate,
+  show,
+}: PurchaseProps & { purchaseDate: string; show: ShowPassage }) {
+  const item = findScenario("filing");
+  const panel = useRef<HTMLDivElement>(null);
+  const search = useQuery({
+    queryKey: [
+      "question",
+      library.persona,
+      item.request,
+      item.external,
+      catalog,
+    ],
+    queryFn: ({ signal }) => ask(library, item, signal),
+    refetchOnReconnect: false,
+    retry: false,
+  });
+  const result =
+    search.data && filingEstimate(rules, search.data, purchaseDate);
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: "nearest" });
+  }, [search.status]);
+  return (
+    <div ref={panel} className="filing-result" aria-live="polite">
+      {search.isPending ? (
+        "Checking each edition…"
+      ) : search.isError || !result ? (
+        <p>
+          The filing window could not be verified for these editions. Check with
+          Finance.
+        </p>
+      ) : (
+        <>
+          <div>
+            <span>Estimated filing date</span>
+            <strong>{displayDate(result.date)}</strong>
+            <button
+              onClick={focusTrigger(() => show(result.source))}
+              aria-haspopup="dialog"
+            >
+              v{result.source.document.version} · {result.days} calendar days{" "}
+              <ArrowUpRight size={14} />
+            </button>
+          </div>
+          <p>
+            Attach an itemized receipt. We use the policy in force on the
+            purchase date and count the next day as day one. Confirm the cutoff
+            with Finance.
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 
