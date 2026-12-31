@@ -201,6 +201,28 @@ test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
     for (const { name, pixels } of excess)
       expect(pixels, name + " at " + width + "px").toBeLessThanOrEqual(1);
   }
+
+  if (isMobile) return;
+  // A wide viewport can still have a narrow answer column after dragging.
+  await page.setViewportSize({ width: 1920, height: 720 });
+  const divider = page.getByRole("separator", { name: "Resize answer" });
+  await expect
+    .poll(async () => Number(await divider.getAttribute("aria-valuenow")))
+    .toBeGreaterThan(720);
+  await divider.press("Home");
+  await expect(divider).toHaveAttribute("aria-valuenow", "430");
+  for (const key of ["Shift+ArrowRight", "Shift+ArrowRight", "ArrowRight"])
+    await divider.press(key);
+  await expect(divider).toHaveAttribute("aria-valuenow", "538");
+  const row = page.locator(".figures");
+  expect(
+    await row.evaluate((element) => element.scrollWidth - element.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  const price = await row.locator(".dollars").first().boundingBox();
+  const delta = await row.locator(".change").boundingBox();
+  if (!price || !delta) throw new Error("Missing price or change");
+  expect(delta.y).toBeLessThan(price.y + price.height);
+  expect(delta.y + delta.height).toBeGreaterThan(price.y);
 });
 
 if (process.env.CITEVAULT_TEST_LIVE) {
