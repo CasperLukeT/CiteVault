@@ -48,6 +48,22 @@ export const zDocumentStatus = z.enum([
     'archived'
 ]);
 
+/**
+ * DoneEvent
+ */
+export const zDoneEvent = z.object({
+    type: z.literal('done').optional().default('done')
+});
+
+/**
+ * FailureEvent
+ */
+export const zFailureEvent = z.object({
+    code: z.enum(['PROVIDER_UNAVAILABLE', 'INTERNAL_ERROR']),
+    message: z.string(),
+    type: z.literal('error').optional().default('error')
+});
+
 export const zFamilyKey = z.string().regex(/^[a-z][a-z0-9-]{1,63}$/);
 
 /**
@@ -56,6 +72,29 @@ export const zFamilyKey = z.string().regex(/^[a-z][a-z0-9-]{1,63}$/);
 export const zCurrent = z.object({
     family: zFamilyKey.nullish(),
     mode: z.literal('current').optional().default('current')
+});
+
+/**
+ * PairedChange
+ */
+export const zPairedChange = z.object({
+    difference: z.number(),
+    groups: z.int(),
+    high: z.number(),
+    losses: z.int(),
+    low: z.number(),
+    ties: z.int(),
+    wins: z.int()
+});
+
+/**
+ * Comparison
+ */
+export const zComparison = z.object({
+    baseline: z.string(),
+    candidate: z.string(),
+    completeness: zPairedChange,
+    recall_at_5: zPairedChange
 });
 
 export const zPassageKind = z.enum(['table_row', 'paragraph']);
@@ -80,6 +119,76 @@ export const zDemoSession = z.object({
  * SourceType
  */
 export const zSourceType = z.enum(['pdf', 'markdown']);
+
+/**
+ * StepEvent
+ */
+export const zStepEvent = z.object({
+    latency_ms: z.number().nullish(),
+    node: z.enum([
+        'retrieve',
+        'rerank',
+        'verify'
+    ]),
+    status: z.enum(['started', 'completed']),
+    type: z.literal('step').optional().default('step')
+});
+
+/**
+ * Summary
+ */
+export const zSummary = z.object({
+    answerable: z.int(),
+    complete: z.int(),
+    mean_context_chars: z.number(),
+    mrr: z.number(),
+    ndcg_at_5: z.number(),
+    recall_at_5: z.number()
+});
+
+/**
+ * TimeSummary
+ */
+export const zTimeSummary = z.object({
+    count: z.int(),
+    mean_pairs: z.number().nullable(),
+    p50_ms: z.number(),
+    p95_ms: z.number()
+});
+
+/**
+ * Timings
+ */
+export const zTimings = z.object({
+    cold_first_cut_ms: z.number(),
+    input_sha256: z.string(),
+    measurements: z.record(z.string(), zTimeSummary),
+    platform: z.string(),
+    ranker_load_ms: z.number(),
+    trials: z.int(),
+    utc: z.iso.datetime()
+});
+
+/**
+ * StudySummary
+ */
+export const zStudySummary = z.object({
+    access_cases: z.int(),
+    answerable: z.int(),
+    comparisons: z.array(zComparison),
+    dense_first_removed: z.int(),
+    editions: z.int(),
+    embedding_model: z.string(),
+    families: z.int(),
+    forbidden_seen: z.int(),
+    keyword_first_removed: z.int(),
+    losses_at_cut: z.int(),
+    methods: z.record(z.string(), zSummary),
+    passages: z.int(),
+    ranker_revision: z.string(),
+    timings: zTimings,
+    total: z.int()
+});
 
 /**
  * ValidationError
@@ -135,8 +244,9 @@ export const zDocument = z.object({
 export const zPassageMatch = z.object({
     bounds: zBounds.nullable(),
     content: z.string(),
+    dense_score: z.number().nullish(),
     document: zDocument,
-    fts_score: z.number(),
+    fts_score: z.number().nullish(),
     heading: z.string(),
     kind: zPassageKind,
     ordinal: z.int(),
@@ -144,6 +254,29 @@ export const zPassageMatch = z.object({
     passage_id: z.uuid(),
     section_id: z.uuid(),
     section_path: z.string()
+});
+
+/**
+ * Candidate
+ */
+export const zCandidate = z.object({
+    dense_rank: z.int().nullable(),
+    fts_rank: z.int().nullable(),
+    rerank_rank: z.int().nullable(),
+    rerank_score: z.number().nullable(),
+    rrf_rank: z.int().nullable(),
+    rrf_score: z.number().nullable(),
+    selected: z.enum(['direct', 'sibling']).nullable(),
+    source: zPassageMatch
+});
+
+/**
+ * EditionSearch
+ */
+export const zEditionSearch = z.object({
+    omitted: z.boolean(),
+    passages: z.array(zCandidate),
+    version: zVersion.nullable()
 });
 
 /**
@@ -171,6 +304,17 @@ export const zAnswer = z.object({
 });
 
 /**
+ * SearchTrace
+ */
+export const zSearchTrace = z.object({
+    embedding: z.enum(['recorded', 'unavailable']),
+    limit: z.int(),
+    persona: zPersona,
+    ranking: z.array(zEditionSearch),
+    sections_per_search: z.int()
+});
+
+/**
  * Specific
  */
 export const zSpecific = z.object({
@@ -191,6 +335,37 @@ export const zQuestion = z.object({
         zCompare
     ]).optional()
 });
+
+/**
+ * TraceEvent
+ */
+export const zTraceEvent = z.object({
+    trace: zSearchTrace,
+    type: z.literal('trace').optional().default('trace')
+});
+
+/**
+ * VerificationEvent
+ */
+export const zVerificationEvent = z.object({
+    result: zAnswer,
+    type: z.literal('verification').optional().default('verification')
+});
+
+export const zEvent = z.discriminatedUnion('type', [
+    zStepEvent,
+    zTraceEvent,
+    zVerificationEvent,
+    zFailureEvent,
+    zDoneEvent
+]);
+
+/**
+ * StreamEvent
+ *
+ * The JSON payload of a single SSE data frame.
+ */
+export const zStreamEvent = zEvent;
 
 /**
  * Successful Response
@@ -231,6 +406,11 @@ export const zVersionsApiV1DocumentsDocumentIdVersionsGetPath = z.object({
 export const zVersionsApiV1DocumentsDocumentIdVersionsGetResponse = z.array(zDocument);
 
 /**
+ * Successful Response
+ */
+export const zPublicEvaluationApiV1EvalsLatestGetResponse = zStudySummary;
+
+/**
  * Response Health Api V1 Health Get
  *
  * Successful Response
@@ -243,3 +423,5 @@ export const zAnswerApiV1QueryPostBody = zQuestion;
  * Successful Response
  */
 export const zAnswerApiV1QueryPostResponse = zAnswer;
+
+export const zStreamApiV1QueryStreamPostBody = zQuestion;

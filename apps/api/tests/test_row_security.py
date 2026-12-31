@@ -8,7 +8,7 @@ from citevault.domain.policy import Persona
 from citevault.seed import editions, seed, source
 
 pytestmark = pytest.mark.integration
-READABLE_TABLES = ("documents", "document_files", "sections", "passages")
+READABLE_TABLES = ("documents", "document_files", "sections", "passages", "passage_vectors")
 
 
 async def test_empty_scope_and_reused_connection_fail_closed(databases: Databases) -> None:
@@ -67,6 +67,15 @@ async def test_one_audience_for_file_and_all_fragments(databases: Databases, rol
                 text(f"SELECT count(*) FROM {table} WHERE content LIKE '%Juniper desk%'")
             )
             assert count == int(allowed)
+        assert await conn.scalar(text("SELECT count(*) FROM passage_vectors")) == await conn.scalar(
+            text("SELECT count(*) FROM passages")
+        )
+        vectors = await conn.scalar(
+            text(
+                "SELECT count(*) FROM passage_vectors v JOIN passages p ON p.id=v.passage_id WHERE p.content LIKE '%Juniper desk%'"
+            )
+        )
+        assert vectors == int(allowed)
         assert (
             await conn.scalar(text("SELECT count(*) FROM documents WHERE family_key='remote-work'"))
             == 2

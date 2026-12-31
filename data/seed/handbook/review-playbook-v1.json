@@ -1,0 +1,55 @@
+{
+  "family": "review-playbook",
+  "version": 1,
+  "code": "HR-331",
+  "department": "hr",
+  "min_role": "manager",
+  "title": "Review Cycle Guide",
+  "effective_from": "2026-01-15",
+  "format": "markdown",
+  "pages": [
+    {
+      "title": "Calibration meeting",
+      "intro": "A manager prepares a short evidence packet for each direct report. The meeting lead records any change to a proposed rating.",
+      "sections": [
+        {
+          "heading": "Submission window",
+          "paragraphs": [
+            "Submit the calibration packet in the People Portal by April 8. Include two dated examples of work from the review period.",
+            "Remove client names and personal health details from the evidence packet."
+          ]
+        },
+        {
+          "heading": "Independent review",
+          "paragraphs": [
+            "The second reviewer must belong to another reporting line. Record their sign-off in the Linden register before releasing the rating."
+          ]
+        },
+        {
+          "heading": "Rating disputes",
+          "paragraphs": [
+            "A manager forwards a disputed rating to the calibration chair within 3 working days. The employee receives a written outcome before the cycle closes."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "After the meeting",
+      "intro": "A rating remains provisional until People Operations releases the cycle.",
+      "sections": [
+        {
+          "heading": "Communicating the outcome",
+          "paragraphs": [
+            "Hold a private review meeting within 10 working days of release. Share the signed review through the People Portal only."
+          ]
+        },
+        {
+          "heading": "Working notes",
+          "paragraphs": [
+            "Delete draft calibration notes 30 days after the signed review is released. The final review remains in the personnel record."
+          ]
+        }
+      ]
+    }
+  ]
+}

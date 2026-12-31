@@ -1,0 +1,572 @@
+{
+  "access_cases": 5,
+  "answerable": 30,
+  "comparisons": [
+    {
+      "baseline": "fts",
+      "candidate": "fts_cover",
+      "completeness": {
+        "difference": -0.03333333333333333,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 1,
+        "low": -0.1,
+        "ties": 29,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "fts_parent",
+      "completeness": {
+        "difference": 0.3,
+        "groups": 24,
+        "high": 0.4666666666666667,
+        "losses": 0,
+        "low": 0.15143097643097647,
+        "ties": 21,
+        "wins": 9
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "dense",
+      "candidate": "dense_parent",
+      "completeness": {
+        "difference": 0.06666666666666667,
+        "groups": 24,
+        "high": 0.17857142857142858,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 28,
+        "wins": 2
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "rrf",
+      "candidate": "rrf_parent",
+      "completeness": {
+        "difference": 0.2,
+        "groups": 24,
+        "high": 0.3333333333333333,
+        "losses": 0,
+        "low": 0.07142857142857142,
+        "ties": 24,
+        "wins": 6
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts_parent",
+      "candidate": "rrf_parent",
+      "completeness": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      },
+      "recall_at_5": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "dense",
+      "completeness": {
+        "difference": 0.26666666666666666,
+        "groups": 24,
+        "high": 0.42424242424242425,
+        "losses": 0,
+        "low": 0.12903225806451613,
+        "ties": 22,
+        "wins": 8
+      },
+      "recall_at_5": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      }
+    },
+    {
+      "baseline": "dense",
+      "candidate": "rrf",
+      "completeness": {
+        "difference": -0.13333333333333333,
+        "groups": 24,
+        "high": -0.034482758620689655,
+        "losses": 4,
+        "low": -0.25,
+        "ties": 26,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "rrf",
+      "completeness": {
+        "difference": 0.13333333333333333,
+        "groups": 24,
+        "high": 0.27586206896551724,
+        "losses": 0,
+        "low": 0.030303030303030304,
+        "ties": 26,
+        "wins": 4
+      },
+      "recall_at_5": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      }
+    },
+    {
+      "baseline": "rrf",
+      "candidate": "standard_rank",
+      "completeness": {
+        "difference": 0.1,
+        "groups": 24,
+        "high": 0.23333333333333334,
+        "losses": 1,
+        "low": -0.03571428571428571,
+        "ties": 25,
+        "wins": 4
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "standard_rank",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.1,
+        "groups": 24,
+        "high": 0.22580645161290322,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 27,
+        "wins": 3
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "standard_rank",
+      "candidate": "reserve_rank",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "standard_rank",
+      "candidate": "union_rank",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts_parent",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      },
+      "recall_at_5": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      }
+    },
+    {
+      "baseline": "dense_parent",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "rrf_parent",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts_parent",
+      "candidate": "dense_parent",
+      "completeness": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      },
+      "recall_at_5": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.3333333333333333,
+        "groups": 24,
+        "high": 0.5,
+        "losses": 0,
+        "low": 0.18181818181818182,
+        "ties": 20,
+        "wins": 10
+      },
+      "recall_at_5": {
+        "difference": 0.03333333333333333,
+        "groups": 24,
+        "high": 0.10344827586206896,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 29,
+        "wins": 1
+      }
+    },
+    {
+      "baseline": "dense",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.06666666666666667,
+        "groups": 24,
+        "high": 0.17857142857142858,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 28,
+        "wins": 2
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 24,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 30,
+        "wins": 0
+      }
+    }
+  ],
+  "dense_first_removed": 0,
+  "editions": 12,
+  "embedding_model": "gemini-embedding-2",
+  "families": 10,
+  "forbidden_seen": 0,
+  "keyword_first_removed": 0,
+  "losses_at_cut": 0,
+  "methods": {
+    "dense": {
+      "answerable": 30,
+      "complete": 28,
+      "mean_context_chars": 492.1666666666667,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "dense_parent": {
+      "answerable": 30,
+      "complete": 30,
+      "mean_context_chars": 921.2,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "fts": {
+      "answerable": 30,
+      "complete": 20,
+      "mean_context_chars": 472.43333333333334,
+      "mrr": 0.9152777777777777,
+      "ndcg_at_5": 0.9277500408699412,
+      "recall_at_5": 0.9666666666666667
+    },
+    "fts_cover": {
+      "answerable": 30,
+      "complete": 19,
+      "mean_context_chars": 471.8333333333333,
+      "mrr": 0.8958333333333334,
+      "ndcg_at_5": 0.913135169868542,
+      "recall_at_5": 0.9666666666666667
+    },
+    "fts_cover_parent": {
+      "answerable": 30,
+      "complete": 28,
+      "mean_context_chars": 850.5,
+      "mrr": 0.8958333333333334,
+      "ndcg_at_5": 0.913135169868542,
+      "recall_at_5": 0.9666666666666667
+    },
+    "fts_parent": {
+      "answerable": 30,
+      "complete": 29,
+      "mean_context_chars": 849.1,
+      "mrr": 0.9152777777777777,
+      "ndcg_at_5": 0.9277500408699412,
+      "recall_at_5": 0.9666666666666667
+    },
+    "reserve_parent": {
+      "answerable": 30,
+      "complete": 30,
+      "mean_context_chars": 926.6333333333333,
+      "mrr": 0.9555555555555556,
+      "ndcg_at_5": 0.969021390631844,
+      "recall_at_5": 1.0
+    },
+    "reserve_rank": {
+      "answerable": 30,
+      "complete": 27,
+      "mean_context_chars": 499.46666666666664,
+      "mrr": 0.9555555555555556,
+      "ndcg_at_5": 0.969021390631844,
+      "recall_at_5": 1.0
+    },
+    "rrf": {
+      "answerable": 30,
+      "complete": 24,
+      "mean_context_chars": 472.3,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "rrf_parent": {
+      "answerable": 30,
+      "complete": 30,
+      "mean_context_chars": 924.4666666666667,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "standard_parent": {
+      "answerable": 30,
+      "complete": 30,
+      "mean_context_chars": 926.6333333333333,
+      "mrr": 0.9555555555555556,
+      "ndcg_at_5": 0.969021390631844,
+      "recall_at_5": 1.0
+    },
+    "standard_rank": {
+      "answerable": 30,
+      "complete": 27,
+      "mean_context_chars": 499.46666666666664,
+      "mrr": 0.9555555555555556,
+      "ndcg_at_5": 0.969021390631844,
+      "recall_at_5": 1.0
+    },
+    "union_parent": {
+      "answerable": 30,
+      "complete": 30,
+      "mean_context_chars": 915.0333333333333,
+      "mrr": 0.9555555555555556,
+      "ndcg_at_5": 0.969021390631844,
+      "recall_at_5": 1.0
+    },
+    "union_rank": {
+      "answerable": 30,
+      "complete": 27,
+      "mean_context_chars": 497.8666666666667,
+      "mrr": 0.9555555555555556,
+      "ndcg_at_5": 0.969021390631844,
+      "recall_at_5": 1.0
+    }
+  },
+  "passages": 134,
+  "ranker_revision": "858a1ac046a05663a35367eac852d7f76feeefdd",
+  "timings": {
+    "cold_first_cut_ms": 94.99130002222955,
+    "input_sha256": "7de1abaad69e0fd754ee6392b6b9e97ecd6033d7b051b7f425c39e1e8d3fe3af",
+    "measurements": {
+      "dense_sql": {
+        "count": 120,
+        "mean_pairs": null,
+        "p50_ms": 4.291899997042492,
+        "p95_ms": 5.936625006143003
+      },
+      "fts_cover_sql": {
+        "count": 120,
+        "mean_pairs": null,
+        "p50_ms": 3.5995999933220446,
+        "p95_ms": 7.188885036157443
+      },
+      "fts_sql": {
+        "count": 120,
+        "mean_pairs": null,
+        "p50_ms": 2.86550002056174,
+        "p95_ms": 3.967559992452152
+      },
+      "reserve": {
+        "count": 120,
+        "mean_pairs": 19.725,
+        "p50_ms": 99.19305000221357,
+        "p95_ms": 121.95050999580417
+      },
+      "standard": {
+        "count": 120,
+        "mean_pairs": 19.725,
+        "p50_ms": 99.7944500122685,
+        "p95_ms": 118.9832650241442
+      },
+      "union": {
+        "count": 120,
+        "mean_pairs": 29.5,
+        "p50_ms": 158.26590001233853,
+        "p95_ms": 243.7697650049813
+      }
+    },
+    "platform": "Windows AMD64",
+    "ranker_load_ms": 185.57440000586212,
+    "trials": 3,
+    "utc": "2026-12-31T00:49:34Z"
+  },
+  "total": 40
+}

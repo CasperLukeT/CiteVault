@@ -2,7 +2,10 @@ import { defineConfig } from "@playwright/test";
 
 const prefix = process.env.CITEVAULT_BASE_PATH ?? "";
 const target = process.env.CITEVAULT_TEST_URL;
-const url = target ?? "http://127.0.0.1:4173" + prefix + "/";
+const local = process.env.CITEVAULT_TEST_LIVE === "1";
+const url =
+  target ??
+  (local ? "http://127.0.0.1:3000/" : "http://127.0.0.1:4173" + prefix + "/");
 
 export default defineConfig({
   testDir: "./e2e",
@@ -27,10 +30,29 @@ export default defineConfig({
   ],
   webServer: target
     ? []
-    : {
-        command: "python ../../scripts/preview.py",
-        url,
-        reuseExistingServer: !process.env.CI,
-        timeout: 30000,
-      },
+    : local
+      ? [
+          {
+            command:
+              "uv run --frozen --directory ../api uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log",
+            url: "http://127.0.0.1:8000/api/v1/health",
+            timeout: 60000,
+          },
+          {
+            command: "pnpm run dev",
+            url,
+            timeout: 90000,
+            env: {
+              CITEVAULT_BASE_PATH: "",
+              CITEVAULT_API_ORIGIN: "http://127.0.0.1:8000",
+              CITEVAULT_REPLAY: "0",
+            },
+          },
+        ]
+      : {
+          command: "python ../../scripts/preview.py",
+          url,
+          reuseExistingServer: !process.env.CI,
+          timeout: 30000,
+        },
 });

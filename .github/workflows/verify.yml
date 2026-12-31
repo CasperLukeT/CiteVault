@@ -40,16 +40,21 @@ jobs:
       - name: Rebuild contracts and the fictional corpus
         run: |
           uv run --frozen --project apps/api python data/seed/build_seed_pdfs.py
+          uv run --frozen --directory apps/api python -m citevault.evaluation.release
           make contracts
-          git diff --exit-code -- data/seed apps/web/src/lib/generated
+          git diff --exit-code -- README.md data/seed data/eval apps/web/src/lib/generated
       - name: Check types, policies and evidence
         run: make lint test
       - name: Export a clean replay without model credentials
         run: make seed replay
+      - name: Compare retrieval against recorded inputs and expected evidence
+        run: make eval-smoke
       - name: Check desktop and mobile
         run: |
           pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
           make e2e
+      - name: Exercise local sessions, SQL and streamed answers without a provider key
+        run: make e2e-api
       - name: Package verified demo
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

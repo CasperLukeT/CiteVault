@@ -30,7 +30,7 @@ async def test_public_replay_is_complete_reproducible_and_scoped(
         "employee.json",
         "manager.json",
         "hr_security.json",
-        *(f"{e.document_id}.{e.source_type.value}" for e in editions()),
+        *(f"{e.document_id}.{e.source_type.suffix}" for e in editions()),
     }
     await export_replays(databases.reader, tmp_path)
     assert (tmp_path / "employee.json").read_bytes() == employee

@@ -11,3 +11,7 @@ await copyFile(
   resolve(out, "pdf.worker.min.mjs"),
 );
 await copyFile(resolve(root, "LICENSE"), resolve(out, "LICENSE.txt"));
+await copyFile(
+  resolve("../../data/eval/study.json"),
+  resolve("public/study.json"),
+);

@@ -21,6 +21,35 @@
     }
   },
   {
+    "slug": "lodging",
+    "label": "Hotel limit",
+    "request": {
+      "question": "How did the domestic lodging cap change?",
+      "scope": {
+        "mode": "compare",
+        "family": "business-travel",
+        "earlier": 1,
+        "later": 2
+      }
+    }
+  },
+  {
+    "slug": "support",
+    "label": "IT response time",
+    "request": {
+      "question": "What is the first response time for a blocked department?",
+      "scope": { "mode": "current", "family": "support-levels" }
+    }
+  },
+  {
+    "slug": "release",
+    "label": "Release window",
+    "request": {
+      "question": "When is the production change window?",
+      "scope": { "mode": "current", "family": "release-safety" }
+    }
+  },
+  {
     "slug": "access",
     "label": "Restricted case",
     "request": {

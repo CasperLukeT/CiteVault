@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 import pytest
+import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.session import engine_for
@@ -15,15 +16,25 @@ class Databases:
     worker: AsyncEngine
 
 
-@pytest.fixture
-async def databases() -> AsyncIterator[Databases]:
+@pytest_asyncio.fixture(scope="session", loop_scope="session")
+async def seeded() -> None:
     settings = AppSettings()
     worker = WorkerSettings()
     if settings.db_name != "citevault_test" or worker.db_name != "citevault_test":
         pytest.fail("Use CITEVAULT_DB_NAME=citevault_test for integration tests")
+    engine = engine_for(worker)
+    try:
+        await seed(engine)
+    finally:
+        await engine.dispose()
+
+
+@pytest.fixture
+async def databases(seeded: None) -> AsyncIterator[Databases]:
+    settings = AppSettings()
+    worker = WorkerSettings()
     db = Databases(engine_for(settings, pool_size=1), engine_for(worker))
     try:
-        await seed(db.worker)
         yield db
     finally:
         await db.worker.dispose()

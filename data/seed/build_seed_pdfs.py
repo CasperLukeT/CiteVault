@@ -11,7 +11,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
-from citevault.domain.policy import Department, Persona
+from citevault.domain.policy import Department, Persona, SourceType
 
 
 class Section(BaseModel):
@@ -26,6 +26,7 @@ class Page(BaseModel):
     title: str
     intro: str
     sections: list[Section]
+    rotated: bool = False
 
 
 class Edition(BaseModel):
@@ -37,6 +38,7 @@ class Edition(BaseModel):
     min_role: Persona
     title: str
     effective_from: date
+    format: SourceType = SourceType.PDF
     pages: list[Page]
 
 
@@ -145,6 +147,11 @@ def render(edition: Edition) -> bytes:
     canvas.setCreator("Northstar Labs / Policy library")
     canvas.setSubject("Fictional policy for the CiteVault demonstration")
     for number, page in enumerate(edition.pages, 1):
+        canvas.setPageRotation(90 if page.rotated else 0)
+        if page.rotated:
+            # /Rotate affects the viewport. Keep the table readable after rotation.
+            canvas.translate(HEIGHT, 0)
+            canvas.rotate(90)
         frame(canvas, edition, number)
         canvas.setFillColor(LEAF)
         canvas.setFont("Courier-Bold", 10)
@@ -172,20 +179,36 @@ def render(edition: Edition) -> bytes:
     return stream.getvalue()
 
 
+def markdown(edition: Edition) -> bytes:
+    parts = [
+        f"# {edition.title}",
+        f"{edition.code} / v{edition.version} / Effective {edition.effective_from.isoformat()}",
+    ]
+    for page in edition.pages:
+        parts.extend((f"## {page.title}", page.intro))
+        for section in page.sections:
+            if section.table or page.rotated:
+                raise ValueError("Tables and rotation are only supported in PDF fixtures")
+            parts.extend((f"### {section.heading}", *section.paragraphs))
+    return ("\n\n".join(parts) + "\n").encode("utf-8")
+
+
 def build() -> None:
     documents = BASE / "docs"
     documents.mkdir(exist_ok=True)
     manifest = []
     for path in sorted((BASE / "handbook").glob("*.json")):
         edition = Edition.model_validate_json(path.read_bytes())
-        name = f"{edition.family}-v{edition.version}.pdf"
-        pdf = render(edition)
-        (documents / name).write_bytes(pdf)
+        is_pdf = edition.format == SourceType.PDF
+        suffix = "pdf" if is_pdf else "md"
+        name = f"{edition.family}-v{edition.version}.{suffix}"
+        payload = render(edition) if is_pdf else markdown(edition)
+        (documents / name).write_bytes(payload)
         manifest.append(
             {
-                **edition.model_dump(mode="json", exclude={"pages"}),
+                **edition.model_dump(mode="json", exclude={"pages", "format"}),
                 "file": name,
-                "sha256": hashlib.sha256(pdf).hexdigest(),
+                "sha256": hashlib.sha256(payload).hexdigest(),
             }
         )
     (BASE / "manifest.json").write_text(

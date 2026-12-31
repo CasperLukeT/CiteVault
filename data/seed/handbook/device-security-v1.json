@@ -1,0 +1,63 @@
+{
+  "family": "device-security",
+  "version": 1,
+  "code": "SEC-108",
+  "department": "security",
+  "min_role": "employee",
+  "title": "Device Security",
+  "effective_from": "2025-11-01",
+  "pages": [
+    {
+      "title": "Company devices",
+      "intro": "The IT team issues laptops and phones to named users. Keep the assigned equipment in your possession during travel.",
+      "sections": [
+        {
+          "heading": "Screen lock",
+          "paragraphs": [
+            "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk.",
+            "Full-disk encryption is mandatory on company laptops, including loan devices. A personal computer cannot replace an enrolled device."
+          ]
+        },
+        {
+          "heading": "Lost or stolen equipment",
+          "paragraphs": [
+            "Report a missing device to the Security Hotline within 20 minutes of discovering the loss. Include the asset tag if available, the last known location and the time it was last seen.",
+            "Do not wait for a police report to call. The duty analyst decides whether to disable access or issue a remote wipe."
+          ]
+        },
+        {
+          "heading": "Returning equipment",
+          "paragraphs": [
+            "At the end of employment, return devices to IT no later than the final working day. IT provides a prepaid shipping label for remote staff."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Account recovery",
+      "intro": "A lost second factor requires identity verification. The service desk records recovery activity in the ticket.",
+      "sections": [
+        {
+          "heading": "Temporary access",
+          "paragraphs": [
+            "A recovery code is valid for 30 minutes and can be used once. Enroll a replacement factor before closing the session.",
+            "The help desk never asks an employee to read out a one-time code."
+          ]
+        },
+        {
+          "heading": "Travel loan devices",
+          "paragraphs": [
+            "Request a travel loan laptop at least 7 business days before departure. Return it within 2 business days after the trip.",
+            "A loan laptop is issued with a temporary account. Files saved locally are erased on return."
+          ]
+        },
+        {
+          "heading": "Removable media",
+          "paragraphs": [
+            "Only encrypted drives registered with IT may hold internal records. A supplier's drive must go to the scanning station before use."
+          ]
+        }
+      ]
+    }
+  ]
+}

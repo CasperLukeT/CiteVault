@@ -53,6 +53,41 @@ export type Bounds = [
 ];
 
 /**
+ * Candidate
+ */
+export type Candidate = {
+    /**
+     * Dense Rank
+     */
+    dense_rank: number | null;
+    /**
+     * Fts Rank
+     */
+    fts_rank: number | null;
+    /**
+     * Rerank Rank
+     */
+    rerank_rank: number | null;
+    /**
+     * Rerank Score
+     */
+    rerank_score: number | null;
+    /**
+     * Rrf Rank
+     */
+    rrf_rank: number | null;
+    /**
+     * Rrf Score
+     */
+    rrf_score: number | null;
+    /**
+     * Selected
+     */
+    selected: 'direct' | 'sibling' | null;
+    source: PassageMatch;
+};
+
+/**
  * Compare
  */
 export type Compare = {
@@ -63,6 +98,22 @@ export type Compare = {
      * Mode
      */
     mode?: 'compare';
+};
+
+/**
+ * Comparison
+ */
+export type Comparison = {
+    /**
+     * Baseline
+     */
+    baseline: string;
+    /**
+     * Candidate
+     */
+    candidate: string;
+    completeness: PairedChange;
+    recall_at_5: PairedChange;
 };
 
 /**
@@ -144,6 +195,43 @@ export type Document = {
 export type DocumentStatus = 'draft' | 'active' | 'superseded' | 'archived';
 
 /**
+ * DoneEvent
+ */
+export type DoneEvent = {
+    /**
+     * Type
+     */
+    type?: 'done';
+};
+
+/**
+ * EditionSearch
+ */
+export type EditionSearch = {
+    /**
+     * Omitted
+     */
+    omitted: boolean;
+    /**
+     * Passages
+     */
+    passages: Array<Candidate>;
+    version: Version | null;
+};
+
+export type Event = ({
+    type: 'step';
+} & StepEvent) | ({
+    type: 'trace';
+} & TraceEvent) | ({
+    type: 'verification';
+} & VerificationEvent) | ({
+    type: 'error';
+} & FailureEvent) | ({
+    type: 'done';
+} & DoneEvent);
+
+/**
  * Evidence
  */
 export type Evidence = {
@@ -153,6 +241,24 @@ export type Evidence = {
      */
     index: number;
     source: PassageMatch;
+};
+
+/**
+ * FailureEvent
+ */
+export type FailureEvent = {
+    /**
+     * Code
+     */
+    code: 'PROVIDER_UNAVAILABLE' | 'INTERNAL_ERROR';
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Type
+     */
+    type?: 'error';
 };
 
 export type FamilyKey = string;
@@ -167,6 +273,40 @@ export type HttpValidationError = {
     detail?: Array<ValidationError>;
 };
 
+/**
+ * PairedChange
+ */
+export type PairedChange = {
+    /**
+     * Difference
+     */
+    difference: number;
+    /**
+     * Groups
+     */
+    groups: number;
+    /**
+     * High
+     */
+    high: number;
+    /**
+     * Losses
+     */
+    losses: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * Ties
+     */
+    ties: number;
+    /**
+     * Wins
+     */
+    wins: number;
+};
+
 export type PassageKind = 'table_row' | 'paragraph';
 
 /**
@@ -178,11 +318,15 @@ export type PassageMatch = {
      * Content
      */
     content: string;
+    /**
+     * Dense Score
+     */
+    dense_score?: number | null;
     document: Document;
     /**
      * Fts Score
      */
-    fts_score: number;
+    fts_score?: number | null;
     /**
      * Heading
      */
@@ -240,6 +384,29 @@ export type Question = {
 };
 
 /**
+ * SearchTrace
+ */
+export type SearchTrace = {
+    /**
+     * Embedding
+     */
+    embedding: 'recorded' | 'unavailable';
+    /**
+     * Limit
+     */
+    limit: number;
+    persona: Persona;
+    /**
+     * Ranking
+     */
+    ranking: Array<EditionSearch>;
+    /**
+     * Sections Per Search
+     */
+    sections_per_search: number;
+};
+
+/**
  * SourceType
  */
 export type SourceType = 'pdf' | 'markdown';
@@ -254,6 +421,199 @@ export type Specific = {
      */
     mode?: 'version';
     version: Version;
+};
+
+/**
+ * StepEvent
+ */
+export type StepEvent = {
+    /**
+     * Latency Ms
+     */
+    latency_ms?: number | null;
+    /**
+     * Node
+     */
+    node: 'retrieve' | 'rerank' | 'verify';
+    /**
+     * Status
+     */
+    status: 'started' | 'completed';
+    /**
+     * Type
+     */
+    type?: 'step';
+};
+
+/**
+ * StreamEvent
+ *
+ * The JSON payload of a single SSE data frame.
+ */
+export type StreamEvent = Event;
+
+/**
+ * StudySummary
+ */
+export type StudySummary = {
+    /**
+     * Access Cases
+     */
+    access_cases: number;
+    /**
+     * Answerable
+     */
+    answerable: number;
+    /**
+     * Comparisons
+     */
+    comparisons: Array<Comparison>;
+    /**
+     * Dense First Removed
+     */
+    dense_first_removed: number;
+    /**
+     * Editions
+     */
+    editions: number;
+    /**
+     * Embedding Model
+     */
+    embedding_model: string;
+    /**
+     * Families
+     */
+    families: number;
+    /**
+     * Forbidden Seen
+     */
+    forbidden_seen: number;
+    /**
+     * Keyword First Removed
+     */
+    keyword_first_removed: number;
+    /**
+     * Losses At Cut
+     */
+    losses_at_cut: number;
+    /**
+     * Methods
+     */
+    methods: {
+        [key: string]: Summary;
+    };
+    /**
+     * Passages
+     */
+    passages: number;
+    /**
+     * Ranker Revision
+     */
+    ranker_revision: string;
+    timings: Timings;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Summary
+ */
+export type Summary = {
+    /**
+     * Answerable
+     */
+    answerable: number;
+    /**
+     * Complete
+     */
+    complete: number;
+    /**
+     * Mean Context Chars
+     */
+    mean_context_chars: number;
+    /**
+     * Mrr
+     */
+    mrr: number;
+    /**
+     * Ndcg At 5
+     */
+    ndcg_at_5: number;
+    /**
+     * Recall At 5
+     */
+    recall_at_5: number;
+};
+
+/**
+ * TimeSummary
+ */
+export type TimeSummary = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Mean Pairs
+     */
+    mean_pairs: number | null;
+    /**
+     * P50 Ms
+     */
+    p50_ms: number;
+    /**
+     * P95 Ms
+     */
+    p95_ms: number;
+};
+
+/**
+ * Timings
+ */
+export type Timings = {
+    /**
+     * Cold First Cut Ms
+     */
+    cold_first_cut_ms: number;
+    /**
+     * Input Sha256
+     */
+    input_sha256: string;
+    /**
+     * Measurements
+     */
+    measurements: {
+        [key: string]: TimeSummary;
+    };
+    /**
+     * Platform
+     */
+    platform: string;
+    /**
+     * Ranker Load Ms
+     */
+    ranker_load_ms: number;
+    /**
+     * Trials
+     */
+    trials: number;
+    /**
+     * Utc
+     */
+    utc: string;
+};
+
+/**
+ * TraceEvent
+ */
+export type TraceEvent = {
+    trace: SearchTrace;
+    /**
+     * Type
+     */
+    type?: 'trace';
 };
 
 /**
@@ -282,6 +642,17 @@ export type ValidationError = {
      * Error Type
      */
     type: string;
+};
+
+/**
+ * VerificationEvent
+ */
+export type VerificationEvent = {
+    result: Answer;
+    /**
+     * Type
+     */
+    type?: 'verification';
 };
 
 export type Version = number;
@@ -419,6 +790,22 @@ export type VersionsApiV1DocumentsDocumentIdVersionsGetResponses = {
 
 export type VersionsApiV1DocumentsDocumentIdVersionsGetResponse = VersionsApiV1DocumentsDocumentIdVersionsGetResponses[keyof VersionsApiV1DocumentsDocumentIdVersionsGetResponses];
 
+export type PublicEvaluationApiV1EvalsLatestGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/evals/latest';
+};
+
+export type PublicEvaluationApiV1EvalsLatestGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StudySummary;
+};
+
+export type PublicEvaluationApiV1EvalsLatestGetResponse = PublicEvaluationApiV1EvalsLatestGetResponses[keyof PublicEvaluationApiV1EvalsLatestGetResponses];
+
 export type HealthApiV1HealthGetData = {
     body?: never;
     path?: never;
@@ -463,3 +850,26 @@ export type AnswerApiV1QueryPostResponses = {
 };
 
 export type AnswerApiV1QueryPostResponse = AnswerApiV1QueryPostResponses[keyof AnswerApiV1QueryPostResponses];
+
+export type StreamApiV1QueryStreamPostData = {
+    body: Question;
+    path?: never;
+    query?: never;
+    url: '/api/v1/query/stream';
+};
+
+export type StreamApiV1QueryStreamPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StreamApiV1QueryStreamPostError = StreamApiV1QueryStreamPostErrors[keyof StreamApiV1QueryStreamPostErrors];
+
+export type StreamApiV1QueryStreamPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};

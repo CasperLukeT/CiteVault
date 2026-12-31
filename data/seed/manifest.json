@@ -1,5 +1,27 @@
 [
   {
+    "family": "business-travel",
+    "version": 1,
+    "code": "FIN-210",
+    "department": "finance",
+    "min_role": "employee",
+    "title": "Business Travel",
+    "effective_from": "2023-04-01",
+    "file": "business-travel-v1.pdf",
+    "sha256": "b9a59950060e19f3565802f822b8b2f5175400b7542e111c943a11bcb2126618"
+  },
+  {
+    "family": "business-travel",
+    "version": 2,
+    "code": "FIN-210",
+    "department": "finance",
+    "min_role": "employee",
+    "title": "Business Travel",
+    "effective_from": "2026-03-01",
+    "file": "business-travel-v2.pdf",
+    "sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868"
+  },
+  {
     "family": "case-handling",
     "version": 1,
     "code": "SEC-217",
@@ -9,6 +31,50 @@
     "effective_from": "2025-08-01",
     "file": "case-handling-v1.pdf",
     "sha256": "c784d3530ff3a249e290d0b19c04b51cb7471e4010a0e9f177df56e3fccae4b4"
+  },
+  {
+    "family": "device-security",
+    "version": 1,
+    "code": "SEC-108",
+    "department": "security",
+    "min_role": "employee",
+    "title": "Device Security",
+    "effective_from": "2025-11-01",
+    "file": "device-security-v1.pdf",
+    "sha256": "4b0e2d610caad53540f0ad6b2d6aa79348151d0174c6c4bbbb8b935058b24382"
+  },
+  {
+    "family": "paid-absence",
+    "version": 1,
+    "code": "HR-112",
+    "department": "hr",
+    "min_role": "employee",
+    "title": "Paid Time Off",
+    "effective_from": "2026-02-01",
+    "file": "paid-absence-v1.pdf",
+    "sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df"
+  },
+  {
+    "family": "purchase-approvals",
+    "version": 1,
+    "code": "FIN-302",
+    "department": "finance",
+    "min_role": "manager",
+    "title": "Purchase Approvals",
+    "effective_from": "2025-07-01",
+    "file": "purchase-approvals-v1.pdf",
+    "sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee"
+  },
+  {
+    "family": "release-safety",
+    "version": 1,
+    "code": "ENG-415",
+    "department": "engineering",
+    "min_role": "employee",
+    "title": "Release Safety",
+    "effective_from": "2025-12-01",
+    "file": "release-safety-v1.md",
+    "sha256": "be93be40712e7e1d4e417445a7cb95d393ef41b45268107f6d84ed0579ece5b1"
   },
   {
     "family": "remote-work",
@@ -31,5 +97,38 @@
     "effective_from": "2026-01-01",
     "file": "remote-work-v2.pdf",
     "sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b"
+  },
+  {
+    "family": "review-playbook",
+    "version": 1,
+    "code": "HR-331",
+    "department": "hr",
+    "min_role": "manager",
+    "title": "Review Cycle Guide",
+    "effective_from": "2026-01-15",
+    "file": "review-playbook-v1.md",
+    "sha256": "bb43e653d97a90d8d2a3f1ab7a684bbb2108d4b120437888708ec719582cc606"
+  },
+  {
+    "family": "support-levels",
+    "version": 1,
+    "code": "IT-207",
+    "department": "it",
+    "min_role": "employee",
+    "title": "Service Desk Handbook",
+    "effective_from": "2025-09-01",
+    "file": "support-levels-v1.pdf",
+    "sha256": "f5e7f44f3a9adbb25f26897814326aaacd05d0ae41cfa154f99c04f79cee8c9d"
+  },
+  {
+    "family": "vendor-intake",
+    "version": 1,
+    "code": "SEC-119",
+    "department": "security",
+    "min_role": "employee",
+    "title": "Supplier Intake Notes",
+    "effective_from": "2026-04-01",
+    "file": "vendor-intake-v1.md",
+    "sha256": "73003f185d7cf86d3e5efa6cc07fca1e448bb159be852149ff741aa27556f5c4"
   }
 ]

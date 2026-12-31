@@ -1,0 +1,62 @@
+{
+  "family": "purchase-approvals",
+  "version": 1,
+  "code": "FIN-302",
+  "department": "finance",
+  "min_role": "manager",
+  "title": "Purchase Approvals",
+  "effective_from": "2025-07-01",
+  "pages": [
+    {
+      "title": "Signing authority",
+      "intro": "These limits apply to the total purchase price including tax and delivery. A series of orders for the same project counts as one commitment.",
+      "sections": [
+        {
+          "heading": "Approval matrix",
+          "paragraphs": [
+            "Use the purchase total in USD. The approving manager must be independent of the requester."
+          ],
+          "table": [
+            ["Purchase total", "Approver", "Evidence needed"],
+            ["Up to USD 1,000", "Team lead", "Single quote"],
+            ["Over USD 1,000 to USD 5,000", "Department head", "Two quotes"],
+            ["Over USD 5,000 to USD 25,000", "Finance director", "Three quotes"],
+            ["Over USD 25,000", "Board chair", "Board minutes"]
+          ]
+        },
+        {
+          "heading": "Conflict of interest",
+          "paragraphs": [
+            "A manager with a personal interest in a supplier must disclose the interest and refer the request to the next independent approver.",
+            "Dividing an order to stay inside a lower approval band is prohibited."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Exceptions and renewals",
+      "intro": "Routine subscriptions must be reviewed before renewal. Emergency purchases follow a separate recording process.",
+      "sections": [
+        {
+          "heading": "Recurring commitments",
+          "paragraphs": [
+            "For a subscription, use the larger of twelve months of charges or the full non-cancellable term. Submit a renewal at least 21 days before the auto-renewal date."
+          ]
+        },
+        {
+          "heading": "Emergency purchases",
+          "paragraphs": [
+            "An on-call director may authorize an urgent repair up to USD 8,000 where delay would close an office. A written incident reference is mandatory.",
+            "File the emergency purchase record with Finance within 2 business days. This exception does not cover routine equipment replacements."
+          ]
+        },
+        {
+          "heading": "Record retention",
+          "paragraphs": [
+            "Keep approval emails, competing quotes and receipts together for 7 years after the end of the financial year."
+          ]
+        }
+      ]
+    }
+  ]
+}

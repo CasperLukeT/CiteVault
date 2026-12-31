@@ -51,6 +51,24 @@ def _blocks(page: Page) -> list[Block]:
     return sorted(blocks, key=lambda b: b.box[1])
 
 
+def pdf_bounds(box: Bounds, width: float, height: float, rotation: int) -> Bounds:
+    """Map upright top-left layout points to the PDF's original user space."""
+    left, top, right, bottom = box
+    match rotation % 360:
+        case 0:
+            points = left, height - bottom, right, height - top
+        case 90:
+            points = top, left, bottom, right
+        case 180:
+            points = width - right, top, width - left, bottom
+        case 270:
+            points = height - bottom, width - right, height - top, width - left
+        case _:
+            raise ValueError("Unsupported page rotation")
+    x0, y0, x1, y1 = points
+    return round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)
+
+
 def _passages(blocks: list[Block], page: Page) -> tuple[Passage, ...]:
     groups: list[tuple[int, Block]] = []
     group = 0
@@ -65,15 +83,13 @@ def _passages(blocks: list[Block], page: Page) -> tuple[Passage, ...]:
         group_blocks = [item[1] for item in lines]
         x0 = min(b.box[0] for b in group_blocks)
         x1 = max(b.box[2] for b in group_blocks)
-        # PDF.js expects unscaled points measured from the bottom-left corner.
-        y0 = float(page.height) - group_blocks[-1].box[3]
-        y1 = float(page.height) - group_blocks[0].box[1]
+        box = (x0, group_blocks[0].box[1], x1, group_blocks[-1].box[3])
         passages.append(
             Passage(
                 "table_row" if group_blocks[0].row else "paragraph",
                 " ".join(b.text for b in group_blocks),
                 page.page_number,
-                (round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)),
+                pdf_bounds(box, float(page.width), float(page.height), page.rotation),
             )
         )
     return tuple(passages)

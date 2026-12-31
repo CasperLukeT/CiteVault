@@ -42,7 +42,8 @@ class PassageMatch(Contract):
     ordinal: int
     page: int
     bounds: Bounds | None
-    fts_score: float
+    fts_score: float | None = None
+    dense_score: float | None = None
 
 
 class Current(Contract):

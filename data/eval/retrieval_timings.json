@@ -1,0 +1,46 @@
+{
+  "cold_first_cut_ms": 94.99130002222955,
+  "input_sha256": "7de1abaad69e0fd754ee6392b6b9e97ecd6033d7b051b7f425c39e1e8d3fe3af",
+  "measurements": {
+    "dense_sql": {
+      "count": 120,
+      "mean_pairs": null,
+      "p50_ms": 4.291899997042492,
+      "p95_ms": 5.936625006143003
+    },
+    "fts_cover_sql": {
+      "count": 120,
+      "mean_pairs": null,
+      "p50_ms": 3.5995999933220446,
+      "p95_ms": 7.188885036157443
+    },
+    "fts_sql": {
+      "count": 120,
+      "mean_pairs": null,
+      "p50_ms": 2.86550002056174,
+      "p95_ms": 3.967559992452152
+    },
+    "reserve": {
+      "count": 120,
+      "mean_pairs": 19.725,
+      "p50_ms": 99.19305000221357,
+      "p95_ms": 121.95050999580417
+    },
+    "standard": {
+      "count": 120,
+      "mean_pairs": 19.725,
+      "p50_ms": 99.7944500122685,
+      "p95_ms": 118.9832650241442
+    },
+    "union": {
+      "count": 120,
+      "mean_pairs": 29.5,
+      "p50_ms": 158.26590001233853,
+      "p95_ms": 243.7697650049813
+    }
+  },
+  "platform": "Windows AMD64",
+  "ranker_load_ms": 185.57440000586212,
+  "trials": 3,
+  "utc": "2026-12-31T00:49:34+00:00"
+}

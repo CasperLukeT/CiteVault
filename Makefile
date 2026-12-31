@@ -3,7 +3,7 @@ WEB = pnpm --dir apps/web
 TEST_DB = CITEVAULT_DB_NAME=citevault_test
 export NEXT_TELEMETRY_DISABLED = 1
 
-.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e
+.PHONY: setup db migrate seed api web demo replay contracts lint test test-db test-web e2e e2e-api models eval-smoke evaluate refresh-study
 
 setup:
 	python scripts/configure.py
@@ -20,7 +20,7 @@ migrate:
 seed: migrate
 	$(API) python -m citevault.seed
 
-api:
+api: models
 	$(API) uvicorn citevault.main:create_app --factory --host 127.0.0.1 --port 8000
 
 web:
@@ -29,7 +29,7 @@ web:
 demo: setup db seed replay
 	python scripts/preview.py
 
-replay:
+replay: models
 	$(API) python -m citevault.export replay
 	CITEVAULT_REPLAY=1 $(WEB) run build
 
@@ -44,7 +44,7 @@ lint:
 	$(WEB) run lint
 	$(WEB) run typecheck
 
-test-db:
+test-db: models
 	$(TEST_DB) $(API) python -m citevault.adapters.db.bootstrap
 	$(TEST_DB) $(API) alembic upgrade head
 	$(TEST_DB) $(API) pytest -q
@@ -54,5 +54,24 @@ test-web:
 
 test: test-db test-web
 
+models:
+	$(API) python -m citevault.adapters.llm.flashrank
+
+eval-smoke: models
+	$(API) python -m citevault.record_embeddings
+	$(API) python -m citevault.evaluation.runner --smoke
+
+evaluate: models
+	$(API) python -m citevault.evaluation.runner --development
+	$(API) python -m citevault.evaluation.runner --repeat 3
+
+refresh-study: models
+	$(API) python -m citevault.evaluation.runner --development --write
+	$(API) python -m citevault.evaluation.runner --repeat 3 --write
+	$(API) python -m citevault.evaluation.release
+
 e2e:
 	$(WEB) run test:e2e
+
+e2e-api: models
+	CITEVAULT_TEST_LIVE=1 $(WEB) run test:e2e --workers=2

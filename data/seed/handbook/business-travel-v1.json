@@ -1,0 +1,62 @@
+{
+  "family": "business-travel",
+  "version": 1,
+  "code": "FIN-210",
+  "department": "finance",
+  "min_role": "employee",
+  "title": "Business Travel",
+  "effective_from": "2023-04-01",
+  "pages": [
+    {
+      "title": "Booking a trip",
+      "intro": "Plan travel in the Travel Desk portal. A manager approves the business purpose before any non-refundable reservation.",
+      "sections": [
+        {
+          "heading": "Rail and air",
+          "paragraphs": [
+            "Use rail when the scheduled journey takes no more than 4 hours each way. A direct economy flight is permitted for a longer trip.",
+            "When an accessible route is unavailable, the travel coordinator can approve an alternative without disclosing a medical reason to the manager."
+          ]
+        },
+        {
+          "heading": "Changing a booking",
+          "paragraphs": [
+            "Contact Travel Desk before changing a confirmed booking. Fare credits remain with Northstar Labs and must be applied to the next trip for the same traveler."
+          ]
+        },
+        {
+          "heading": "Mixing business and personal time",
+          "paragraphs": [
+            "Personal nights and additional tickets for a companion are paid by the traveler. Attach a same-day quote for the business itinerary."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Travel expense limits",
+      "intro": "Use the travel date to select the applicable edition. The limits below include local tax and apply to one traveler.",
+      "sections": [
+        {
+          "heading": "Daily and nightly caps",
+          "paragraphs": [
+            "Itemized receipts are required for lodging and rental cars. Meals included in the conference fee cannot be claimed separately."
+          ],
+          "table": [
+            ["Expense category", "Maximum", "Period"],
+            ["Domestic lodging", "USD 180", "Per night"],
+            ["International lodging", "USD 250", "Per night"],
+            ["Meals", "USD 65", "Per day"],
+            ["Local transport", "USD 70", "Per day"],
+            ["Rental car", "USD 90", "Per day"]
+          ]
+        },
+        {
+          "heading": "After the trip",
+          "paragraphs": [
+            "Send an expense report within 30 calendar days of returning. For foreign receipts, use the card statement exchange rate on the transaction date."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -4,14 +4,18 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.sse import EventSourceResponse
 
 from citevault.adapters.db.library import document_file, documents, family_by_id
 from citevault.adapters.db.session import check_database, engine_for, read_scope
 from citevault.api.auth import DemoSession, SessionCookie
-from citevault.application.query import query
+from citevault.api.stream import safe_stream
+from citevault.application.query import events, inspect_query
 from citevault.core.config import AppSettings
+from citevault.domain.events import StreamEvent
 from citevault.domain.policy import Persona, SourceType
 from citevault.domain.search import Answer, Document, Question
+from citevault.evaluation.summary import StudySummary, latest
 
 
 def create_app(settings: AppSettings | None = None) -> FastAPI:
@@ -35,7 +39,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         response = await call_next(request)
-        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Cache-Control"] = "private, no-cache, no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
@@ -43,6 +47,10 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     async def health() -> dict[str, str]:
         await check_database(engine)
         return {"status": "ok"}
+
+    @api.get("/evals/latest")
+    def public_evaluation() -> StudySummary:
+        return latest()
 
     @api.post("/demo/session")
     async def choose_session(
@@ -72,7 +80,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             item.content,
             media_type=mime,
             headers={
-                "Content-Disposition": f'inline; filename="{doc.file_sha256}.{doc.source_type.value}"'
+                "Content-Disposition": f'inline; filename="{doc.file_sha256}.{doc.source_type.suffix}"'
             },
         )
 
@@ -86,7 +94,14 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     @api.post("/query")
     async def answer(payload: Question, role: persona) -> Answer:
-        return await query(engine, role, payload)
+        return (await inspect_query(engine, role, payload)).result
+
+    @api.post("/query/stream", response_class=EventSourceResponse)
+    async def stream(
+        payload: Question, role: persona, request: Request
+    ) -> AsyncIterator[StreamEvent]:
+        async for message in safe_stream(events(engine, role, payload), request.is_disconnected):
+            yield message
 
     app.include_router(api)
     return app

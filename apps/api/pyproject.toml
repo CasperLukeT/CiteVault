@@ -9,7 +9,10 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.170.8",
+    "flashrank>=0.2.10",
+    "google-genai>=3.12.0",
     "itsdangerous>=2.2.0",
+    "numpy>=2.6.0",
     "pdfplumber>=0.11.11",
     "pgvector>=0.5.1",
     "pydantic-settings>=2.16.4",
@@ -18,6 +21,7 @@ dependencies = [
     "reportlab>=5.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",
+    "tokenizers<1",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -45,7 +49,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["asyncpg", "pgvector.*", "reportlab.*"]
+module = ["asyncpg", "pgvector.*", "reportlab.*","flashrank.*"]
 ignore_missing_imports = true
 
 [dependency-groups]

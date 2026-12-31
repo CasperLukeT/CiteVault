@@ -5,7 +5,7 @@ import asyncio
 import json
 from collections.abc import Mapping
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid5
 
 import structlog
 from pydantic import Field, TypeAdapter
@@ -13,12 +13,13 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.library import documents
 from citevault.adapters.db.session import engine_for, read_scope
-from citevault.adapters.parsing.handbook import parse_handbook
-from citevault.application.query import query
+from citevault.adapters.parsing import parse_public_source
+from citevault.application.query import inspect_query
 from citevault.core.config import ROOT, AppSettings
+from citevault.domain.events import Inspection
 from citevault.domain.evidence import Edition, ParsedFile
 from citevault.domain.policy import DocumentStatus, Persona
-from citevault.domain.search import Answer, Compare, Contract, Document, Question
+from citevault.domain.search import Compare, Contract, Document, Question
 from citevault.main import create_app
 from citevault.seed import editions, source
 
@@ -73,14 +74,21 @@ def check_library(
             raise ValueError("Metadata does not match the public manifest")
 
 
-def check_evidence(answer: Answer, visible: list[Document], parsed: dict[UUID, ParsedFile]) -> None:
-    for item in answer.evidence:
-        match = item.source
+def check_evidence(
+    answer: Inspection, visible: list[Document], parsed: dict[UUID, ParsedFile]
+) -> None:
+    sources = [item.source for item in answer.result.evidence]
+    sources.extend(p.source for branch in answer.trace.ranking for p in branch.passages)
+    if answer.trace.embedding != "recorded":
+        raise ValueError("A guided query requires a recorded vector")
+    for match in sources:
         if match.document not in visible:
             raise ValueError("Unexpected source in replay")
         # Never publish a stale excerpt or box for a different file.
         if not any(
             section.path == match.section_path
+            and match.section_id == uuid5(match.document.id, section.path)
+            and match.passage_id == uuid5(match.section_id, str(ordinal))
             and section.heading == match.heading
             and ordinal == match.ordinal
             and passage.kind == match.kind
@@ -97,9 +105,10 @@ async def export_replays(engine: AsyncEngine, directory: Path) -> None:
     library = {e.document_id: e for e in editions()}
     files = {key: source(e) for key, e in library.items()}
     parsed = {
-        key: await asyncio.to_thread(parse_handbook, content) for key, content in files.items()
+        key: await asyncio.to_thread(parse_public_source, library[key].source_type, content)
+        for key, content in files.items()
     }
-    output = {f"{key}.{edition.source_type.value}": files[key] for key, edition in library.items()}
+    output = {f"{key}.{edition.source_type.suffix}": files[key] for key, edition in library.items()}
     recordings = {}
     for role in Persona:
         async with read_scope(engine, role, history=True) as conn:
@@ -110,12 +119,12 @@ async def export_replays(engine: AsyncEngine, directory: Path) -> None:
             comparisons = [False, True] if isinstance(example.request.scope, Compare) else [False]
             for omit in comparisons:
                 request = example.request.model_copy(update={"omit_earlier_evidence": omit})
-                answer = await query(engine, role, request)
+                answer = await inspect_query(engine, role, request)
                 check_evidence(answer, visible, parsed)
                 key = example.slug + ("-partial" if omit else "")
                 exports[key] = {
                     "request": request.model_dump(mode="json"),
-                    "result": answer.model_dump(mode="json"),
+                    **answer.model_dump(mode="json"),
                 }
         recordings[f"{role}.json"] = {
             "persona": role.value,

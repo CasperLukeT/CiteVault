@@ -1,0 +1,61 @@
+{
+  "family": "paid-absence",
+  "version": 1,
+  "code": "HR-112",
+  "department": "hr",
+  "min_role": "employee",
+  "title": "Paid Time Off",
+  "effective_from": "2026-02-01",
+  "pages": [
+    {
+      "title": "Annual leave",
+      "intro": "Allotments below apply to full-time staff for a complete calendar year. People Operations prorates a partial year using days of employment.",
+      "sections": [
+        {
+          "heading": "Annual entitlement",
+          "paragraphs": [
+            "Service is measured on January 1. Part-time entitlements follow contracted weekly hours."
+          ],
+          "table": [
+            ["Continuous service", "Annual leave", "Standard notice"],
+            ["Less than 2 years", "20 working days", "5 working days"],
+            ["2 to less than 5 years", "23 working days", "7 working days"],
+            ["5 years or longer", "26 working days", "10 working days"]
+          ]
+        },
+        {
+          "heading": "Carrying leave forward",
+          "paragraphs": [
+            "Up to 5 unused annual leave days carry into the next calendar year. Use carried days by March 31. The booking system spends them first.",
+            "A statutory exception requires a written decision from People Operations. The manager cannot extend the expiry date."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Requesting time off",
+      "intro": "Book planned absences in the People Portal. Your manager checks coverage before confirming the dates.",
+      "sections": [
+        {
+          "heading": "Special paid leave",
+          "paragraphs": [
+            "Special leave is separate from the annual entitlement. The listed allowance is per event."
+          ],
+          "table": [
+            ["Type of absence", "Allowance", "Send request to"],
+            ["Moving home", "1 working day", "Manager"],
+            ["Bereavement in immediate family", "5 working days", "People Operations"],
+            ["Jury duty", "10 working days", "People Operations"],
+            ["Emergency care for a dependent", "2 working days", "Manager"]
+          ]
+        },
+        {
+          "heading": "Changing confirmed dates",
+          "paragraphs": [
+            "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. An emergency may be reported by a named contact."
+          ]
+        }
+      ]
+    }
+  ]
+}

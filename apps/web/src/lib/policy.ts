@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readInspection, type Inspection } from "./stream";
 import examples from "@/data/scenarios.json";
 import {
   zAnswer,
@@ -7,6 +8,7 @@ import {
   zEvidence,
   zPersona,
   zQuestion,
+  zSearchTrace,
 } from "./generated/zod.gen";
 
 export type Policy = z.output<typeof zDocument>;
@@ -43,6 +45,7 @@ export function findScenario(slug: string): Scenario {
 const recording = z.object({
   request: zQuestion,
   result: zAnswer,
+  trace: zSearchTrace,
 });
 const replayData = z.object({
   persona: zPersona,
@@ -51,12 +54,12 @@ const replayData = z.object({
 });
 export type Recording = z.output<typeof replayData>;
 
-async function json(
+async function send(
   url: string,
   signal: AbortSignal,
   payload?: RequestPayload | { persona: Persona },
   expected?: Persona,
-): Promise<unknown> {
+): Promise<Response> {
   const headers = new Headers();
   if (expected) headers.set("X-CiteVault-Expected-Persona", expected);
   const options: RequestInit = { cache: "no-store", signal, headers };
@@ -69,10 +72,32 @@ async function json(
   if (response.status === 401 || response.status === 409)
     throw new SessionChanged();
   if (!response.ok) throw new Error("Unable to load policy data.");
-  return response.json();
+  return response;
+}
+
+async function json(...params: Parameters<typeof send>): Promise<unknown> {
+  return (await send(...params)).json();
 }
 
 export class SessionChanged extends Error {}
+
+const access = { employee: 0, manager: 1, hr_security: 2 } satisfies Record<
+  Persona,
+  number
+>;
+function validateLibrary(library: Recording, persona: Persona): Recording {
+  if (
+    library.persona !== persona ||
+    !library.documents.every(
+      (doc) =>
+        access[doc.min_role] <= access[persona] &&
+        (doc.status === "active" || doc.status === "superseded"),
+    )
+  ) {
+    throw new Error("Unexpected library for this persona.");
+  }
+  return library;
+}
 
 export async function openLibrary(
   persona: Persona,
@@ -82,9 +107,7 @@ export async function openLibrary(
     const snapshot = replayData.parse(
       await json(basePath + "/demo/" + persona + ".json", signal),
     );
-    if (snapshot.persona !== persona)
-      throw new Error("Unexpected persona in replay.");
-    return snapshot;
+    return validateLibrary(snapshot, persona);
   }
   const session = zDemoSession.parse(
     await json(api + "/demo/session", signal, { persona }),
@@ -100,7 +123,7 @@ export async function openLibrary(
         persona,
       ),
     );
-  return { persona, documents: docs, scenarios: {} };
+  return validateLibrary({ persona, documents: docs, scenarios: {} }, persona);
 }
 
 function scopeKey(payload: RequestPayload): string {
@@ -115,7 +138,69 @@ function scopeKey(payload: RequestPayload): string {
   }
 }
 
-export function replayAnswer(library: Recording, selection: Scenario): Answer {
+function validateInspection(
+  library: Recording,
+  request: RequestPayload,
+  inspection: Inspection,
+): Inspection {
+  const { trace, result } = inspection;
+  const { scope } = request;
+  const expected =
+    scope?.mode === "compare"
+      ? [scope.earlier, scope.later]
+      : [scope?.mode === "version" ? scope.version : null];
+  if (
+    trace.persona !== library.persona ||
+    trace.ranking.length !== expected.length
+  )
+    throw new Error("Unexpected search scope.");
+  const documents = new Map(library.documents.map((doc) => [doc.id, doc]));
+  const context = new Map<string, Evidence["source"]>();
+  for (const [index, branch] of trace.ranking.entries()) {
+    const omitted = index === 0 && request.omit_earlier_evidence;
+    if (
+      branch.version !== expected[index] ||
+      branch.omitted !== omitted ||
+      (omitted && branch.passages.length)
+    ) {
+      throw new Error("Unexpected edition in search.");
+    }
+    for (const { source, selected } of branch.passages) {
+      const doc = source.document;
+      const item = documents.get(doc.id);
+      if (
+        !item ||
+        JSON.stringify(item) !== JSON.stringify(doc) ||
+        (scope?.family && doc.family !== scope.family) ||
+        (branch.version === null
+          ? doc.status !== "active"
+          : doc.version !== branch.version)
+      ) {
+        throw new Error("The passage does not belong to this edition.");
+      }
+      if (selected) context.set(source.passage_id, source);
+    }
+  }
+  for (const { source } of result.evidence) {
+    const hit = context.get(source.passage_id);
+    if (
+      !hit ||
+      hit.document.id !== source.document.id ||
+      hit.document.file_sha256 !== source.document.file_sha256 ||
+      hit.content !== source.content ||
+      hit.page !== source.page ||
+      JSON.stringify(hit.bounds) !== JSON.stringify(source.bounds)
+    ) {
+      throw new Error("The citation does not match the selected evidence.");
+    }
+  }
+  return inspection;
+}
+
+export function replayAnswer(
+  library: Recording,
+  selection: Scenario,
+): Inspection {
   const key =
     selection.slug +
     (selection.request.omit_earlier_evidence ? "-partial" : "");
@@ -129,32 +214,39 @@ export function replayAnswer(library: Recording, selection: Scenario): Answer {
   ) {
     throw new Error("The recorded query does not match these filters.");
   }
-  const valid = entry.result.evidence.every(({ source }) =>
-    library.documents.some(
-      (item) =>
-        item.id === source.document.id &&
-        item.file_sha256 === source.document.file_sha256 &&
-        item.version === source.document.version,
-    ),
-  );
-  if (!valid) throw new Error("The evidence does not belong to this edition.");
-  return entry.result;
+  return validateInspection(library, selection.request, entry);
 }
 
 export async function ask(
   library: Recording,
   selection: Scenario,
   signal: AbortSignal,
-): Promise<Answer> {
+): Promise<Inspection> {
   if (replay) return replayAnswer(library, selection);
-  return zAnswer.parse(
-    await json(api + "/query", signal, selection.request, library.persona),
+  const response = await send(
+    api + "/query/stream",
+    signal,
+    selection.request,
+    library.persona,
+  );
+  if (
+    !response.body ||
+    !response.headers.get("content-type")?.startsWith("text/event-stream")
+  )
+    throw new Error("No search stream.");
+  return validateInspection(
+    library,
+    selection.request,
+    await readInspection(response.body),
   );
 }
 
 export function fileUrl(doc: Policy): string {
   return replay
-    ? basePath + "/demo/" + doc.id + "." + doc.source_type
+    ? basePath +
+        "/demo/" +
+        doc.id +
+        (doc.source_type === "pdf" ? ".pdf" : ".md")
     : api + "/documents/" + doc.id + "/file";
 }
 

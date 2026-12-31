@@ -4,27 +4,58 @@
 
 At fictional Northstar Labs the monthly remote-work limit fell from **$500 to $300** on January 1, 2026. A claim at the old limit would exceed the new cap by **$200 (40% of the old limit)**. This example measures a policy change. No business savings are assumed.
 
-**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Inspect v1](data/seed/docs/remote-work-v1.pdf) · [Inspect v2](data/seed/docs/remote-work-v2.pdf) · [Engineering decisions](docs/architecture.md)
+**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Explore the retrieval study](https://casperluket.github.io/CiteVault/#results) · [Engineering decisions](docs/architecture.md)
 
 [![CiteVault compares the two monthly limits and highlights the current value in its source table.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
 
 ## Try it in 40 seconds
 
-1. Select **$500** and **$300**. Check the highlighted row on page 2 of each edition.
+1. Select **$500** and **$300**. Check the highlighted row on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
 2. Select **Remove v1 evidence**. The second amount stands on its own. Both the percentage and the dollar change disappear.
 3. Choose **Restricted case** as Employee, then switch to **HR & Security**. Watch how the answer and source library change.
-4. Choose **Missing policy**. With insufficient evidence the system declines to answer.
+4. Open **Retrieval X-Ray** under any answer. Select a passage to see its ranks, why it entered the context and where it appears in the source.
 
-GitHub Pages replays a fixed set of queries run against PostgreSQL. All sample files and personas are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
+GitHub Pages replays a fixed set of queries run against PostgreSQL. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
+
+## Can search find the evidence?
+
+The [study](https://casperluket.github.io/CiteVault/#results) compares the same questions, roles and editions with a budget of four distinct sections. A matching heading alone can miss the relevant row. The largest gain here came from keeping neighboring passages.
+
+<!-- retrieval-study:start -->
+
+**30 answerable questions** across 24 fact groups. The 10 expected refusals are excluded here. A success requires every labeled passage in the final context.
+
+| Search | One passage per section | Full sections | Mean characters with full sections |
+| --- | ---: | ---: | ---: |
+| Keyword | 20/30 | 29/30 | 849 |
+| Vector | 28/30 | 30/30 | 921 |
+| Hybrid | 24/30 | 30/30 | 924 |
+| Hybrid + reranker | 27/30 | 30/30 | 927 |
+
+With full sections, reranked hybrid search beat keyword search on **1** question, lost on **0** and tied on **29**. The paired change was +3.3 percentage points (95% group bootstrap interval 0.0 to 10.3).
+
+Reading whole sections increased the mean keyword context from 472 to 849 characters. The standard candidate cut and local reranker took 119 ms at p95 across 120 warm measurements on Windows AMD64. Embedding and generation time are excluded.
+
+Access checks found **0/5** scenarios with forbidden passages in the retrieved sections. [Run `7de1abaad69e`](data/eval/retrieval_timings.json) · [Labels](data/eval/golden_dataset.json) · [Raw ranking results](data/eval/retrieval_report.json)
+
+<!-- retrieval-study:end -->
+
+Three examples explain the trade-offs.
+
+- [Stolen laptop](https://casperluket.github.io/CiteVault/#results/lost-laptop) shows how a paraphrase defeats keyword search even with the whole section.
+- [Phone ticket](https://casperluket.github.io/CiteVault/#results/phone-ticket) shows a reranker moving the web portal above the relevant phone rule.
+- [Jury duty](https://casperluket.github.io/CiteVault/#results/jury-duty) needs both a table row and a separate sentence that defines the period.
+
+The cases are synthetic and small. The results describe evidence retrieval. They do not measure free-form answer accuracy, production risk or user impact. [Study protocol and limitations](data/eval/README.md)
 
 ## How the answer is built
 
-- **Publication** reads numbered PDF sections and tables. Each table row keeps its column labels, page, bounding box and edition. The source bytes and their SHA-256 digest are stored together.
-- **Retrieval** runs English full-text search under PostgreSQL row-level security. Ordinary queries see current editions. A comparison runs one search per edition in the same database snapshot.
+- **Publication** reads numbered PDF sections, tables and Markdown. Each table row keeps its column labels, page, bounding box and edition. The source bytes and their SHA-256 digest are stored together.
+- **Retrieval** combines PostgreSQL full-text search and exact pgvector cosine ranks. It scores the first 20 merged candidates with a local cross-encoder, then expands distinct sections. Each edition has its own search budget in the same read-only snapshot under row-level security.
 - **Evidence** distinguishes a linked excerpt from a checked amount. The comparison requires matching categories, currencies and periods. Decimal arithmetic computes the change from the retrieved rows.
-- **Inspection** checks the PDF digest in the browser, then maps the matched box to the PDF.js viewport. Try rotating the page or changing the zoom.
+- **Inspection** checks the file digest in the browser. PDF.js maps boxes through the page rotation and zoom. Markdown opens as inert text. The Next.js client validates streamed search events against schemas generated from FastAPI.
 
-This baseline uses extractive answers. It supports the included handbook layout and English questions with enough matching terms. A quoted passage can be relevant without answering the full question. The worked example alone gives no estimate of retrieval accuracy.
+Guided questions use [recorded Gemini embeddings](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. The current answers use extractive rules. A relevant excerpt may answer only part of a question. The parser targets the included handbook layout.
 
 ## Run locally
 
@@ -36,7 +67,7 @@ cd CiteVault
 make demo
 ```
 
-Open [the local replay](http://127.0.0.1:4173/). The command generates local credentials on first run, starts PostgreSQL on loopback port 56432, migrates and seeds a dedicated database, and builds the static site. Press Ctrl+C to stop the preview. Use `docker compose stop` to stop PostgreSQL while keeping its data.
+Open [the local replay](http://127.0.0.1:4173/). On first run the command generates local credentials, starts PostgreSQL on loopback port 56432, seeds a dedicated database, downloads the pinned [FlashRank model](docs/architecture.md#005--compare-the-cost-of-reranking) and builds the static site. Press Ctrl+C to stop the preview. Use `docker compose stop` to stop PostgreSQL while keeping its data.
 
 For a fresh query against the database, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open [the workspace](http://127.0.0.1:3000/) or [the API docs](http://127.0.0.1:8000/docs). Try “How much is the ergonomic equipment limit?” and use the selector above the input to change editions. The demo persona is selectable by design. Keep this development service local and use fictional data only.
 
@@ -46,9 +77,10 @@ For a fresh query against the database, run `make setup db seed`, then `make api
 make setup db seed
 make contracts lint test
 pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
-make replay e2e
+make replay e2e e2e-api
+make evaluate
 ```
 
-Tests use a separate `citevault_test` database and real PostgreSQL roles. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/) and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
+The API integration tests use a separate `citevault_test` database and real PostgreSQL roles. Browser checks cover both the static export and the local app backed by the seeded development database. Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
 
 Read the [decision record and trust boundaries](docs/architecture.md), the [row security tests](apps/api/tests/test_row_security.py) and the [browser scenarios](apps/web/e2e/policy.spec.ts). The Northstar Labs handbook is original synthetic material released under the [MIT license](data/seed/LICENSE).

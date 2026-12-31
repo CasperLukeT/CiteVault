@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { MarkdownSource } from "./markdown-source";
 import {
   effectiveDate,
   fileUrl,
@@ -56,6 +57,8 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
     );
   }
   const { doc, match } = selection;
+  const markdown = doc.source_type === "markdown";
+  const original = markdown ? "Open original Markdown" : "Open original PDF";
   const atMatch = page === match?.source.page;
   return (
     <section
@@ -83,8 +86,8 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
           rel="noopener noreferrer"
           href={fileUrl(doc)}
           className="icon"
-          aria-label="Open original PDF"
-          title="Open original PDF"
+          aria-label={original}
+          title={original}
         >
           <ExternalLink size={16} />
         </a>
@@ -98,87 +101,114 @@ export function Inspector({ selection, close, expanded, onExpand }: Props) {
           </button>
         )}
       </header>
-      <div className="pdf-commands">
-        <div className="inline-items">
-          <button
-            className="icon"
-            onClick={() => setPage(page - 1)}
-            disabled={page <= 1}
-            aria-label="Previous page"
+      {markdown ? (
+        <>
+          <div className="pdf-commands">
+            <span className="plain-caption">Markdown · Text only</span>
+            {!expanded && (
+              <button
+                className="icon expand"
+                onClick={onExpand}
+                aria-label="Expand document"
+              >
+                <ScanLine size={17} />
+              </button>
+            )}
+          </div>
+          <div
+            className="page-scroll"
+            role="region"
+            aria-label="Markdown source"
+            tabIndex={0}
           >
-            <ChevronLeft size={16} />
-          </button>
-          <span className="numeric">
-            {page} <span>/</span> {doc.page_count}
-          </span>
-          <button
-            className="icon"
-            onClick={() => setPage(page + 1)}
-            disabled={page >= doc.page_count}
-            aria-label="Next page"
+            <MarkdownSource {...selection} />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="pdf-commands">
+            <div className="inline-items">
+              <button
+                className="icon"
+                onClick={() => setPage(page - 1)}
+                disabled={page <= 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <span className="numeric">
+                {page} <span>/</span> {doc.page_count}
+              </span>
+              <button
+                className="icon"
+                onClick={() => setPage(page + 1)}
+                disabled={page >= doc.page_count}
+                aria-label="Next page"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+            <div className="inline-items">
+              <button
+                className="icon"
+                aria-label="Zoom out"
+                disabled={zoom <= 75}
+                onClick={() => setZoom(zoom - 25)}
+              >
+                <Minus size={15} />
+              </button>
+              <button
+                className="zoom numeric"
+                aria-label={zoom + "% · Reset zoom"}
+                onClick={() => setZoom(100)}
+              >
+                {zoom}%
+              </button>
+              <button
+                className="icon"
+                aria-label="Zoom in"
+                disabled={zoom >= 225}
+                onClick={() => setZoom(zoom + 25)}
+              >
+                <Plus size={15} />
+              </button>
+              <span className="rule" />
+              <button
+                className="icon"
+                aria-label="Rotate page"
+                onClick={() => setRotation((rotation + 90) % 360)}
+              >
+                <RotateCw size={15} />
+              </button>
+              {!expanded && (
+                <button
+                  className="icon expand"
+                  aria-label="Expand document"
+                  onClick={onExpand}
+                >
+                  <ScanLine size={17} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div
+            className="page-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="PDF page"
           >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-        <div className="inline-items">
-          <button
-            className="icon"
-            aria-label="Zoom out"
-            disabled={zoom <= 75}
-            onClick={() => setZoom(zoom - 25)}
-          >
-            <Minus size={15} />
-          </button>
-          <button
-            className="zoom numeric"
-            aria-label={zoom + "% · Reset zoom"}
-            onClick={() => setZoom(100)}
-          >
-            {zoom}%
-          </button>
-          <button
-            className="icon"
-            aria-label="Zoom in"
-            disabled={zoom >= 225}
-            onClick={() => setZoom(zoom + 25)}
-          >
-            <Plus size={15} />
-          </button>
-          <span className="rule" />
-          <button
-            className="icon"
-            aria-label="Rotate page"
-            onClick={() => setRotation((rotation + 90) % 360)}
-          >
-            <RotateCw size={15} />
-          </button>
-          {!expanded && (
-            <button
-              className="icon expand"
-              aria-label="Expand document"
-              onClick={onExpand}
-            >
-              <ScanLine size={17} />
-            </button>
-          )}
-        </div>
-      </div>
-      <div
-        className="page-scroll"
-        tabIndex={0}
-        role="region"
-        aria-label="PDF page"
-      >
-        <div className="page-size" style={{ width: zoom + "%" }}>
-          <PdfPage
-            key={page + "-" + rotation}
-            doc={doc}
-            page={page}
-            rotation={rotation}
-            match={match}
-          />
-        </div>
-      </div>
+            <div className="page-size" style={{ width: zoom + "%" }}>
+              <PdfPage
+                key={page + "-" + rotation}
+                doc={doc}
+                page={page}
+                rotation={rotation}
+                match={match}
+              />
+            </div>
+          </div>
+        </>
+      )}
       {match && (
         <div className="passage-footer">
           <div>

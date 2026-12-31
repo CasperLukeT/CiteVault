@@ -8,6 +8,10 @@ import {
 import {
   BookOpen,
   Check,
+  ChartNoAxesCombined,
+  BedDouble,
+  Clock3,
+  GitBranch,
   ChevronDown,
   CircleHelp,
   FileClock,
@@ -17,10 +21,13 @@ import {
   ListFilter,
   Menu,
   RotateCcw,
+  ScanSearch,
+  ArrowUpRight,
   UserRound,
   X,
 } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { zPersona } from "@/lib/generated/zod.gen";
 import {
   ask,
@@ -34,9 +41,18 @@ import {
   type Recording,
   type Scenario,
 } from "@/lib/policy";
-import { Finding } from "./finding";
+import { Finding, RemoveEvidence } from "./finding";
 import { Inspector, type Selection } from "./inspector";
 import { SearchForm } from "./search-form";
+import { Brand } from "./brand";
+
+const Report = dynamic(() => import("./report"), { ssr: false });
+const Retrieval = dynamic(() => import("./retrieval"), { ssr: false });
+
+function subscribeToReport(change: () => void) {
+  window.addEventListener("hashchange", change);
+  return () => window.removeEventListener("hashchange", change);
+}
 
 const narrow = "(max-width: 1000px)";
 function subscribe(change: () => void) {
@@ -45,28 +61,11 @@ function subscribe(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 
-function Brand() {
-  return (
-    <div className="brand">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 42 42"
-        width="38"
-        height="38"
-        fill="none"
-        stroke="currentColor"
-        strokeLinejoin="round"
-        strokeWidth="2.4"
-      >
-        <path d="M4 10l17 6 17-6v23l-17 6-17-6zM21 16v23M8 5l13 5 13-5M10 19v10l6 2m16-12v10l-6 2" />
-      </svg>
-      <span>CiteVault</span>
-    </div>
-  );
-}
-
 const symbols: Record<string, typeof FileText> = {
   compare: GitCompareArrows,
+  lodging: BedDouble,
+  support: Clock3,
+  release: GitBranch,
   current: FileClock,
   access: KeyRound,
   unknown: CircleHelp,
@@ -155,6 +154,13 @@ function Navigation({
 }
 
 export function Workspace() {
+  const report = useSyncExternalStore(
+    subscribeToReport,
+    () => location.hash.startsWith("#results"),
+    () => false,
+  );
+  const viaWorkspace = useRef(false);
+  const [lastReport, setLastReport] = useState("");
   const [persona, setPersona] = useState<Persona>("employee");
   const [choice, setChoice] = useState("compare");
   const [menu, setMenu] = useState<HTMLDialogElement | null>(null);
@@ -172,6 +178,16 @@ export function Workspace() {
         <Brand />
         <span className="mast-label">Policy workspace</span>
         <div className="mast-actions">
+          <a
+            className="results-link"
+            href={lastReport || "#results"}
+            onClick={() => {
+              viaWorkspace.current = true;
+              if (!lastReport) setLastReport("#results");
+            }}
+          >
+            <ChartNoAxesCombined size={16} /> <span>Results</span>
+          </a>
           <span className="account-label">Demo persona</span>
           <label className="role-picker">
             <UserRound size={16} />
@@ -193,6 +209,22 @@ export function Workspace() {
           </label>
         </div>
       </header>
+      {(report || lastReport) && (
+        <Report
+          visible={report}
+          onExit={() => {
+            setLastReport(location.hash);
+            if (viaWorkspace.current) {
+              viaWorkspace.current = false;
+              window.history.back();
+            } else {
+              window.location.replace(
+                window.location.pathname + window.location.search + "#",
+              );
+            }
+          }}
+        />
+      )}
       <Session
         key={persona}
         persona={persona}
@@ -289,12 +321,13 @@ function Workbench({
     () => true,
   );
   const [full, setFull] = useState(false);
+  const [inspect, setInspect] = useState(false);
 
   const answer = useQuery({
     queryKey: ["question", library.persona, active.request],
     queryFn: ({ signal }) => ask(library, active, signal),
   });
-  const primary = answer.data?.evidence.at(-1);
+  const primary = answer.data?.result.evidence.at(-1);
   const focused =
     selection ??
     (primary ? { doc: primary.source.document, match: primary } : undefined);
@@ -303,6 +336,7 @@ function Workbench({
 
   function choose(next: Scenario) {
     menu?.close();
+    setInspect(false);
     article.current?.scrollTo(0, 0);
     if (isSmall) window.scrollTo(0, 0);
     setSelection(undefined);
@@ -390,16 +424,31 @@ function Workbench({
             <Failure error={answer.error} retry={() => void answer.refetch()} />
           ) : answer.data ? (
             <Finding
-              result={answer.data}
+              result={answer.data.result}
               focusId={focused?.match?.source.passage_id}
               item={active}
-              onToggle={toggle}
               onFocus={(match) => view({ doc: match.source.document, match })}
             />
           ) : (
             <div className="loading" role="status">
               Checking available evidence…
             </div>
+          )}
+          <RemoveEvidence item={active} onToggle={toggle} />
+          {answer.data && (
+            <>
+              <button className="inspect-link" onClick={() => setInspect(true)}>
+                <ScanSearch size={16} /> Retrieval X-Ray{" "}
+                <ArrowUpRight size={14} />
+              </button>
+              {inspect && (
+                <Retrieval
+                  question={active.request.question}
+                  inspection={answer.data}
+                  close={() => setInspect(false)}
+                />
+              )}
+            </>
           )}
         </div>
         {!replay && (

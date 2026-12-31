@@ -1,0 +1,63 @@
+{
+  "family": "support-levels",
+  "version": 1,
+  "code": "IT-207",
+  "department": "it",
+  "min_role": "employee",
+  "title": "Service Desk Handbook",
+  "effective_from": "2025-09-01",
+  "pages": [
+    {
+      "title": "Reporting a service issue",
+      "intro": "Use the Help Portal for account and hardware requests. During a portal outage the phone line accepts incidents at any priority.",
+      "sections": [
+        {
+          "heading": "Triage",
+          "paragraphs": [
+            "To open a ticket, include the asset tag, affected service and number of blocked people. Never paste passwords or access tokens into a ticket."
+          ]
+        },
+        {
+          "heading": "When the clock starts",
+          "paragraphs": [
+            "The response clock starts when the Help Portal issues a ticket number. Automated email acknowledgements do not count as a human response.",
+            "For phone reports, the duty agent records the time of the call and reads the ticket number back before hanging up."
+          ]
+        },
+        {
+          "heading": "Escalating a missed target",
+          "paragraphs": [
+            "If the first response target has passed, call the duty lead and quote the original ticket number. A second ticket resets neither target."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Incident service levels",
+      "intro": "The matrix distinguishes time to the first human response from the restoration target. Restoration may include a temporary workaround.",
+      "rotated": true,
+      "sections": [
+        {
+          "heading": "Priority matrix",
+          "paragraphs": [
+            "Use the highest priority that describes the incident. An individual request for new access is a planned change."
+          ],
+          "table": [
+            ["Priority and impact", "First response", "Restore service"],
+            ["P1 - Company-wide outage", "15 minutes", "4 hours"],
+            ["P2 - Department blocked", "45 minutes", "8 hours"],
+            ["P3 - Single workstation", "4 business hours", "2 business days"],
+            ["P4 - Planned access change", "1 business day", "5 business days"]
+          ]
+        },
+        {
+          "heading": "Hours and exclusions",
+          "paragraphs": [
+            "P1 and P2 run around the clock, including holidays. P3 and P4 count only weekdays from 08:00 to 18:00 in the requesting office's time zone.",
+            "Waiting for a supplier pauses the restoration target only for P3 hardware replacements. The duty lead must record the reason."
+          ]
+        }
+      ]
+    }
+  ]
+}

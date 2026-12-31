@@ -8,6 +8,17 @@ const library: Recording = {
   scenarios: {
     compare: {
       request: sample.request,
+      trace: {
+        embedding: "recorded",
+        limit: 20,
+        sections_per_search: 2,
+        persona: "employee",
+        ranking: [1, 2].map((version) => ({
+          version,
+          omitted: false,
+          passages: [],
+        })),
+      },
       result: {
         status: "abstained",
         answer: "No matching evidence.",
@@ -19,7 +30,12 @@ const library: Recording = {
 
 describe("recording eligibility", () => {
   it("returns an exact recording", () => {
-    expect(replayAnswer(library, sample).status).toBe("abstained");
+    expect(replayAnswer(library, sample).result.status).toBe("abstained");
+  });
+  it("binds the trace to the active persona", () => {
+    expect(() =>
+      replayAnswer({ ...library, persona: "hr_security" }, sample),
+    ).toThrow(/scope/);
   });
   it("does not reuse a complete comparison on a missing evidence test", () => {
     expect(() =>

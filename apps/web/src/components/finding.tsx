@@ -21,7 +21,6 @@ interface Props {
   result: Answer;
   focusId: string | undefined;
   onFocus: (evidence: Evidence) => void;
-  onToggle: () => void;
 }
 
 function money(value: string, currency: string) {
@@ -40,11 +39,9 @@ const labels = {
   abstained: "Insufficient evidence",
 };
 
-export function Finding({ item, result, focusId, onFocus, onToggle }: Props) {
+export function Finding({ item, result, focusId, onFocus }: Props) {
   const { status, evidence, difference } = result;
   const [before, after] = evidence;
-  const comparing = item.request.scope?.mode === "compare";
-  const missing = item.request.omit_earlier_evidence;
   const delta = Number(difference?.change);
   const DeltaIcon =
     delta < 0 ? ArrowDownRight : delta > 0 ? ArrowUpRight : ArrowRight;
@@ -102,7 +99,15 @@ export function Finding({ item, result, focusId, onFocus, onToggle }: Props) {
             )}
           </div>
           <p className="verdict">
-            The {after.amount.period === "Per month" ? "monthly " : ""}limit{" "}
+            The{" "}
+            {after.amount.period === "Per month"
+              ? "monthly "
+              : after.amount.period === "Per night"
+                ? "nightly "
+                : after.amount.period === "Per day"
+                  ? "daily "
+                  : ""}
+            limit{" "}
             {delta === 0
               ? "stayed the same"
               : (delta < 0 ? "fell" : "rose") + " by "}
@@ -170,7 +175,10 @@ export function Finding({ item, result, focusId, onFocus, onToggle }: Props) {
                     {doc.title} <span>v{doc.version}</span>
                   </strong>
                   <span>
-                    p. {page} · {heading}
+                    {doc.source_type === "pdf"
+                      ? "p. " + page
+                      : "§ " + entry.source.section_path}{" "}
+                    · {heading}
                   </span>
                 </span>
                 <span className="cite-status">
@@ -182,28 +190,33 @@ export function Finding({ item, result, focusId, onFocus, onToggle }: Props) {
           })}
         </div>
       )}
-
-      {comparing && (
-        <div className="stress-test">
-          <label>
-            <input type="checkbox" checked={missing} onChange={onToggle} />
-            <span className="checkbox">
-              {missing && <Check size={13} strokeWidth={3} />}
-            </span>
-            <span>
-              Remove v
-              {item.request.scope?.mode === "compare" &&
-                item.request.scope.earlier}{" "}
-              evidence
-            </span>
-          </label>
-          <p>
-            {missing
-              ? "Only the later source remains. The change cannot be calculated."
-              : "Test what happens when one source is missing."}
-          </p>
-        </div>
-      )}
     </section>
+  );
+}
+
+export function RemoveEvidence({
+  item,
+  onToggle,
+}: {
+  item: Scenario;
+  onToggle: () => void;
+}) {
+  const { scope, omit_earlier_evidence: missing } = item.request;
+  if (scope?.mode !== "compare") return null;
+  return (
+    <div className="stress-test">
+      <label>
+        <input type="checkbox" checked={missing} onChange={onToggle} />
+        <span className="checkbox">
+          {missing && <Check size={13} strokeWidth={3} />}
+        </span>
+        <span>Remove v{scope.earlier} evidence</span>
+      </label>
+      <p>
+        {missing
+          ? "The earlier edition is excluded. No change can be calculated."
+          : "Test what happens when one source is missing."}
+      </p>
+    </div>
   );
 }

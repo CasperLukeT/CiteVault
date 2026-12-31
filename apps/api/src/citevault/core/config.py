@@ -14,7 +14,11 @@ ROOT = (
 
 class DatabaseSettings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=ROOT / ".env", env_prefix="CITEVAULT_", extra="ignore", env_file_encoding="utf-8"
+        env_file=ROOT / ".env",
+        env_prefix="CITEVAULT_",
+        extra="ignore",
+        env_file_encoding="utf-8",
+        hide_input_in_errors=True,
     )
 
     db_host: str = "127.0.0.1"
@@ -25,6 +29,18 @@ class DatabaseSettings(BaseSettings):
 class AppSettings(DatabaseSettings):
     app_password: SecretStr = Field(min_length=24)
     session_secret: SecretStr = Field(min_length=32)
+
+
+class GeminiSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT / ".env",
+        env_prefix="CITEVAULT_",
+        extra="ignore",
+        env_file_encoding="utf-8",
+        hide_input_in_errors=True,
+    )
+    gemini_api_key: SecretStr = Field(min_length=20)
+    embedding_interval: float = Field(default=16.0, ge=1.0, le=90.0)
 
 
 class OwnerSettings(DatabaseSettings):

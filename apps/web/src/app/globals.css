@@ -109,12 +109,28 @@ svg {
   margin-left: auto;
   gap: 14px;
 }
+.results-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--deep);
+  font-weight: 580;
+  font-size: 13px;
+  margin-right: 10px;
+  min-height: 36px;
+}
+.results-link:hover {
+  color: #0c4031;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .account-label {
   font-size: 13px;
   color: var(--muted);
 }
 .role-picker {
   position: relative;
+  white-space: nowrap;
   gap: 8px;
   font-size: 13px;
   font-weight: 530;
@@ -527,6 +543,20 @@ h1 {
 .stress-test p {
   margin: 5px 0 0 25px;
 }
+.inspect-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 530;
+  color: var(--deep);
+  min-height: 36px;
+  margin: 15px 0 -7px;
+}
+.inspect-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .key-values {
   margin-top: 18px;
 }
@@ -563,6 +593,55 @@ h1 {
   padding: 14px clamp(26px, 3.35vw, 76px) 24px;
   width: 100%;
   gap: 7px;
+}
+.plain-caption {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.markdown-paper {
+  max-width: 700px;
+  margin: 0 auto;
+  background: white;
+  border: 1px solid #dcded6;
+  padding: clamp(20px, 2.5vw, 46px);
+  line-height: 1.65;
+  font-size: 15px;
+  color: #303c36;
+  overflow-wrap: anywhere;
+}
+.markdown-paper h2,
+.markdown-paper h3 {
+  font-family: var(--serif);
+  letter-spacing: -0.02em;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.markdown-paper h2 {
+  color: var(--deep);
+  font-size: 30px;
+}
+.markdown-paper h2 + p {
+  font: 12px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 16px;
+}
+.markdown-paper h3 {
+  margin-top: 26px;
+  font-size: 24px;
+}
+.markdown-paper h4 {
+  font-weight: 650;
+  margin-top: 18px;
+}
+.markdown-paper p {
+  margin-top: 7px;
+  white-space: pre-wrap;
+}
+.markdown-paper mark {
+  color: inherit;
+  background: #ffe8ad;
+  border-bottom: 1px solid #dc8b22;
 }
 .scope-picker {
   position: relative;
@@ -939,6 +1018,20 @@ dialog::backdrop {
     display: flex;
     margin-right: 8px;
   }
+  .results-link {
+    gap: 4px;
+    font-size: 12px;
+    margin: 0;
+  }
+  .mast-actions {
+    gap: 10px;
+  }
+  .role-picker svg:first-child {
+    display: none;
+  }
+  .role-picker {
+    max-width: 126px;
+  }
   .brand {
     gap: 5px;
   }
@@ -1053,7 +1146,36 @@ dialog::backdrop {
     padding: 16px 21px;
   }
 }
+@media (min-width: 371px) and (max-width: 410px) {
+  .results-link svg {
+    display: none;
+  }
+  .masthead {
+    padding-inline: 8px 11px;
+  }
+  .mast-actions {
+    gap: 7px;
+  }
+  .role-picker {
+    padding-inline: 8px;
+  }
+}
 @media (max-width: 370px) {
+  .masthead {
+    padding-inline: 7px 10px;
+  }
+  .menu-button {
+    margin-right: 3px;
+  }
+  .masthead .brand svg {
+    display: none;
+  }
+  .results-link svg {
+    display: none;
+  }
+  .mast-actions {
+    gap: 6px;
+  }
   .role-picker svg:first-child {
     display: none;
   }

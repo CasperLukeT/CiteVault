@@ -6,7 +6,16 @@ import pytest
 from conftest import Databases
 from httpx import ASGITransport, AsyncClient
 
+from citevault.domain.events import (
+    DoneEvent,
+    Event,
+    StepEvent,
+    StreamEvent,
+    TraceEvent,
+    VerificationEvent,
+)
 from citevault.domain.search import Answer, Document, Question
+from citevault.export import scenarios
 from citevault.main import create_app
 from citevault.rag.evidence import NO_EVIDENCE, answer_from, supports
 from citevault.seed import editions
@@ -149,3 +158,80 @@ async def test_no_claim_when_terms_are_weak(api: AsyncClient, text: str) -> None
     response = await api.post("query", json={"question": text})
     assert response.json()["status"] == "abstained"
     assert response.json()["evidence"] == []
+
+
+async def streamed(api: AsyncClient, request: Question) -> list[Event]:
+    response = await api.post("query/stream", json=request.model_dump(mode="json"))
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert "no-store" in response.headers["cache-control"]
+    assert response.headers["x-accel-buffering"] == "no"
+    events = [
+        StreamEvent.model_validate_json(line.removeprefix("data: ")).root
+        for line in response.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert isinstance(events[-1], DoneEvent)
+    assert isinstance(events[-2], VerificationEvent)
+    assert [
+        event.node
+        for event in events
+        if isinstance(event, StepEvent) and event.status == "completed"
+    ] == ["retrieve", "rerank", "verify"]
+    return events
+
+
+async def test_stream_traces_scope_rank_and_selection(api: AsyncClient) -> None:
+    await choose(api, "employee")
+    example = next(e for e in scenarios() if e.slug == "compare")
+    for omit in [True, False]:
+        request = example.request.model_copy(update={"omit_earlier_evidence": omit})
+        events = await streamed(api, request)
+        [trace] = [e.trace for e in events if isinstance(e, TraceEvent)]
+        [answer] = [e.result for e in events if isinstance(e, VerificationEvent)]
+        assert trace.embedding == "recorded"
+        assert [branch.version for branch in trace.ranking] == [1, 2]
+        assert trace.ranking[0].omitted == omit
+        assert bool(trace.ranking[0].passages) != omit
+        assert len(answer.evidence) == 2 - int(omit)
+        selected = set()
+        for branch in trace.ranking:
+            for hit in branch.passages:
+                assert hit.source.document.version == branch.version
+                assert hit.source.document.family == "remote-work"
+                if hit.selected:
+                    selected.add(hit.source.passage_id)
+                if hit.rrf_rank:
+                    assert hit.rrf_score == pytest.approx(
+                        sum(1 / (60 + rank) for rank in [hit.fts_rank, hit.dense_rank] if rank)
+                    )
+                if hit.rerank_rank is not None:
+                    assert hit.rerank_score is not None
+        assert all(e.source.passage_id in selected for e in answer.evidence)
+
+
+async def test_employee_trace_excludes_sensitive_metadata_and_all_siblings(
+    api: AsyncClient,
+) -> None:
+    example = next(e for e in scenarios() if e.slug == "access")
+    await choose(api, "hr_security")
+    hr = await streamed(api, example.request)
+    assert any("Juniper" in e.model_dump_json() for e in hr if isinstance(e, TraceEvent))
+    await choose(api, "employee")
+    hidden = next(e for e in editions() if e.family == "case-handling")
+    employee = await streamed(api, example.request)
+    for event in employee:
+        for secret in [
+            "Juniper",
+            hidden.family,
+            hidden.title,
+            str(hidden.document_id),
+            hidden.sha256,
+        ]:
+            assert secret not in event.model_dump_json()
+    custom = await streamed(
+        api, Question(question="Does the laptop reimbursement apply to contractors?")
+    )
+    [trace] = [e.trace for e in custom if isinstance(e, TraceEvent)]
+    assert trace.embedding == "unavailable"
+    assert all(p.dense_rank is None for branch in trace.ranking for p in branch.passages)

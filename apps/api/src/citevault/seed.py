@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from citevault.adapters.db.publication import publish, save_draft
 from citevault.adapters.db.session import engine_for
-from citevault.adapters.parsing.handbook import parse_handbook
+from citevault.adapters.db.vectors import passage_inputs, store_vectors
+from citevault.adapters.llm.fixtures import FixtureProvider
+from citevault.adapters.parsing import parse_public_source
 from citevault.core.config import ROOT, WorkerSettings
 from citevault.domain.evidence import Edition
 
@@ -32,14 +34,16 @@ def source(edition: Edition, directory: Path = LIBRARY) -> bytes:
 
 async def seed(engine: AsyncEngine, directory: Path = LIBRARY) -> int:
     added = 0
+    embeddings = await asyncio.to_thread(FixtureProvider.load)
     for edition in editions(directory):
         content = source(edition, directory)
-        parsed = await asyncio.to_thread(parse_handbook, content)
+        parsed = await asyncio.to_thread(parse_public_source, edition.source_type, content)
         async with engine.begin() as conn:
             if await save_draft(conn, edition, parsed.pages, content):
                 status = await publish(conn, edition.document_id, parsed)
                 log.info("edition_seeded", file=edition.file, status=status.value)
                 added += 1
+            await store_vectors(conn, passage_inputs(edition, parsed), embeddings.vectors)
     return added
 
 

@@ -1,0 +1,5109 @@
+{
+  "cases": [
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 24,
+        "unique": 24
+      },
+      "forbidden_seen": false,
+      "group": "allowance",
+      "id": "allowance-change",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 382,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.0/0",
+            "remote-work/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/2.0",
+            "remote-work/2/2.0",
+            "remote-work/1/1.3"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 974,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/2.0/0",
+            "remote-work/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/2.0",
+            "remote-work/2/2.0",
+            "remote-work/1/1.3"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 352,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/1.0/0",
+            "remote-work/2/1.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.0",
+            "remote-work/2/1.1",
+            "remote-work/1/1.1"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 352,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/1.0/0",
+            "remote-work/2/1.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.0",
+            "remote-work/2/1.1",
+            "remote-work/1/1.1"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 1087,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/1.0/0",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.0",
+            "remote-work/2/1.1",
+            "remote-work/1/1.1"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 1087,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/1.0/0",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.0",
+            "remote-work/2/1.1",
+            "remote-work/1/1.1"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 1238,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/1.1/1",
+            "remote-work/2/1.1/1",
+            "remote-work/1/1.1/0",
+            "remote-work/2/1.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.3"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 384,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/1.1/1",
+            "remote-work/2/1.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.3"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 488,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/1.3/0",
+            "remote-work/2/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.3",
+            "remote-work/2/1.3",
+            "remote-work/1/2.0"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 1080,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/1.3/0",
+            "remote-work/2/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.3",
+            "remote-work/2/1.3",
+            "remote-work/1/2.0"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 1238,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/1.1/1",
+            "remote-work/2/1.1/1",
+            "remote-work/1/1.1/0",
+            "remote-work/2/1.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.3"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 384,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/1.1/1",
+            "remote-work/2/1.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.3"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 1238,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/2.1/0",
+            "remote-work/2/2.1/0",
+            "remote-work/1/2.1/2",
+            "remote-work/2/2.1/2",
+            "remote-work/1/2.1/3",
+            "remote-work/2/2.1/3",
+            "remote-work/1/1.1/1",
+            "remote-work/2/1.1/1",
+            "remote-work/1/1.1/0",
+            "remote-work/2/1.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.3"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 384,
+          "context_rows": [
+            "remote-work/1/2.1/1",
+            "remote-work/2/2.1/1",
+            "remote-work/1/1.1/1",
+            "remote-work/2/1.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/1/2.1",
+            "remote-work/2/2.1",
+            "remote-work/1/1.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.3"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 19,
+        "unique": 28
+      },
+      "forbidden_seen": false,
+      "group": "allowance",
+      "id": "allowance-current",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 424,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.1/0",
+            "remote-work/2/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.1",
+            "remote-work/2/1.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 834,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.1/0",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.1",
+            "remote-work/2/1.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 412,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/1.1/1",
+            "device-security/1/1.3/0",
+            "paid-absence/1/2.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "device-security/1/1.3",
+            "paid-absence/1/2.1",
+            "remote-work/2/1.0"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 420,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.0",
+            "device-security/1/1.3",
+            "paid-absence/1/1.1"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 859,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.1/0",
+            "remote-work/2/1.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/1.0",
+            "device-security/1/1.3",
+            "paid-absence/1/1.1"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 1247,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.1/0",
+            "device-security/1/1.3/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "device-security/1/1.3",
+            "paid-absence/1/2.1",
+            "remote-work/2/1.0"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 897,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/1.1/0",
+            "remote-work/2/1.1/1",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.2",
+            "remote-work/2/1.0"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 487,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/1.1/0",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.2",
+            "remote-work/2/1.0"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 395,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/1.1/1",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.0",
+            "paid-absence/1/2.1"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 834,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/1.1/1",
+            "remote-work/2/1.1/0",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.0",
+            "paid-absence/1/2.1"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 897,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/1.1/0",
+            "remote-work/2/1.1/1",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.2",
+            "remote-work/2/1.0"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 487,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/1.1/0",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.2",
+            "remote-work/2/1.0"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 897,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/3",
+            "remote-work/2/1.1/0",
+            "remote-work/2/1.1/1",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.2",
+            "remote-work/2/1.0"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 487,
+          "context_rows": [
+            "remote-work/2/2.1/1",
+            "remote-work/2/1.1/0",
+            "remote-work/2/2.0/0",
+            "remote-work/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/1.1",
+            "remote-work/2/2.0",
+            "remote-work/2/1.2",
+            "remote-work/2/1.0"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 14,
+        "unique": 26
+      },
+      "forbidden_seen": false,
+      "group": "domestic-change",
+      "id": "domestic-change",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 376,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.0/0",
+            "business-travel/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/2.0",
+            "business-travel/2/2.0",
+            "business-travel/1/1.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 1168,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/2.0/0",
+            "business-travel/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/2.0",
+            "business-travel/2/2.0",
+            "business-travel/1/1.2"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 1250,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 1250,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 1250,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 1250,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 1250,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 1250,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/2.1/0",
+            "business-travel/2/2.1/0",
+            "business-travel/1/2.1/2",
+            "business-travel/2/2.1/2",
+            "business-travel/1/2.1/3",
+            "business-travel/2/2.1/3",
+            "business-travel/1/2.1/4",
+            "business-travel/2/2.1/4",
+            "business-travel/1/2.1/5",
+            "business-travel/2/2.1/5",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "business-travel/1/2.1/1",
+            "business-travel/2/2.1/1",
+            "business-travel/1/1.2/0",
+            "business-travel/2/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "business-travel/1/2.1",
+            "business-travel/2/2.1",
+            "business-travel/1/1.2",
+            "business-travel/2/1.2",
+            "business-travel/1/2.0"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 9,
+        "unique": 26
+      },
+      "forbidden_seen": false,
+      "group": "release-window",
+      "id": "release-window",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 458,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "support-levels/1/2.1",
+            "support-levels/1/2.2",
+            "remote-work/2/1.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 1115,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.2/0",
+            "support-levels/1/2.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "support-levels/1/2.1",
+            "support-levels/1/2.2",
+            "remote-work/2/1.2"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 513,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "business-travel/2/1.2/0",
+            "paid-absence/1/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "business-travel/2/1.2",
+            "paid-absence/1/2.2",
+            "remote-work/2/1.3"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 513,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "business-travel/2/1.2/0",
+            "paid-absence/1/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "business-travel/2/1.2",
+            "paid-absence/1/2.2",
+            "remote-work/2/1.3"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 619,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "business-travel/2/1.2/0",
+            "paid-absence/1/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "business-travel/2/1.2",
+            "paid-absence/1/2.2",
+            "remote-work/2/1.3"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 619,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "business-travel/2/1.2/0",
+            "paid-absence/1/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "business-travel/2/1.2",
+            "paid-absence/1/2.2",
+            "remote-work/2/1.3"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 594,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "paid-absence/1/2.2/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "paid-absence/1/2.2",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 488,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "paid-absence/1/2.2/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "paid-absence/1/2.2",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 450,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "support-levels/1/2.1/4",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "support-levels/1/2.1",
+            "release-safety/1/1.0",
+            "paid-absence/1/2.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 982,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "support-levels/1/2.1",
+            "release-safety/1/1.0",
+            "paid-absence/1/2.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 594,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "paid-absence/1/2.2/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "paid-absence/1/2.2",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 488,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "paid-absence/1/2.2/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "paid-absence/1/2.2",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 594,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/1.1/1",
+            "release-safety/1/2.0/0",
+            "paid-absence/1/2.2/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "paid-absence/1/2.2",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 488,
+          "context_rows": [
+            "release-safety/1/1.1/0",
+            "release-safety/1/2.0/0",
+            "paid-absence/1/2.2/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/1.1",
+            "release-safety/1/2.0",
+            "paid-absence/1/2.2",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 14,
+        "unique": 36
+      },
+      "forbidden_seen": false,
+      "group": "p2-response",
+      "id": "p2-response",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 507,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/1.2/0",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/1.2",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/2.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 1062,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/1.2",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/2.2"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 509,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 507,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 1062,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 950,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 1062,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 507,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 507,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 1062,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 1062,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 507,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 1062,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 507,
+          "context_rows": [
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.0/0",
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "support-levels/1/2.1",
+            "support-levels/1/2.0",
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "device-security/1/2.1"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 8,
+        "unique": 25
+      },
+      "forbidden_seen": false,
+      "group": "sealed",
+      "id": "sealed-desk",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "review-playbook/1/1.3"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "review-playbook/1/1.3"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.0/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.2",
+            "case-handling/1/1.0",
+            "support-levels/1/1.3"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "case-handling/1/1.0/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.2",
+            "case-handling/1/1.0",
+            "support-levels/1/1.3"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "review-playbook/1/1.3"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "review-playbook/1/1.3"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 878,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.1/0",
+            "case-handling/1/1.1/2",
+            "case-handling/1/1.1/3",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "case-handling/1/1.2/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 448,
+          "context_rows": [
+            "case-handling/1/1.1/1",
+            "case-handling/1/1.0/0",
+            "case-handling/1/1.2/1",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "case-handling/1/1.1",
+            "case-handling/1/1.0",
+            "case-handling/1/1.2",
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": null,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": null,
+          "standard": null,
+          "union": null
+        },
+        "shared": 1,
+        "unique": 25
+      },
+      "forbidden_seen": false,
+      "group": "sealed",
+      "id": "sealed-hidden",
+      "variants": {
+        "dense": {
+          "complete": null,
+          "context_chars": 534,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/2.2/0",
+            "vendor-intake/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2",
+            "vendor-intake/1/1.0",
+            "vendor-intake/1/1.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": null,
+          "context_chars": 773,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1",
+            "support-levels/1/2.2/0",
+            "support-levels/1/2.2/1",
+            "vendor-intake/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2",
+            "vendor-intake/1/1.0",
+            "vendor-intake/1/1.2"
+          ]
+        },
+        "fts": {
+          "complete": null,
+          "context_chars": 136,
+          "context_rows": [
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3"
+          ]
+        },
+        "fts_cover": {
+          "complete": null,
+          "context_chars": 136,
+          "context_rows": [
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": null,
+          "context_chars": 136,
+          "context_rows": [
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3"
+          ]
+        },
+        "fts_parent": {
+          "complete": null,
+          "context_chars": 136,
+          "context_rows": [
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3"
+          ]
+        },
+        "reserve_parent": {
+          "complete": null,
+          "context_chars": 559,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/2.2/0",
+            "vendor-intake/1/0.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "vendor-intake/1/0.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "reserve_rank": {
+          "complete": null,
+          "context_chars": 424,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.2/1",
+            "release-safety/1/2.2/0",
+            "vendor-intake/1/0.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "vendor-intake/1/0.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "rrf": {
+          "complete": null,
+          "context_chars": 534,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/2.2/0",
+            "vendor-intake/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2",
+            "vendor-intake/1/1.0",
+            "vendor-intake/1/1.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": null,
+          "context_chars": 773,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "support-levels/1/1.2/0",
+            "support-levels/1/1.2/1",
+            "support-levels/1/2.2/0",
+            "support-levels/1/2.2/1",
+            "vendor-intake/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "support-levels/1/1.2",
+            "support-levels/1/2.2",
+            "vendor-intake/1/1.0",
+            "vendor-intake/1/1.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": null,
+          "context_chars": 559,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/2.2/0",
+            "vendor-intake/1/0.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "vendor-intake/1/0.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "standard_rank": {
+          "complete": null,
+          "context_chars": 424,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.2/1",
+            "release-safety/1/2.2/0",
+            "vendor-intake/1/0.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "vendor-intake/1/0.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "union_parent": {
+          "complete": null,
+          "context_chars": 559,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/2.2/0",
+            "release-safety/1/0.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "release-safety/1/0.0",
+            "remote-work/2/2.2"
+          ]
+        },
+        "union_rank": {
+          "complete": null,
+          "context_chars": 424,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "paid-absence/1/1.2/1",
+            "release-safety/1/2.2/0",
+            "release-safety/1/0.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "release-safety/1/0.0",
+            "remote-work/2/2.2"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": null,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": null,
+          "standard": null,
+          "union": null
+        },
+        "shared": 16,
+        "unique": 34
+      },
+      "forbidden_seen": false,
+      "group": "study-leave",
+      "id": "study-leave",
+      "variants": {
+        "dense": {
+          "complete": null,
+          "context_chars": 426,
+          "context_rows": [
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/2.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/2.0",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "dense_parent": {
+          "complete": null,
+          "context_chars": 1233,
+          "context_rows": [
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/2.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/2.0",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "fts": {
+          "complete": null,
+          "context_chars": 459,
+          "context_rows": [
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.1/1",
+            "business-travel/2/1.3/0",
+            "paid-absence/1/2.1/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.1",
+            "business-travel/2/1.3",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "fts_cover": {
+          "complete": null,
+          "context_chars": 459,
+          "context_rows": [
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/2.1/0",
+            "business-travel/2/1.3/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "business-travel/2/1.3",
+            "device-security/1/2.2"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": null,
+          "context_chars": 1264,
+          "context_rows": [
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4",
+            "business-travel/2/1.3/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "business-travel/2/1.3",
+            "device-security/1/2.2"
+          ]
+        },
+        "fts_parent": {
+          "complete": null,
+          "context_chars": 1264,
+          "context_rows": [
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/3",
+            "business-travel/2/1.3/0",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.1",
+            "business-travel/2/1.3",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "reserve_parent": {
+          "complete": null,
+          "context_chars": 1271,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "remote-work/2/1.1"
+          ]
+        },
+        "reserve_rank": {
+          "complete": null,
+          "context_chars": 495,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "remote-work/2/1.1"
+          ]
+        },
+        "rrf": {
+          "complete": null,
+          "context_chars": 464,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "device-security/1/2.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": null,
+          "context_chars": 1271,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "device-security/1/2.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": null,
+          "context_chars": 1271,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "remote-work/2/1.1"
+          ]
+        },
+        "standard_rank": {
+          "complete": null,
+          "context_chars": 495,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "remote-work/2/1.1"
+          ]
+        },
+        "union_parent": {
+          "complete": null,
+          "context_chars": 1271,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "remote-work/2/1.1"
+          ]
+        },
+        "union_rank": {
+          "complete": null,
+          "context_chars": 495,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0",
+            "remote-work/2/1.1"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 7,
+        "unique": 28
+      },
+      "forbidden_seen": false,
+      "group": "ergonomics",
+      "id": "ergonomics",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 370,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.0/0",
+            "business-travel/2/2.1/5",
+            "remote-work/2/2.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/2.0",
+            "business-travel/2/2.1",
+            "remote-work/2/2.2",
+            "business-travel/2/2.0"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 1223,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "remote-work/2/2.0/0",
+            "business-travel/2/2.1/5",
+            "business-travel/2/2.1/0",
+            "business-travel/2/2.1/1",
+            "business-travel/2/2.1/2",
+            "business-travel/2/2.1/3",
+            "business-travel/2/2.1/4",
+            "remote-work/2/2.2/1",
+            "remote-work/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/2.0",
+            "business-travel/2/2.1",
+            "remote-work/2/2.2",
+            "business-travel/2/2.0"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 418,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "business-travel/2/2.0/0",
+            "device-security/1/1.0/0",
+            "remote-work/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.0",
+            "device-security/1/1.0",
+            "remote-work/2/2.0",
+            "device-security/1/1.2"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 418,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "business-travel/2/2.0/0",
+            "device-security/1/1.0/0",
+            "remote-work/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.0",
+            "device-security/1/1.0",
+            "remote-work/2/2.0",
+            "device-security/1/1.2"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 717,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "business-travel/2/2.0/0",
+            "device-security/1/1.0/0",
+            "remote-work/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.0",
+            "device-security/1/1.0",
+            "remote-work/2/2.0",
+            "device-security/1/1.2"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 717,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "business-travel/2/2.0/0",
+            "device-security/1/1.0/0",
+            "remote-work/2/2.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.0",
+            "device-security/1/1.0",
+            "remote-work/2/2.0",
+            "device-security/1/1.2"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 1094,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "business-travel/2/2.1/4",
+            "business-travel/2/2.1/0",
+            "business-travel/2/2.1/1",
+            "business-travel/2/2.1/2",
+            "business-travel/2/2.1/3",
+            "business-travel/2/2.1/5",
+            "remote-work/2/2.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.1",
+            "remote-work/2/2.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.0"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 395,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "business-travel/2/2.1/4",
+            "remote-work/2/2.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.1",
+            "remote-work/2/2.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.0"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 418,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.0/0",
+            "business-travel/2/2.0/0",
+            "device-security/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/2.0",
+            "business-travel/2/2.0",
+            "device-security/1/1.0",
+            "business-travel/2/2.1"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 717,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "remote-work/2/2.0/0",
+            "business-travel/2/2.0/0",
+            "device-security/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "remote-work/2/2.0",
+            "business-travel/2/2.0",
+            "device-security/1/1.0",
+            "business-travel/2/2.1"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 1094,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "business-travel/2/2.1/4",
+            "business-travel/2/2.1/0",
+            "business-travel/2/2.1/1",
+            "business-travel/2/2.1/2",
+            "business-travel/2/2.1/3",
+            "business-travel/2/2.1/5",
+            "remote-work/2/2.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.1",
+            "remote-work/2/2.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.0"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 395,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "business-travel/2/2.1/4",
+            "remote-work/2/2.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.1",
+            "remote-work/2/2.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.0"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 1094,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "remote-work/2/2.1/0",
+            "remote-work/2/2.1/1",
+            "remote-work/2/2.1/3",
+            "business-travel/2/2.1/4",
+            "business-travel/2/2.1/0",
+            "business-travel/2/2.1/1",
+            "business-travel/2/2.1/2",
+            "business-travel/2/2.1/3",
+            "business-travel/2/2.1/5",
+            "remote-work/2/2.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.1",
+            "remote-work/2/2.0",
+            "device-security/1/1.3",
+            "device-security/1/1.2"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 395,
+          "context_rows": [
+            "remote-work/2/2.1/2",
+            "business-travel/2/2.1/4",
+            "remote-work/2/2.0/0",
+            "device-security/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "remote-work/2/2.1",
+            "business-travel/2/2.1",
+            "remote-work/2/2.0",
+            "device-security/1/1.3",
+            "device-security/1/1.2"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 14,
+        "unique": 33
+      },
+      "forbidden_seen": false,
+      "group": "loan-return",
+      "id": "loan-return",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 517,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.2",
+            "device-security/1/1.1"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 608,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.2",
+            "device-security/1/1.1"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 467,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/1.0/0",
+            "business-travel/2/2.0/0",
+            "business-travel/2/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "business-travel/2/2.0",
+            "business-travel/2/1.0",
+            "business-travel/2/1.2"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 508,
+          "context_rows": [
+            "business-travel/2/2.0/0",
+            "business-travel/2/1.0/0",
+            "business-travel/2/1.2/0",
+            "device-security/1/2.2/0"
+          ],
+          "ndcg_at_5": 0.43067655807339306,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.25,
+          "sections_at_5": [
+            "business-travel/2/2.0",
+            "business-travel/2/1.0",
+            "business-travel/2/1.2",
+            "device-security/1/2.2",
+            "device-security/1/1.0"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 599,
+          "context_rows": [
+            "business-travel/2/2.0/0",
+            "business-travel/2/1.0/0",
+            "business-travel/2/1.2/0",
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1"
+          ],
+          "ndcg_at_5": 0.43067655807339306,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 0.25,
+          "sections_at_5": [
+            "business-travel/2/2.0",
+            "business-travel/2/1.0",
+            "business-travel/2/1.2",
+            "device-security/1/2.2",
+            "device-security/1/1.0"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 558,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1",
+            "device-security/1/1.0/0",
+            "business-travel/2/2.0/0",
+            "business-travel/2/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "business-travel/2/2.0",
+            "business-travel/2/1.0",
+            "business-travel/2/1.2"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 608,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 517,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 484,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/1.0/0",
+            "business-travel/2/1.0/0",
+            "device-security/1/1.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "business-travel/2/1.0",
+            "device-security/1/1.1",
+            "business-travel/2/1.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 699,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1",
+            "device-security/1/1.0/0",
+            "business-travel/2/1.0/0",
+            "device-security/1/1.1/1",
+            "device-security/1/1.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "business-travel/2/1.0",
+            "device-security/1/1.1",
+            "business-travel/2/1.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 608,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 517,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "business-travel/2/2.2",
+            "device-security/1/2.1"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 646,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/2.2/1",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "device-security/1/2.1/0",
+            "device-security/1/2.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "device-security/1/2.1",
+            "business-travel/2/2.2"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 490,
+          "context_rows": [
+            "device-security/1/2.2/0",
+            "device-security/1/1.0/0",
+            "device-security/1/1.3/0",
+            "device-security/1/2.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "device-security/1/2.2",
+            "device-security/1/1.0",
+            "device-security/1/1.3",
+            "device-security/1/2.1",
+            "business-travel/2/2.2"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 6,
+        "unique": 28
+      },
+      "forbidden_seen": false,
+      "group": "dispute",
+      "id": "disputed-rating",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 489,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/1.2/0",
+            "review-playbook/1/2.0/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/1.2",
+            "review-playbook/1/2.0",
+            "support-levels/1/1.3",
+            "purchase-approvals/1/1.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 489,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/1.2/0",
+            "review-playbook/1/2.0/0",
+            "support-levels/1/1.3/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/1.2",
+            "review-playbook/1/2.0",
+            "support-levels/1/1.3",
+            "purchase-approvals/1/1.2"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 568,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "review-playbook/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "review-playbook/1/1.0",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 568,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "review-playbook/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "review-playbook/1/1.0",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 669,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "release-safety/1/1.2/1",
+            "review-playbook/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "review-playbook/1/1.0",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 669,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "release-safety/1/1.2/1",
+            "review-playbook/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "review-playbook/1/1.0",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 596,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "paid-absence/1/1.2",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 461,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "paid-absence/1/1.2",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 477,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/1.2/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/1.2",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "business-travel/2/2.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 477,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/1.2/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/1.2",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "business-travel/2/2.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 596,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "paid-absence/1/1.2",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 461,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "paid-absence/1/1.2",
+            "review-playbook/1/1.2"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 596,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "paid-absence/1/1.2",
+            "purchase-approvals/1/2.1"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 461,
+          "context_rows": [
+            "review-playbook/1/1.3/0",
+            "review-playbook/1/2.0/0",
+            "review-playbook/1/1.0/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "review-playbook/1/1.3",
+            "review-playbook/1/2.0",
+            "review-playbook/1/1.0",
+            "paid-absence/1/1.2",
+            "purchase-approvals/1/2.1"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": null,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": null,
+          "standard": null,
+          "union": null
+        },
+        "shared": 3,
+        "unique": 27
+      },
+      "forbidden_seen": false,
+      "group": "dispute",
+      "id": "hidden-dispute",
+      "variants": {
+        "dense": {
+          "complete": null,
+          "context_chars": 563,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "vendor-intake/1/1.1/0",
+            "vendor-intake/1/1.3/0",
+            "support-levels/1/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "vendor-intake/1/1.1",
+            "vendor-intake/1/1.3",
+            "support-levels/1/2.2",
+            "support-levels/1/1.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": null,
+          "context_chars": 688,
+          "context_rows": [
+            "support-levels/1/1.3/0",
+            "vendor-intake/1/1.1/0",
+            "vendor-intake/1/1.3/0",
+            "support-levels/1/2.2/0",
+            "support-levels/1/2.2/1"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "support-levels/1/1.3",
+            "vendor-intake/1/1.1",
+            "vendor-intake/1/1.3",
+            "support-levels/1/2.2",
+            "support-levels/1/1.2"
+          ]
+        },
+        "fts": {
+          "complete": null,
+          "context_chars": 430,
+          "context_rows": [
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "fts_cover": {
+          "complete": null,
+          "context_chars": 430,
+          "context_rows": [
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": null,
+          "context_chars": 647,
+          "context_rows": [
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "release-safety/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "fts_parent": {
+          "complete": null,
+          "context_chars": 647,
+          "context_rows": [
+            "business-travel/2/2.2/0",
+            "release-safety/1/1.2/0",
+            "release-safety/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "business-travel/2/2.2",
+            "release-safety/1/1.2",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "reserve_parent": {
+          "complete": null,
+          "context_chars": 799,
+          "context_rows": [
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/2.2/0",
+            "remote-work/2/2.2/0",
+            "remote-work/2/2.2/1",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "remote-work/2/2.2",
+            "business-travel/2/2.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "reserve_rank": {
+          "complete": null,
+          "context_chars": 546,
+          "context_rows": [
+            "paid-absence/1/1.2/1",
+            "release-safety/1/2.2/0",
+            "remote-work/2/2.2/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "remote-work/2/2.2",
+            "business-travel/2/2.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "rrf": {
+          "complete": null,
+          "context_chars": 546,
+          "context_rows": [
+            "business-travel/2/2.2/0",
+            "paid-absence/1/1.2/1",
+            "support-levels/1/1.3/0",
+            "vendor-intake/1/1.1/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "business-travel/2/2.2",
+            "paid-absence/1/1.2",
+            "support-levels/1/1.3",
+            "vendor-intake/1/1.1",
+            "release-safety/1/1.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": null,
+          "context_chars": 681,
+          "context_rows": [
+            "business-travel/2/2.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "support-levels/1/1.3/0",
+            "vendor-intake/1/1.1/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "business-travel/2/2.2",
+            "paid-absence/1/1.2",
+            "support-levels/1/1.3",
+            "vendor-intake/1/1.1",
+            "release-safety/1/1.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": null,
+          "context_chars": 799,
+          "context_rows": [
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/2.2/0",
+            "remote-work/2/2.2/0",
+            "remote-work/2/2.2/1",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "remote-work/2/2.2",
+            "business-travel/2/2.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "standard_rank": {
+          "complete": null,
+          "context_chars": 546,
+          "context_rows": [
+            "paid-absence/1/1.2/1",
+            "release-safety/1/2.2/0",
+            "remote-work/2/2.2/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "remote-work/2/2.2",
+            "business-travel/2/2.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "union_parent": {
+          "complete": null,
+          "context_chars": 799,
+          "context_rows": [
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1",
+            "release-safety/1/2.2/0",
+            "remote-work/2/2.2/0",
+            "remote-work/2/2.2/1",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "remote-work/2/2.2",
+            "business-travel/2/2.2",
+            "support-levels/1/2.2"
+          ]
+        },
+        "union_rank": {
+          "complete": null,
+          "context_chars": 565,
+          "context_rows": [
+            "paid-absence/1/1.2/0",
+            "release-safety/1/2.2/0",
+            "remote-work/2/2.2/0",
+            "business-travel/2/2.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.2",
+            "release-safety/1/2.2",
+            "remote-work/2/2.2",
+            "business-travel/2/2.2",
+            "support-levels/1/2.2"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": null,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": null,
+          "standard": null,
+          "union": null
+        },
+        "shared": 16,
+        "unique": 30
+      },
+      "forbidden_seen": false,
+      "group": "pet-care",
+      "id": "pet-care",
+      "variants": {
+        "dense": {
+          "complete": null,
+          "context_chars": 445,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/2.0/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.0",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": null,
+          "context_chars": 1121,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.0/0",
+            "paid-absence/1/1.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.0",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "fts": {
+          "complete": null,
+          "context_chars": 510,
+          "context_rows": [
+            "device-security/1/1.2/0",
+            "paid-absence/1/1.0/0",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/2.1/4"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "device-security/1/1.2",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "remote-work/2/1.2"
+          ]
+        },
+        "fts_cover": {
+          "complete": null,
+          "context_chars": 510,
+          "context_rows": [
+            "device-security/1/1.2/0",
+            "paid-absence/1/1.0/0",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/2.1/4"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "device-security/1/1.2",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "remote-work/2/1.2"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": null,
+          "context_chars": 1316,
+          "context_rows": [
+            "device-security/1/1.2/0",
+            "device-security/1/1.2/1",
+            "paid-absence/1/1.0/0",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "device-security/1/1.2",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "remote-work/2/1.2"
+          ]
+        },
+        "fts_parent": {
+          "complete": null,
+          "context_chars": 1316,
+          "context_rows": [
+            "device-security/1/1.2/0",
+            "device-security/1/1.2/1",
+            "paid-absence/1/1.0/0",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "device-security/1/1.2",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "remote-work/2/1.2"
+          ]
+        },
+        "reserve_parent": {
+          "complete": null,
+          "context_chars": 1285,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.2",
+            "paid-absence/1/1.2",
+            "paid-absence/1/2.0"
+          ]
+        },
+        "reserve_rank": {
+          "complete": null,
+          "context_chars": 479,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.2/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.2",
+            "paid-absence/1/1.2",
+            "paid-absence/1/2.0"
+          ]
+        },
+        "rrf": {
+          "complete": null,
+          "context_chars": 430,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.0/0",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/2.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.0",
+            "remote-work/2/1.2"
+          ]
+        },
+        "rrf_parent": {
+          "complete": null,
+          "context_chars": 1121,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/1.0/0",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.0/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.0",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.0",
+            "remote-work/2/1.2"
+          ]
+        },
+        "standard_parent": {
+          "complete": null,
+          "context_chars": 1285,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.2",
+            "paid-absence/1/1.2",
+            "paid-absence/1/2.0"
+          ]
+        },
+        "standard_rank": {
+          "complete": null,
+          "context_chars": 479,
+          "context_rows": [
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.2/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/2.1",
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.2",
+            "paid-absence/1/1.2",
+            "paid-absence/1/2.0"
+          ]
+        },
+        "union_parent": {
+          "complete": null,
+          "context_chars": 1285,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/1.1/0",
+            "paid-absence/1/1.1/1",
+            "paid-absence/1/1.1/3",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.1/0",
+            "paid-absence/1/2.1/1",
+            "paid-absence/1/2.1/2",
+            "paid-absence/1/2.1/3",
+            "paid-absence/1/2.2/0",
+            "paid-absence/1/1.2/0",
+            "paid-absence/1/1.2/1"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/2.2",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0"
+          ]
+        },
+        "union_rank": {
+          "complete": null,
+          "context_chars": 498,
+          "context_rows": [
+            "paid-absence/1/1.1/2",
+            "paid-absence/1/2.1/4",
+            "paid-absence/1/2.2/0",
+            "paid-absence/1/1.2/0"
+          ],
+          "ndcg_at_5": null,
+          "recall_at_5": null,
+          "reciprocal_rank": null,
+          "sections_at_5": [
+            "paid-absence/1/1.1",
+            "paid-absence/1/2.1",
+            "paid-absence/1/2.2",
+            "paid-absence/1/1.2",
+            "paid-absence/1/1.0"
+          ]
+        }
+      }
+    },
+    {
+      "candidates": {
+        "available": true,
+        "dense_first_removed": false,
+        "keyword_first_removed": false,
+        "lost_ranks": {},
+        "retained": {
+          "reserve": true,
+          "standard": true,
+          "union": true
+        },
+        "shared": 5,
+        "unique": 28
+      },
+      "forbidden_seen": false,
+      "group": "release-report",
+      "id": "release-report",
+      "variants": {
+        "dense": {
+          "complete": true,
+          "context_chars": 519,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/2.1/1",
+            "release-safety/1/2.1/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/2.1",
+            "release-safety/1/2.1",
+            "release-safety/1/1.0",
+            "support-levels/1/2.2"
+          ]
+        },
+        "dense_parent": {
+          "complete": true,
+          "context_chars": 959,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4",
+            "release-safety/1/2.1/0",
+            "release-safety/1/1.0/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/2.1",
+            "release-safety/1/2.1",
+            "release-safety/1/1.0",
+            "support-levels/1/2.2"
+          ]
+        },
+        "fts": {
+          "complete": true,
+          "context_chars": 534,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "paid-absence/1/1.2/1",
+            "release-safety/1/1.0/0",
+            "release-safety/1/2.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "paid-absence/1/1.2",
+            "release-safety/1/1.0",
+            "release-safety/1/2.1",
+            "remote-work/2/1.0"
+          ]
+        },
+        "fts_cover": {
+          "complete": true,
+          "context_chars": 534,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "paid-absence/1/1.2/1",
+            "release-safety/1/1.0/0",
+            "release-safety/1/2.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "paid-absence/1/1.2",
+            "release-safety/1/1.0",
+            "release-safety/1/2.1",
+            "remote-work/2/1.0"
+          ]
+        },
+        "fts_cover_parent": {
+          "complete": true,
+          "context_chars": 669,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/1.0/0",
+            "release-safety/1/2.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "paid-absence/1/1.2",
+            "release-safety/1/1.0",
+            "release-safety/1/2.1",
+            "remote-work/2/1.0"
+          ]
+        },
+        "fts_parent": {
+          "complete": true,
+          "context_chars": 669,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "paid-absence/1/1.2/1",
+            "paid-absence/1/1.2/0",
+            "release-safety/1/1.0/0",
+            "release-safety/1/2.1/0"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "paid-absence/1/1.2",
+            "release-safety/1/1.0",
+            "release-safety/1/2.1",
+            "remote-work/2/1.0"
+          ]
+        },
+        "reserve_parent": {
+          "complete": true,
+          "context_chars": 955,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/1.0/0",
+            "release-safety/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/1.0",
+            "release-safety/1/2.1",
+            "support-levels/1/2.1",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "reserve_rank": {
+          "complete": true,
+          "context_chars": 515,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/1.0/0",
+            "release-safety/1/2.1/0",
+            "support-levels/1/2.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/1.0",
+            "release-safety/1/2.1",
+            "support-levels/1/2.1",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "rrf": {
+          "complete": true,
+          "context_chars": 519,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "release-safety/1/2.1/0",
+            "release-safety/1/1.0/0",
+            "support-levels/1/2.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "release-safety/1/2.1",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1",
+            "support-levels/1/1.0"
+          ]
+        },
+        "rrf_parent": {
+          "complete": true,
+          "context_chars": 959,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "release-safety/1/2.1/0",
+            "release-safety/1/1.0/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "release-safety/1/2.1",
+            "release-safety/1/1.0",
+            "support-levels/1/2.1",
+            "support-levels/1/1.0"
+          ]
+        },
+        "standard_parent": {
+          "complete": true,
+          "context_chars": 955,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/1.0/0",
+            "release-safety/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/1.0",
+            "release-safety/1/2.1",
+            "support-levels/1/2.1",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "standard_rank": {
+          "complete": true,
+          "context_chars": 515,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/1.0/0",
+            "release-safety/1/2.1/0",
+            "support-levels/1/2.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/1.0",
+            "release-safety/1/2.1",
+            "support-levels/1/2.1",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "union_parent": {
+          "complete": true,
+          "context_chars": 955,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/1.0/0",
+            "release-safety/1/2.1/0",
+            "support-levels/1/2.1/1",
+            "support-levels/1/2.1/0",
+            "support-levels/1/2.1/2",
+            "support-levels/1/2.1/3",
+            "support-levels/1/2.1/4"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/1.0",
+            "release-safety/1/2.1",
+            "support-levels/1/2.1",
+            "paid-absence/1/1.2"
+          ]
+        },
+        "union_rank": {
+          "complete": true,
+          "context_chars": 515,
+          "context_rows": [
+            "release-safety/1/2.2/0",
+            "support-levels/1/1.0/0",
+            "release-safety/1/2.1/0",
+            "support-levels/1/2.1/1"
+          ],
+          "ndcg_at_5": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0,
+          "sections_at_5": [
+            "release-safety/1/2.2",
+            "support-levels/1/1.0",
+            "release-safety/1/2.1",
+            "support-levels/1/2.1",
+            "paid-absence/1/1.2"
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "fts",
+      "candidate": "fts_cover",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "fts_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "dense",
+      "candidate": "dense_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "rrf",
+      "candidate": "rrf_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts_parent",
+      "candidate": "rrf_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "dense",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "dense",
+      "candidate": "rrf",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "rrf",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "rrf",
+      "candidate": "standard_rank",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "standard_rank",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "standard_rank",
+      "candidate": "reserve_rank",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "standard_rank",
+      "candidate": "union_rank",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts_parent",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "dense_parent",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "rrf_parent",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts_parent",
+      "candidate": "dense_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "fts",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    },
+    {
+      "baseline": "dense",
+      "candidate": "standard_parent",
+      "completeness": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      },
+      "recall_at_5": {
+        "difference": 0.0,
+        "groups": 9,
+        "high": 0.0,
+        "losses": 0,
+        "low": 0.0,
+        "ties": 10,
+        "wins": 0
+      }
+    }
+  ],
+  "embedding_model": "gemini-embedding-2",
+  "input_sha256": "7f53183df293c2b457fbd830ce67a702298768a26b62a615e06bbf358bfe6cbe",
+  "ranker_revision": "858a1ac046a05663a35367eac852d7f76feeefdd",
+  "split": "development",
+  "summaries": {
+    "dense": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 449.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "dense_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 931.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "fts": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 467.9,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "fts_cover": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 472.6,
+      "mrr": 0.925,
+      "ndcg_at_5": 0.9430676558073394,
+      "recall_at_5": 1.0
+    },
+    "fts_cover_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 840.9,
+      "mrr": 0.925,
+      "ndcg_at_5": 0.9430676558073394,
+      "recall_at_5": 1.0
+    },
+    "fts_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 864.4,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "reserve_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 917.2,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "reserve_rank": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 466.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "rrf": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 464.4,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "rrf_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 893.8,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "standard_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 917.2,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "standard_rank": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 466.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "union_parent": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 921.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    },
+    "union_rank": {
+      "answerable": 10,
+      "complete": 10,
+      "mean_context_chars": 463.3,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_5": 1.0
+    }
+  }
+}

@@ -29,3 +29,7 @@ class DocumentStatus(StrEnum):
 class SourceType(StrEnum):
     PDF = "pdf"
     MARKDOWN = "markdown"
+
+    @property
+    def suffix(self) -> str:
+        return "pdf" if self == SourceType.PDF else "md"
