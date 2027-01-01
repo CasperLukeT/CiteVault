@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { examples, parseFollowUp, totals } from "./follow-up";
-import { readers } from "./report-navigation";
+import { initialReaders } from "./report-navigation";
 
 const report = parseFollowUp(
   JSON.parse(readFileSync("../../data/eval/transfer/reader.json", "utf8")),
@@ -32,13 +32,39 @@ describe("new questions", () => {
     const items = examples(report);
     expect(report.run_id).toBe(source.run_id);
     expect(items).toHaveLength(source.retrieval.hybrid.answerable);
-    for (const reader of readers) {
+    for (const reader of initialReaders) {
       expect(totals(items, reader)).toEqual({
         complete: source[reader].totals.complete,
         refused: source[reader].totals.refused,
         pairs: source[reader].both_correct,
       });
     }
+  });
+  it("separates the later wording check from the original measurement", () => {
+    const items = examples(report);
+    expect(totals(items, "updated")).toEqual({
+      complete: 10,
+      refused: 12,
+      pairs: 7,
+    });
+    expect(items.filter(({ item }) => item.extract_gap)).toHaveLength(4);
+    expect(items.filter(({ control }) => control?.extract_gap)).toHaveLength(3);
+    const { copy, selected } = change("laptop-lock-absent");
+    const gap = selected.extract_gap;
+    if (!gap) throw new Error("Missing check");
+    expect(gap.terms).toEqual(["phone"]);
+    expect(selected.offline.outcome).toBe("overreach");
+    expect(selected.updated.outcome).toBe("refused");
+    gap.terms = ["tablet"];
+    expect(() => parseFollowUp(copy)).toThrow(/offline/);
+    gap.terms = ["phone"];
+    gap.passage_id = crypto.randomUUID();
+    expect(() => parseFollowUp(copy)).toThrow(/offline/);
+    selected.extract_gap = null;
+    expect(() => parseFollowUp(copy)).toThrow(/offline/);
+    const wrong = structuredClone(report);
+    wrong.offline_check.both_correct++;
+    expect(() => parseFollowUp(wrong)).toThrow(/Aggregate/);
   });
   it("rejects a control with a second change or different editions", () => {
     const { copy, selected } = change("small-order-restricted");

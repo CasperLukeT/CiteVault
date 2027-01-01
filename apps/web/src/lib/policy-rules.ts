@@ -11,7 +11,20 @@ export const ruleNotes = {
     "The filing instructions match word for word apart from the number of days or hours. The application quotes each edition directly.",
   unsupported_period:
     "The leave table does not establish the requested period or unit. The application withheld the row to avoid implying a different allowance.",
+  unmatched_details:
+    "The local reader checks the question against a passage and its headings. Some terms did not match. A paraphrase can fail this check even when the policy has the answer.",
 } satisfies Record<EvidenceRule, string>;
+
+export function relatedExtract(inspection: Inspection) {
+  const gap = inspection.review?.extract_gap;
+  if (!gap) return;
+  for (const edition of inspection.trace.ranking) {
+    const hit = edition.passages.find(
+      (row) => row.selected && row.source.passage_id === gap.passage_id,
+    );
+    if (hit) return { source: hit.source, terms: gap.terms };
+  }
+}
 
 export function filingPair(result: Answer) {
   const [a, b] = result.evidence;
@@ -64,23 +77,35 @@ export function filingPair(result: Answer) {
   return { previous: first, current: second };
 }
 
-export function validateRule(
-  { review, result }: Inspection,
-  request: RequestPayload,
-) {
+export function validateRule(inspection: Inspection, request: RequestPayload) {
+  const { review, result } = inspection;
   const rule = review?.evidence_rule;
-  if (!rule) return;
-  const [one, two] = result.evidence;
   const invalid = () => {
     throw new Error("The local check does not match the cited evidence.");
   };
-  if (rule === "unsupported_period") {
+  if (review?.extract_gap && rule !== "unmatched_details") invalid();
+  if (!rule) return;
+  const [one, two] = result.evidence;
+  if (rule === "unsupported_period" || rule === "unmatched_details") {
     if (
       review.answer_origin !== "refusal" ||
       result.evidence.length ||
       result.status !== "abstained"
     )
       invalid();
+    if (rule === "unmatched_details") {
+      const gap = relatedExtract(inspection);
+      if (
+        !gap ||
+        review.response ||
+        review.verification ||
+        review.submitted_sources.length ||
+        gap.terms.some(
+          (term) => !term.trim() || !request.question.includes(term),
+        )
+      )
+        invalid();
+    }
     return;
   }
   if (

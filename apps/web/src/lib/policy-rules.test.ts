@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseStudy } from "./study";
-import { validateRule, filingPair } from "./policy-rules";
+import { validateRule, filingPair, relatedExtract } from "./policy-rules";
 import { filingEstimate } from "./allowance";
 import { findScenario } from "./policy";
 import type { Inspection } from "./stream";
@@ -42,6 +42,60 @@ function example(id: string): Inspection {
     },
   };
 }
+
+it("keeps a failed wording match separate from citations and validates the source and question", () => {
+  const sample = example("home-claim-window");
+  const [first] = sample.result.evidence;
+  if (!first || !sample.review) throw new Error("Missing match");
+  const source = first.source;
+  const gap = { passage_id: source.passage_id, terms: ["optical"] };
+  const query = {
+    ...request,
+    question: "Filing deadlines for optical expenses?",
+  };
+  sample.result = {
+    answer: "I couldn't verify every detail against the selected passage.",
+    status: "abstained",
+    evidence: [],
+  };
+  sample.review = {
+    ...sample.review,
+    answer_origin: "refusal",
+    evidence_rule: "unmatched_details",
+    extract_gap: gap,
+  };
+  const candidate = {
+    source,
+    fts_rank: 1,
+    dense_rank: null,
+    rrf_rank: 1,
+    rrf_score: 0.01,
+    rerank_rank: 1,
+    rerank_score: 0.95,
+    selected: "direct" as "direct" | null,
+  };
+  sample.trace.ranking = [
+    { version: 1, omitted: false, passages: [candidate] },
+  ];
+  validateRule(sample, query);
+  expect(relatedExtract(sample)).toEqual({ source, terms: ["optical"] });
+  const reject = () =>
+    expect(() => validateRule(sample, query)).toThrow(/local check/);
+  sample.result.evidence.push(first);
+  reject();
+  sample.result.evidence = [];
+  gap.terms = ["altered"];
+  reject();
+  gap.terms = ["optical"];
+  candidate.selected = null;
+  reject();
+  expect(relatedExtract(sample)).toBeUndefined();
+  candidate.selected = "direct";
+  gap.passage_id = "unselected";
+  reject();
+  sample.review.evidence_rule = null;
+  reject();
+});
 
 describe("calculate only from reconciled editions", () => {
   const baseline = example("home-claim-window");

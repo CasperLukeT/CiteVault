@@ -1,6 +1,6 @@
 # When a citation answers the wrong question
 
-Company laptops lock after **five minutes**. The handbook says nothing about a phone timeout. The local reader quoted the laptop rule for both devices. With the same passages and Gemini, CiteVault answered the laptop question and declined the phone question.
+Company laptops lock after **five minutes**. The handbook says nothing about a phone timeout. The original local reader quoted the laptop rule for both devices. With the same passages and Gemini, CiteVault answered the laptop question and declined the phone question. A [later offline check](#offline-recheck) also catches the error, with a cost in missed answers.
 
 [Compare the decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock) · [Inspect a missed answer](https://casperluket.github.io/CiteVault/#results/transfer/office-overlap) · [Check the registration](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer)
 
@@ -49,6 +49,36 @@ The run used 40 new question embeddings in two batches. Of 44 searches, eight di
 - `make transfer` replays the [original inputs](../../fixtures/transfer/) and checks every output against [results.json](results.json) without provider credentials, PostgreSQL or a model download.
 - `make transfer-db` uses the local model and isolated study database after `make setup db`. It reports differences in SQL ranks, contexts, required evidence, gates and prompts. It never replaces measured data or sends a prompt to a provider.
 - `uv run --frozen --directory apps/api python -m citevault.evaluation.transfer.scorecard` prints the tables. The [web data](reader.json) also includes source coordinates for the missed answers. CI checks the tables and the web data against this run.
+
+### Repeating search on a different CPU
+
+The [first Linux CI check](https://github.com/CasperLukeT/CiteVault/actions/runs/53169961268) compared fresh PostgreSQL and reranker output to the saved Windows AMD64 run. SQL ranks, required evidence coverage and generation gates agreed. The order or membership of selected passages differed on 6 offline searches and 15 hybrid searches. Only two generation inputs changed, for `conference-meals` and `moving-address-absent`. The prompt builder puts sources back in reading order. A ranking change alone need not affect the prompt.
+
+The [comparison command](../../../apps/api/src/citevault/evaluation/transfer/recheck.py) now distinguishes a reorder from different source membership and compares the updated offline decisions too. Each new comparison describes its own machine. It makes no model calls. Changed inputs cannot reuse the original completions.
+
+## Offline recheck
+
+We designed the [wording check](../../../apps/api/src/citevault/rag/extract_scope.py) after seeing the first results. We reran the local reader on exactly the same 44 full-text searches with the same reranker output, roles, editions, labels and scorer. This is a regression check on known failures. No Gemini calls or extra retrieved passages were needed.
+
+| Reader | Complete | Correct refusals | Missing-rule pairs | Access pairs | All pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First offline reader | 14/32 | 9/12 | 4/8 | 2/4 | 6/12 |
+| Updated offline reader | 10/32 | 12/12 | 6/8 | 1/4 | 7/12 |
+
+Seven decisions changed. The other 37 kept the same text and citations. The check prevented three misleading answers while losing four that passed the original rubric. A refusal keeps a user from acting on an unsupported quotation, but a person now has to inspect more sources. We have no measured cost for either type of mistake.
+
+| Case | What the wording check changed |
+| --- | --- |
+| [Screen lock](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated) | Kept the laptop answer and withheld it for a phone. |
+| [Moving leave](https://casperluket.github.io/CiteVault/#results/transfer/moving-leave/updated) | Kept the moving allowance and declined the renovation question. |
+| [Address change](https://casperluket.github.io/CiteVault/#results/transfer/moving-address/updated) | Caught the unsupported approval deadline. Also lost the notice period because the question used “new” and “tell”. |
+| [Supplier drive](https://casperluket.github.io/CiteVault/#results/transfer/supplier-drive/updated) | Did not match “store” to “hold”. |
+| [Short notice](https://casperluket.github.io/CiteVault/#results/transfer/short-notice/updated) | Did not infer that 24 hours is below the 48-hour threshold. |
+| [Duty officer](https://casperluket.github.io/CiteVault/#results/transfer/officer-conflict/updated) | Lost the answer for the authorized role. The question asks who receives a record and the passage says where to send it. Access enforcement still held for the restricted role. |
+
+Open **Offline**, switch between **First run** and **After update**, then expand **Inspect the original answer**. The original citation still opens the source. In the local workspace, the related passage is available separately from the answer.
+
+`make transfer` checks both [the original measurement](results.json) and [the offline recheck](reader.json) with separate identifiers. The first run always uses the registered reader. The recheck runs today’s fallback and verifies every change against the earlier citation and the original question. The corpus, raw searches and provider responses stay unchanged.
 
 ## Original protocol
 

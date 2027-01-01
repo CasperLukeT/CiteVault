@@ -8,7 +8,13 @@ export const reportSections = [
   ["transfer", "New questions"],
 ] as const;
 export type Section = (typeof reportSections)[number][0];
-export const readers = ["assisted", "local", "offline", "extraction"] as const;
+export const initialReaders = [
+  "assisted",
+  "local",
+  "offline",
+  "extraction",
+] as const;
+export const readers = [...initialReaders, "updated"] as const;
 export interface FollowUpPosition {
   id: string;
   reader: (typeof readers)[number];

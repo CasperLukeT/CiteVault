@@ -226,6 +226,66 @@ test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
 });
 
 if (process.env.CITEVAULT_TEST_LIVE) {
+  test("a related passage stays out of the answer and the question is editable", async ({
+    page,
+    isMobile,
+  }, info) => {
+    await page.goto("./");
+    const input = page.getByRole("textbox", { name: "Ask about a policy" });
+    const answer = page.getByRole("region", { name: "Policy answer" });
+    const query =
+      "After how many minutes of inactivity does a company phone lock?";
+    await input.fill(query);
+    await input.press("Enter");
+    await expect(answer).toContainText("Insufficient evidence");
+    await expect(answer).toContainText("No wording match for “phone”");
+    await expect(answer).not.toContainText("5 minutes");
+    await expect(answer.locator(".citation")).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Cited passage" }),
+    ).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath("related.png") });
+    const related = answer.getByRole("button", {
+      name: "Related passage · Screen lock",
+    });
+    await related.press("Enter");
+    await expect(
+      page.getByRole("region", { name: "Related passage" }),
+    ).toContainText("Company laptops lock");
+    await expect(page.getByTestId("highlight")).toBeVisible();
+    await page.screenshot({ path: info.outputPath("related-source.png") });
+    if (isMobile)
+      await page.getByRole("button", { name: "Back to answer" }).click();
+
+    await page.getByRole("button", { name: "Answer checks" }).click();
+    const checks = page.getByRole("dialog", { name: "Answer checks" });
+    await expect(checks).toContainText("Some terms did not match");
+    await expect(checks).toContainText("No answer generation");
+    await page.keyboard.press("Escape");
+    const edit = page.getByRole("button", { name: "Edit question" });
+    await edit.press("Enter");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(query);
+    await expect
+      .poll(() =>
+        input.evaluate((field: HTMLInputElement) =>
+          field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0),
+        ),
+      )
+      .toBe("phone");
+    await page.keyboard.insertText("laptop");
+    await expect(input).toHaveValue(query.replace("phone", "laptop"));
+    await input.press("Enter");
+    await expect(answer).toContainText("5 minutes");
+    await expect(answer).toContainText("Source linked");
+    await expect(answer.locator(".citation")).toHaveCount(1);
+    await expect(related).toHaveCount(0);
+    await expect(edit).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Related passage" }),
+    ).toHaveCount(0);
+  });
+
   test("correct a conflicting edition without retyping the question", async ({
     page,
   }, info) => {

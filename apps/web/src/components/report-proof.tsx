@@ -6,12 +6,18 @@ import { followUpPath, type FollowUpPosition } from "@/lib/report-navigation";
 
 const repo = "https://github.com/CasperLukeT/CiteVault";
 
+export type BenchmarkSource = Evidence & {
+  purpose?: "Required evidence" | "Leading passage";
+};
+
 export function SourceProof({
   evidence,
   open,
+  purpose = "Required evidence",
 }: {
   evidence: Evidence;
-  open: (e: Evidence) => void;
+  open: (e: BenchmarkSource) => void;
+  purpose?: BenchmarkSource["purpose"];
 }) {
   const {
     document: doc,
@@ -47,7 +53,7 @@ export function SourceProof({
     <button
       className="proof"
       aria-haspopup="dialog"
-      onClick={focusTrigger(() => open(evidence))}
+      onClick={focusTrigger(() => open({ ...evidence, purpose }))}
     >
       {inner}
     </button>

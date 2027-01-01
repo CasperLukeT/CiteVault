@@ -8,6 +8,7 @@ import pytest
 from citevault.domain.events import Candidate, EditionSearch, SearchTrace
 from citevault.domain.policy import Department, DocumentStatus, Persona, SourceType
 from citevault.domain.search import Answer, Compare, Document, Evidence, PassageMatch, Question
+from citevault.rag.extract_scope import uncovered
 from citevault.rag.policy_evidence import resolve, unsupported_allowance
 
 EMPTY = Answer(status="abstained", answer="No evidence", evidence=())
@@ -228,3 +229,72 @@ def test_a_row_cannot_answer_a_question_about_an_unsupported_unit(query: str) ->
     base = Answer(status="linked", answer=f"{ROW} [1]", evidence=(Evidence(index=1, source=row),))
     assert resolve(Question(question=query), ranking([row, intro]), base) is None
     assert unsupported_allowance(query, base)
+
+
+@pytest.mark.parametrize(
+    ("text", "question", "expected"),
+    [
+        ("Tablets lock after 7 minutes.", "After how many minutes does a tablet lock?", ()),
+        ("Tablets lock after 7 minutes.", "After how many minutes does a badge lock?", ("badge",)),
+        ("Tablets lock after 7 minutes.", "After how many minutes does a US tablet lock?", ("US",)),
+        ("Tablets lock after 7 minutes.", "Will a tablet lock after 17 minutes?", ("17",)),
+        ("Tablets lock after 7 minutes.", "Will a tablet not lock after 7 minutes?", ("not",)),
+        ("Route it to the agent.", "Does IT route it to the agent?", ("IT",)),
+        ("IT forwards a signed form.", "Does IT forward a signed form?", ()),
+        ("Forward a signed form to IT.", "Does IT forward a signed form?", ("IT forward",)),
+        ("Forward a signed form to IT.", "Does IT  forward a signed form?", ("IT  forward",)),
+        ("IT forwards a signed form.", "When does IT forward a signed form?", ("When",)),
+        (
+            "Finance submits the claim within 3 working days.",
+            "How many working days does Finance have to submit a claim?",
+            (),
+        ),
+        (
+            "File the receipt within 3 working days. The claim needs a signature.",
+            "How  many working days to file a claim?",
+            ("claim",),
+        ),
+        ("Send a claim within 8 days.", "How long do I have to approve a claim?", ("approve",)),
+        (
+            "Approval is optional. Send a claim within 8 days.",
+            "How long for approval?",
+            ("approval",),
+        ),
+        (
+            "Notify payroll 4 days after a change.",
+            "How far ahead do I notify payroll?",
+            ("How far ahead",),
+        ),
+        ("Notify payroll 4 days before a change.", "How far ahead do I notify payroll?", ()),
+        ("Submit a claim in USD.", "Can I submit a € claim?", ("€",)),
+        ("Submit a claim in USD.", "Can I submit a claim in USD in v7?", ()),
+        ("A claim requires manager approval.", "Who can approve a claim?", ("approve",)),
+        (
+            "Send the claim by post.",
+            "Send the claim online for a taxi trip to Paris?",
+            ("online", "taxi", "trip"),
+        ),
+    ],
+)
+def test_extract_scope_keeps_subjects_units_negation_and_time_together(
+    text: str, question: str, expected: tuple[str, ...]
+) -> None:
+    assert uncovered(question, passage(text, heading="Responsibilities")) == expected
+
+
+def test_it_can_refer_to_one_item_but_cannot_transfer_the_earlier_deadline() -> None:
+    prompt = "How many days after training to return the projector?"
+
+    def missing(text: str, question: str = prompt) -> tuple[str, ...]:
+        return uncovered(question, passage(text, heading="Equipment"))
+
+    prior = "Request a projector at least 8 days before training."
+    pair = prior + " Return it within 2 days after training."
+    assert missing(pair) == ()
+    assert missing(pair, "How many days before training to request a projector?") == ()
+    assert missing(pair, "How many days before training to return the projector?")
+    assert missing(pair, "How many days after training to return the printer?")
+    assert missing("Request a projector or a laptop. Return it within 2 days after training.")
+    assert missing("Request a projector. Keep a receipt. Return it within 2 days after training.")
+    assert missing(prior + " Return the badge within 2 days after training.")
+    assert missing("Request a projector from the IT desk. Return it within 2 days after training.")

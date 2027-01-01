@@ -6,13 +6,15 @@ import pytest
 
 from citevault.adapters.llm.recordings import Recordings
 from citevault.domain.search import Answer, Evidence
-from citevault.evaluation.answers import contains, evaluate, grade
-from citevault.evaluation.contexts import PATH, Scores
+from citevault.evaluation.answers import contains, evaluate, grade, totals
+from citevault.evaluation.contexts import PATH, Scores, rebuild
 from citevault.evaluation.corpus import sources
 from citevault.evaluation.dataset import EVAL, cases
 from citevault.evaluation.release import build
 from citevault.evaluation.runner import Report
 from citevault.evaluation.summary import latest, published_answers
+from citevault.evaluation.transfer.evaluate import examine
+from citevault.evaluation.transfer.search import SearchPath
 from citevault.export import write_json
 
 
@@ -58,6 +60,36 @@ def test_rebuild_study_from_recorded_calls_and_edition_keys(tmp_path: Path) -> N
     assert all(
         t.result.outcome == "refused" for t in summary.retry.trials if t.id.startswith("blocked-")
     )
+
+
+async def test_wording_check_on_the_earlier_hybrid_contexts() -> None:
+    """Keep the original arms. Show the cost of the new fallback on the same passages."""
+    report = Report.model_validate_json((EVAL / "retrieval_report.json").read_bytes())
+    inputs = Scores.model_validate_json(PATH.read_bytes())
+    saved = published_answers()
+    library = sources()
+    records = Recordings.load()
+    changed = set()
+    current = []
+    for case, row in zip(cases("golden_dataset"), report.cases, strict=True):
+        trace, context = rebuild(case, row, inputs.selected[case.id], library)
+        path = SearchPath(trace=trace, context=tuple(context))
+        original = saved[case.id]
+        assisted, _ = await examine(case, path, records)
+        assert assisted == (
+            original.policy_evidence.result if original.policy_evidence else original.answer
+        )
+        previous, _ = await examine(case, path, None, check_wording=False)
+        assert previous == original.local_only
+        now, review = await examine(case, path, None)
+        if now != previous:
+            assert review.extract_gap
+            assert (previous.outcome, now.outcome) == ("complete", "declined")
+            changed.add(case.id)
+        current.append(now)
+    assert changed == {"canary-share", "rating-packet", "case-closure", "incomplete-packet"}
+    summary = totals(current)
+    assert (summary.complete, summary.refused, summary.overreach) == (9, 10, 0)
 
 
 def test_claim_without_source_or_with_inflated_value_cannot_pass() -> None:

@@ -13,7 +13,7 @@ from citevault.application.generation import (
     recorded_completion,
     stream_completion,
 )
-from citevault.domain.assistance import EvidenceRule, Gate, Review, RunInfo
+from citevault.domain.assistance import EvidenceRule, ExtractGap, Gate, Review, RunInfo
 from citevault.domain.events import (
     Event,
     SearchTrace,
@@ -26,6 +26,7 @@ from citevault.domain.generation import Draft, Generator
 from citevault.domain.search import Answer, Question
 from citevault.domain.verification import Verification
 from citevault.rag.evidence import NO_EVIDENCE
+from citevault.rag.extract_scope import uncovered
 from citevault.rag.incremental import Preview
 from citevault.rag.policy_evidence import resolve, unsupported_allowance
 from citevault.rag.prompts import Preparation, key_for_prompt, prepare, replay_key
@@ -99,6 +100,38 @@ def with_policy_evidence(
     )
 
 
+def check_extract(request: Question, decision: VerificationEvent) -> VerificationEvent:
+    """Withhold a loose quotation without changing model reviews or structured checks."""
+    review = decision.review
+    if (
+        not review
+        or review.response
+        or review.evidence_rule
+        or review.answer_origin != "extraction"
+        or decision.result.status not in {"linked", "partial"}
+    ):
+        return decision
+    for item in decision.result.evidence:
+        if item.amount or not (terms := uncovered(request.question, item.source)):
+            continue
+        gap = ExtractGap(passage_id=item.source.passage_id, terms=terms)
+        return VerificationEvent(
+            result=Answer(
+                status="abstained",
+                answer="I couldn't verify every detail against the selected passage.",
+                evidence=(),
+            ),
+            review=review.model_copy(
+                update={
+                    "answer_origin": "refusal",
+                    "evidence_rule": EvidenceRule.UNMATCHED_DETAILS,
+                    "extract_gap": gap,
+                }
+            ),
+        )
+    return decision
+
+
 async def assistance(
     request: Question,
     trace: SearchTrace,
@@ -107,6 +140,7 @@ async def assistance(
     model: Generator | None,
     *,
     policy_checks: bool = True,
+    check_wording: bool = True,
 ) -> AsyncGenerator[Event]:
     job = prepare(request, trace)
     run = None
@@ -154,6 +188,8 @@ async def assistance(
     decision = select_result(extraction, job, run, checks)
     if policy_checks:
         decision = with_policy_evidence(request, trace, decision)
+        if check_wording:
+            decision = check_extract(request, decision)
     yield StepEvent(
         node="verify", status="completed", latency_ms=round(1000 * (perf_counter() - start), 2)
     )

@@ -35,7 +35,11 @@ const recorded = z.object({
   scenarios: z.record(z.string(), z.object({ result: zAnswer })),
 });
 
-async function checkPassage(root: Page | Locator, source: Evidence["source"]) {
+async function checkPassage(
+  root: Page | Locator,
+  source: Evidence["source"],
+  label = "Cited passage",
+) {
   const panel = root.getByRole("region", { name: "Source viewer" });
   const doc = source.document;
   const pdf = doc.source_type === "pdf";
@@ -45,7 +49,7 @@ async function checkPassage(root: Page | Locator, source: Evidence["source"]) {
   expect(
     (await original.getAttribute("href"))?.endsWith("/demo/" + doc.id + suffix),
   ).toBe(true);
-  const passage = panel.getByRole("region", { name: "Cited passage" });
+  const passage = panel.getByRole("region", { name: label });
   await expect(passage).toContainText("§ " + source.section_path.split("~")[0]);
   if (source.kind === "table_row") {
     const cells = await passage
@@ -99,7 +103,9 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
       for (const [i, text] of [right, leading].entries()) {
         await links.nth(i).click();
         await expect(
-          viewer.getByRole("region", { name: "Cited passage" }),
+          viewer.getByRole("region", {
+            name: i === 0 ? "Required evidence" : "Leading passage",
+          }),
         ).toContainText(text);
         const hit = viewer.getByTestId("highlight");
         const y = i === 0 ? bottom : 352;
@@ -196,7 +202,11 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
           if (!key || !entry) throw new Error("Unresolved follow-up source");
           const link = links.nth(index);
           await link.click();
-          await checkPassage(proof, entry);
+          await checkPassage(
+            proof,
+            entry,
+            missing ? "Required evidence" : "Cited passage",
+          );
           await page.keyboard.press("Escape");
           await expect(proof).toHaveCount(0);
           await expect(link).toBeFocused();
@@ -286,7 +296,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         for (const [index, entry] of item.evidence.entries()) {
           await links.nth(index).click();
           await expect(proof).toBeVisible();
-          await checkPassage(proof, entry.source);
+          await checkPassage(proof, entry.source, "Required evidence");
           await page.keyboard.press("Escape");
           await expect(proof).toHaveCount(0);
         }

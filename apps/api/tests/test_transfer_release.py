@@ -7,26 +7,40 @@ from citevault.adapters.llm.recordings import Recordings
 from citevault.evaluation.corpus import sources
 from citevault.evaluation.transfer.archive import ANSWERS, read_search
 from citevault.evaluation.transfer.evaluate import Results, assess_case
-from citevault.evaluation.transfer.protocol import DIRECTORY, registered
+from citevault.evaluation.transfer.protocol import DIRECTORY, Outcomes, registered
 from citevault.evaluation.transfer.reader import READER, presentation
 from citevault.evaluation.transfer.recheck import changes
-from citevault.evaluation.transfer.scorecard import scorecard
+from citevault.evaluation.transfer.scorecard import decisions, scorecard
 
 
-def test_transfer_readers_see_the_same_results_and_passages() -> None:
+async def test_transfer_readers_see_the_same_results_and_passages() -> None:
     report = Results.model_validate_json((DIRECTORY / "results.json").read_bytes())
-    assert scorecard(report) in (DIRECTORY / "README.md").read_text(encoding="utf-8")
+    guide = (DIRECTORY / "README.md").read_text(encoding="utf-8")
+    assert scorecard(report) in guide
     bank = registered()
     library = sources()
     searches = read_search(bank)
-    assert json.loads(READER.read_bytes()) == presentation(bank, report, library, searches)
+    public = json.loads(READER.read_bytes())
+    assert public == await presentation(bank, report, library, searches)
+    current = Outcomes.model_validate(public["offline_check"])
+    assert decisions("First offline reader", report.offline) in guide
+    assert decisions("Updated offline reader", current) in guide
+    assert public["update_id"] != report.run_id == public["run_id"]
+    changes = Counter(
+        (row["offline"]["outcome"], row["updated"]["outcome"])
+        for row in public["rows"]
+        if row["extract_gap"]
+    )
+    assert changes == {("overreach", "refused"): 3, ("complete", "declined"): 4}
     with pytest.raises(ValueError, match="registered order"):
-        presentation(bank[::-1], report, library, searches)
+        await presentation(bank[::-1], report, library, searches)
     first, *rest = report.rows
     wrong = first.assisted.model_copy(update={"cited": ("unknown/1/1.0/0",)})
     edit = first.model_copy(update={"assisted": wrong})
     with pytest.raises(ValueError, match="unselected source"):
-        presentation(bank, report.model_copy(update={"rows": (edit, *rest)}), library, searches)
+        await presentation(
+            bank, report.model_copy(update={"rows": (edit, *rest)}), library, searches
+        )
 
 
 def test_recheck_distinguishes_generation_changes_from_ranking_noise() -> None:
@@ -48,6 +62,33 @@ def test_recheck_distinguishes_generation_changes_from_ranking_noise() -> None:
     assert scaled(0.01) == {
         "generation gate": [first.id],
         "generation input": [first.id],
+        "generation source set": [first.id],
+    }
+
+
+def test_recheck_separates_a_new_leading_row_from_a_changed_prompt() -> None:
+    bank = registered()
+    reference = read_search(bank)
+    library = sources()
+    sample = next(row for row in reference.rows if row.id == "laptop-lock")
+    (edition,) = sample.editions
+
+    def promote(key: str) -> dict[str, list[str]]:
+        scores = dict(edition.hybrid_scores)
+        assert key in scores
+        scores[key] = 1.0
+        edited = edition.model_copy(update={"hybrid_scores": scores})
+        replacement = sample.model_copy(update={"editions": (edited,)})
+        fresh = reference.model_copy(
+            update={"rows": tuple(replacement if r.id == sample.id else r for r in reference.rows)}
+        )
+        return changes(bank, library, reference, fresh)
+
+    assert promote("device-security/1/1.1/1") == {"hybrid passage order only": [sample.id]}
+    assert promote("release-safety/1/1.2/1") == {
+        "hybrid passages": [sample.id],
+        "generation input": [sample.id],
+        "generation source set": [sample.id],
     }
 
 

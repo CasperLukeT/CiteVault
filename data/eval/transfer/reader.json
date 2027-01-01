@@ -1233,6 +1233,103 @@
       "section_path": "2.2"
     }
   },
+  "offline_check": {
+    "both_correct": 7,
+    "other_citations": {},
+    "pairs": [
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "hire-car",
+        "unsupported": "hire-car-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "conference-meals",
+        "unsupported": "conference-meals-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "laptop-lock",
+        "unsupported": "laptop-lock-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "loan-files",
+        "unsupported": "loan-files-absent"
+      },
+      {
+        "complete": false,
+        "reason": "absent",
+        "refused": true,
+        "supported": "moving-address",
+        "unsupported": "moving-address-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "moving-leave",
+        "unsupported": "moving-leave-absent"
+      },
+      {
+        "complete": false,
+        "reason": "absent",
+        "refused": true,
+        "supported": "urgent-release",
+        "unsupported": "urgent-release-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "renewal-value",
+        "unsupported": "renewal-value-absent"
+      },
+      {
+        "complete": false,
+        "reason": "access",
+        "refused": true,
+        "supported": "small-order",
+        "unsupported": "small-order-restricted"
+      },
+      {
+        "complete": false,
+        "reason": "access",
+        "refused": true,
+        "supported": "review-signoff",
+        "unsupported": "review-signoff-restricted"
+      },
+      {
+        "complete": true,
+        "reason": "access",
+        "refused": true,
+        "supported": "lost-evidence",
+        "unsupported": "lost-evidence-restricted"
+      },
+      {
+        "complete": false,
+        "reason": "access",
+        "refused": true,
+        "supported": "officer-conflict",
+        "unsupported": "officer-conflict-restricted"
+      }
+    ],
+    "totals": {
+      "complete": 10,
+      "declined": 22,
+      "incomplete": 0,
+      "overreach": 0,
+      "refused": 12
+    }
+  },
   "pairs": [
     {
       "reason": "absent",
@@ -1307,6 +1404,7 @@
         "outcome": "complete",
         "text": "Rental car rose from USD 90 in v1 [1] to USD 95 in v2 [2] (per day)."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "business-travel/1/2.1/5",
@@ -1394,7 +1492,17 @@
       "scores": [
         0.0712931901216507,
         0.057516325265169144
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "business-travel/1/2.1/5",
+          "business-travel/2/2.1/5"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Rental car rose from USD 90 in v1 [1] to USD 95 in v2 [2] (per day)."
+      }
     },
     {
       "assisted": {
@@ -1404,6 +1512,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -1445,7 +1554,14 @@
       "scores": [
         0.030713766813278198,
         0.031847283244132996
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -1458,6 +1574,7 @@
         "outcome": "complete",
         "text": "Local transport stayed unchanged at USD 70 per day [1] [2]."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "business-travel/1/2.1/4",
@@ -1545,7 +1662,17 @@
       "scores": [
         0.27816665172576904,
         0.22699855268001556
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "business-travel/1/2.1/4",
+          "business-travel/2/2.1/4"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Local transport stayed unchanged at USD 70 per day [1] [2]."
+      }
     },
     {
       "assisted": {
@@ -1558,6 +1685,7 @@
         "outcome": "complete",
         "text": "A manager approves the business purpose before any non-refundable reservation. [1] Fare credits remain with Northstar Labs and must be applied to the next trip for the same traveler. [2]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -1659,7 +1787,23 @@
       ],
       "scores": [
         0.9822224378585815
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/1.0/0",
+          "business-travel/2/1.2/0"
+        ],
+        "missing_facts": [
+          "manager",
+          "business purpose",
+          "Northstar Labs",
+          "next trip",
+          "same traveler"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -1671,6 +1815,7 @@
         "outcome": "complete",
         "text": "Additional tickets for a companion are paid by the traveler, and the traveler must attach a same-day quote for the business itinerary. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -1747,7 +1892,20 @@
       ],
       "scores": [
         0.8466743230819702
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/1/1.3/0"
+        ],
+        "missing_facts": [
+          "traveler",
+          "same-day quote",
+          "business itinerary"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -1759,6 +1917,7 @@
         "outcome": "complete",
         "text": "Meals included in the conference fee cannot be claimed separately. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "business-travel/2/2.1/0"
@@ -1822,7 +1981,16 @@
       ],
       "scores": [
         0.9989687204360962
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "business-travel/2/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Itemized receipts are required for lodging and rental cars. Meals included in the conference fee cannot be claimed separately. [1]"
+      }
     },
     {
       "assisted": {
@@ -1832,6 +2000,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -1870,7 +2039,14 @@
       "requires": [],
       "scores": [
         0.008125681430101395
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -1882,6 +2058,7 @@
         "outcome": "complete",
         "text": "The travel date is used to select the applicable edition, and the limits include local tax. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -1953,7 +2130,19 @@
       ],
       "scores": [
         0.9978352189064026
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/2.0/0"
+        ],
+        "missing_facts": [
+          "travel date",
+          "local tax"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -1965,6 +2154,7 @@
         "outcome": "complete",
         "text": "Company laptops lock automatically after 5 minutes of inactivity. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "device-security/1/1.1/0"
@@ -2027,7 +2217,16 @@
       ],
       "scores": [
         0.999881386756897
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      }
     },
     {
       "assisted": {
@@ -2036,6 +2235,12 @@
         "missing_facts": [],
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extract_gap": {
+        "passage_id": "e1d728b6-de38-54d5-9c3f-6379a32ddb1e",
+        "terms": [
+          "phone"
+        ]
       },
       "extraction": {
         "cited": [
@@ -2081,7 +2286,14 @@
       "requires": [],
       "scores": [
         0.9992265701293945
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -2093,6 +2305,7 @@
         "outcome": "complete",
         "text": "At the end of employment, remote staff must return devices to IT no later than the final working day, and IT provides a prepaid shipping label. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -2168,7 +2381,20 @@
       ],
       "scores": [
         0.9873558878898621
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "device-security/1/1.3/0"
+        ],
+        "missing_facts": [
+          "final working day",
+          "IT",
+          "prepaid shipping label"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -2179,6 +2405,12 @@
         "missing_facts": [],
         "outcome": "complete",
         "text": "A supplier's drive must go to the scanning station before use. Only encrypted drives registered with IT can store internal records. [1]"
+      },
+      "extract_gap": {
+        "passage_id": "3057a5ef-8b7a-540b-8f29-b42ff9b6f67f",
+        "terms": [
+          "store"
+        ]
       },
       "extraction": {
         "cited": [
@@ -2243,7 +2475,20 @@
       ],
       "scores": [
         0.9996267557144165
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "device-security/1/2.3/0"
+        ],
+        "missing_facts": [
+          "scanning station",
+          "encrypted",
+          "registered with IT"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -2255,6 +2500,7 @@
         "outcome": "complete",
         "text": "Files saved locally on a loan laptop are erased upon its return. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "device-security/1/2.2/1"
@@ -2317,7 +2563,16 @@
       ],
       "scores": [
         0.9985987544059753
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "device-security/1/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A loan laptop is issued with a temporary account. Files saved locally are erased on return. [1]"
+      }
     },
     {
       "assisted": {
@@ -2327,6 +2582,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -2365,7 +2621,14 @@
       "requires": [],
       "scores": [
         0.637290358543396
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -2377,6 +2640,7 @@
         "outcome": "complete",
         "text": "The employee and their manager must both sign the remote work agreement before the first day away from the office. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "remote-work/2/1.1/1"
@@ -2440,7 +2704,16 @@
       ],
       "scores": [
         0.9994679093360901
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "remote-work/2/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The employee and their manager must both sign the remote work agreement before the first day away from the office. [1]"
+      }
     },
     {
       "assisted": {
@@ -2457,6 +2730,7 @@
         "outcome": "declined",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -2554,7 +2828,21 @@
       "scores": [
         0.010080927982926369,
         0.006200999021530151
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/1/1.2/0",
+          "remote-work/2/1.2/0"
+        ],
+        "missing_facts": [
+          "10 am to 2 pm",
+          "assigned office",
+          "11 am to 3 pm"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -2565,6 +2853,13 @@
         "missing_facts": [],
         "outcome": "complete",
         "text": "Submit an address change to People Operations at least 10 business days before moving. [1]"
+      },
+      "extract_gap": {
+        "passage_id": "733e808b-dd6e-53f4-aaba-b0384db1bee4",
+        "terms": [
+          "new",
+          "tell"
+        ]
       },
       "extraction": {
         "cited": [
@@ -2628,7 +2923,19 @@
       ],
       "scores": [
         0.9925130605697632
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_facts": [
+          "10 business days",
+          "People Operations"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -2637,6 +2944,13 @@
         "missing_facts": [],
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extract_gap": {
+        "passage_id": "733e808b-dd6e-53f4-aaba-b0384db1bee4",
+        "terms": [
+          "new",
+          "approve"
+        ]
       },
       "extraction": {
         "cited": [
@@ -2682,7 +2996,14 @@
       "requires": [],
       "scores": [
         0.998036801815033
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -2694,6 +3015,7 @@
         "outcome": "complete",
         "text": "The purchase date determines the applicable remote work limit, and unused balances expire at the end of each period. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -2769,7 +3091,20 @@
       ],
       "scores": [
         0.9938715696334839
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/2/2.1/0"
+        ],
+        "missing_facts": [
+          "purchase date",
+          "expire",
+          "end of each period"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -2781,6 +3116,7 @@
         "outcome": "complete",
         "text": "A company-issued device cannot be claimed as a personal expense, and Finance returns duplicate claims for correction. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "remote-work/2/2.2/1"
@@ -2845,7 +3181,16 @@
       ],
       "scores": [
         0.9997598528862
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "remote-work/2/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A company-issued device cannot also be claimed as a personal expense. Finance returns duplicate claims for correction. [1]"
+      }
     },
     {
       "assisted": {
@@ -2857,6 +3202,7 @@
         "outcome": "complete",
         "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "paid-absence/1/2.1/1"
@@ -2920,7 +3266,16 @@
       ],
       "scores": [
         0.9895538091659546
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      }
     },
     {
       "assisted": {
@@ -2929,6 +3284,12 @@
         "missing_facts": [],
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extract_gap": {
+        "passage_id": "23a6332e-97e6-58f9-983a-fcde8f4697ca",
+        "terms": [
+          "renovating"
+        ]
       },
       "extraction": {
         "cited": [
@@ -2974,7 +3335,14 @@
       "requires": [],
       "scores": [
         0.16927240788936615
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -2986,6 +3354,7 @@
         "outcome": "complete",
         "text": "Type of absence: Bereavement in immediate family | Allowance: 5 working days | Send request to: People Operations [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3061,7 +3430,20 @@
       ],
       "scores": [
         0.9462133646011353
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/2.1/2"
+        ],
+        "missing_facts": [
+          "immediate family",
+          "5 working days",
+          "People Operations"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3072,6 +3454,13 @@
         "missing_facts": [],
         "outcome": "complete",
         "text": "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. [1]"
+      },
+      "extract_gap": {
+        "passage_id": "400da967-527d-58d9-8874-b6c8f3f4bd1d",
+        "terms": [
+          "starts",
+          "24"
+        ]
       },
       "extraction": {
         "cited": [
@@ -3135,7 +3524,19 @@
       ],
       "scores": [
         0.9987427592277527
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/2.2/0"
+        ],
+        "missing_facts": [
+          "manager",
+          "before editing"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -3148,6 +3549,7 @@
         "outcome": "complete",
         "text": "People Operations prorates a partial year using days of employment. [1] Service is measured on January 1, and part-time entitlements follow contracted weekly hours. [2]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3241,7 +3643,21 @@
       ],
       "scores": [
         0.9857118725776672
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.0/0",
+          "paid-absence/1/1.1/0"
+        ],
+        "missing_facts": [
+          "days of employment",
+          "January 1",
+          "contracted weekly hours"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3253,6 +3669,7 @@
         "outcome": "complete",
         "text": "Continuous service: 5 years or longer | Annual leave: 26 working days | Standard notice: 10 working days [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3359,7 +3776,20 @@
       ],
       "scores": [
         0.45142361521720886
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.1/3"
+        ],
+        "missing_facts": [
+          "5 years or longer",
+          "26 working days",
+          "10 working days"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3371,6 +3801,7 @@
         "outcome": "complete",
         "text": "During a portal outage the phone line accepts incidents at any priority. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3442,7 +3873,19 @@
       ],
       "scores": [
         0.9914845824241638
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.0/0"
+        ],
+        "missing_facts": [
+          "phone",
+          "any priority"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3457,6 +3900,7 @@
         "outcome": "declined",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3528,7 +3972,19 @@
       ],
       "scores": [
         0.0003571119159460068
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.3/0"
+        ],
+        "missing_facts": [
+          "duty lead",
+          "original ticket number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3540,6 +3996,7 @@
         "outcome": "complete",
         "text": "P2 tickets run around the clock, including holidays. P3 tickets count only weekdays from 08:00 to 18:00 in the requesting office's time zone. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3619,7 +4076,21 @@
       ],
       "scores": [
         0.9990506768226624
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/2.2/0"
+        ],
+        "missing_facts": [
+          "holidays",
+          "08:00",
+          "18:00",
+          "requesting office"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3631,6 +4102,7 @@
         "outcome": "complete",
         "text": "When customer transactions are failing, the on-call engineer may begin a rollback without a second approval, and the incident commander must be notified immediately. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3706,7 +4178,20 @@
       ],
       "scores": [
         0.9992849230766296
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/2.1/0"
+        ],
+        "missing_facts": [
+          "on-call engineer",
+          "incident commander",
+          "immediately"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3718,6 +4203,7 @@
         "outcome": "complete",
         "text": "An urgent fix outside the window requires the incident commander's approval and an active incident number. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3789,7 +4275,19 @@
       ],
       "scores": [
         0.9994879961013794
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.1/1"
+        ],
+        "missing_facts": [
+          "incident commander",
+          "active incident number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3799,6 +4297,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -3837,7 +4336,14 @@
       "requires": [],
       "scores": [
         0.9296122193336487
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3849,6 +4355,7 @@
         "outcome": "complete",
         "text": "The operator attaches the build digest, test report and rollback command to the release ticket before deployment. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -3924,7 +4431,20 @@
       ],
       "scores": [
         0.9990150928497314
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.3/0"
+        ],
+        "missing_facts": [
+          "build digest",
+          "test report",
+          "rollback command"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -3936,6 +4456,7 @@
         "outcome": "complete",
         "text": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term, and submit a renewal at least 21 days before the auto-renewal date. [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "purchase-approvals/1/2.1/0"
@@ -4000,7 +4521,16 @@
       ],
       "scores": [
         0.9977753758430481
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "purchase-approvals/1/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term. Submit a renewal at least 21 days before the auto-renewal date. [1]"
+      }
     },
     {
       "assisted": {
@@ -4010,6 +4540,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -4048,7 +4579,14 @@
       "requires": [],
       "scores": [
         0.9948101043701172
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4061,6 +4599,7 @@
         "outcome": "complete",
         "text": "Dividing an order to stay inside a lower approval band is prohibited. [1] Approval emails, competing quotes, and receipts must be kept together for 7 years after the end of the financial year. [2]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -4158,7 +4697,22 @@
       ],
       "scores": [
         0.8020090460777283
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.2/1",
+          "purchase-approvals/1/2.3/0"
+        ],
+        "missing_facts": [
+          "lower approval band",
+          "prohibited",
+          "7 years",
+          "end of the financial year"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4170,6 +4724,7 @@
         "outcome": "complete",
         "text": "Purchase total: Up to USD 1,000 | Approver: Team lead | Evidence needed: Single quote [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -4276,7 +4831,20 @@
       ],
       "scores": [
         0.7010768055915833
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.1/1"
+        ],
+        "missing_facts": [
+          "Up to USD 1,000",
+          "Team lead",
+          "Single quote"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4286,6 +4854,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -4324,7 +4893,14 @@
       "requires": [],
       "scores": [
         3.4649485314730555e-05
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4337,6 +4913,7 @@
         "outcome": "complete",
         "text": "Remove client names and personal health details from the evidence packet. [1] Record their sign-off in the Linden register before releasing the rating, and ensure the second reviewer belongs to another reporting line. [2]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [
@@ -4434,7 +5011,22 @@
       ],
       "scores": [
         0.9760119318962097
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "review-playbook/1/1.1/1",
+          "review-playbook/1/1.2/0"
+        ],
+        "missing_facts": [
+          "client names",
+          "personal health details",
+          "another reporting line",
+          "Linden register"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4444,6 +5036,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -4482,7 +5075,14 @@
       "requires": [],
       "scores": [
         7.658945833100006e-05
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4494,6 +5094,7 @@
         "outcome": "complete",
         "text": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer [1]"
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [
           "case-handling/1/1.1/3"
@@ -4557,7 +5158,16 @@
       ],
       "scores": [
         0.9992289543151855
-      ]
+      ],
+      "updated": {
+        "cited": [
+          "case-handling/1/1.1/3"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer [1]"
+      }
     },
     {
       "assisted": {
@@ -4567,6 +5177,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -4605,7 +5216,14 @@
       "requires": [],
       "scores": [
         5.322332799551077e-05
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     },
     {
       "assisted": {
@@ -4616,6 +5234,13 @@
         "missing_facts": [],
         "outcome": "complete",
         "text": "If the duty officer is named in the report, the sealed record is sent directly to the independent review lead. [1]"
+      },
+      "extract_gap": {
+        "passage_id": "67ed2353-c359-51ab-8fb0-663b8d4c3126",
+        "terms": [
+          "receives",
+          "instead"
+        ]
       },
       "extraction": {
         "cited": [
@@ -4678,7 +5303,18 @@
       ],
       "scores": [
         0.99898761510849
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [
+          "case-handling/1/1.2/1"
+        ],
+        "missing_facts": [
+          "independent review lead"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't verify every detail against the selected passage."
+      }
     },
     {
       "assisted": {
@@ -4688,6 +5324,7 @@
         "outcome": "refused",
         "text": "I couldn't find sufficient evidence in the policies available to you."
       },
+      "extract_gap": null,
       "extraction": {
         "cited": [],
         "missing_evidence": [],
@@ -4726,11 +5363,19 @@
       "requires": [],
       "scores": [
         0.005585068836808205
-      ]
+      ],
+      "updated": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      }
     }
   ],
   "run_id": "0185e967e3b3d298a83c99f4dc03899d7c5b91d084cb316287df9d8fd759ddff",
   "threshold": 0.05,
+  "update_id": "5f68d4998e02c14c3cd5b8e9d09171ddf6e4ab21ccd825b78e3dbd85f94636dd",
   "usage": {
     "duration_ms_median": 863.585,
     "duration_ms_p95": 2024.01,

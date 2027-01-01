@@ -69,6 +69,8 @@ This is a synthetic regression set. The category check and shared citation handl
 
 <!-- retrieval-study:end -->
 
+These tables preserve the original comparison. A [later wording check](data/eval/README.md#later-wording-check) left all assisted answers unchanged. On the same hybrid results without generation, complete answers dropped from 13/30 to 9/30. The next study shows why we kept the more cautious fallback.
+
 Three examples explain the trade-offs.
 
 - [Stolen laptop](https://casperluket.github.io/CiteVault/#results/lost-laptop) shows why a relevant passage still fell below the generation threshold and how a second search helped.
@@ -79,11 +81,13 @@ The cases are synthetic and small. Free-form accuracy, production risk and busin
 
 ## Does it work on new questions?
 
-**A laptop locks after five minutes. Does a phone?** The local reader quoted the laptop rule for both devices. With Gemini, it cited the rule for the laptop and declined the phone question. [Inspect both decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock).
+**A laptop locks after five minutes. Does a phone?** In the first run, the local reader quoted the laptop rule for both devices. With Gemini, it cited the rule for the laptop and declined the phone question. [Inspect both decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock).
 
 On the same retrieved passages, complete answers rose from **14/32 to 30/32** and correct refusals from **9/12 to 12/12**. Full-text and hybrid search both found all the required passages. A relevance threshold still blocked two supported answers. [See the misses, timing and controls](data/eval/transfer/README.md).
 
 We [published the questions and scoring code](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer) before measurement. These cases cover new facts in the same fictional handbook. Keep them separate from the regression set above.
+
+**What changed offline?** After seeing the results, we added a wording check to the fallback for new questions. On the same keyword results it caught [all three unsupported answers](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated). It also withheld four correct ones, leaving **10/32 complete and 12/12 correct refusals**. [See how the reader missed a 24-hour notice](https://casperluket.github.io/CiteVault/#results/transfer/short-notice/updated). The updated reader lets you inspect the related passage and edit the unmatched term.
 
 ## How the answer is built
 
@@ -95,7 +99,7 @@ We [published the questions and scoring code](https://github.com/CasperLukeT/Cit
 - **Generation** gives Gemini numbered excerpts and requests structured claims. Each claim needs a source, an exact quote and a statement. Invalid links, altered rows and unsupported numerical values are dropped. A prose paraphrase remains labeled as linked.
 - **Inspection** checks the file digest in the browser. PDF.js maps boxes through the page rotation and zoom. Markdown opens as inert text. The Next.js client validates streamed search events against schemas generated from FastAPI.
 
-Guided questions use [recorded embeddings and model outputs](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. When a recording does not match the exact prompt and sources, local extraction can still return a relevant excerpt.
+Guided questions use [recorded embeddings and model outputs](data/fixtures/README.md). A new local question without a recorded vector uses keyword retrieval and the same local reranker. If no recording matches the exact prompt and sources, the app checks a candidate quotation against the wording of the question.
 
 Read the [engineering decisions](docs/architecture.md) for the reasoning behind role restrictions, candidate selection, model use, and the [boundary between the packaged workspace and the public replay](docs/architecture.md#012--package-one-local-origin-with-separate-credentials).
 

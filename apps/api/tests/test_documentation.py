@@ -52,6 +52,7 @@ def test_published_case_links_exist_in_both_studies() -> None:
                 "",
                 "local",
                 "offline",
+                "updated",
                 "extraction",
                 "assisted",
             }, route

@@ -766,9 +766,20 @@ h1 {
 .explanation > svg {
   margin-top: 3px;
 }
+.related-extract > div,
+.related-extract .text-link {
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.related-extract strong {
+  color: var(--ink);
+}
+.related-extract,
 .role-example {
   padding-bottom: 11px;
 }
+.related-extract .text-link,
 .role-example .text-link {
   margin-top: 3px;
   min-height: 36px;

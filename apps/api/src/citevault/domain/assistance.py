@@ -3,6 +3,8 @@ from enum import StrEnum
 from typing import Literal
 from uuid import UUID
 
+from pydantic import Field
+
 from citevault.domain.generation import Usage
 from citevault.domain.search import Contract
 from citevault.domain.verification import Verification
@@ -36,7 +38,15 @@ class EvidenceRule(StrEnum):
     LODGING = "lodging"
     ALLOWANCE_PERIOD = "allowance_period"
     UNSUPPORTED_PERIOD = "unsupported_period"
+    UNMATCHED_DETAILS = "unmatched_details"
     MATCHED_DEADLINES = "matched_deadlines"
+
+
+class ExtractGap(Contract):
+    """A search match offered for inspection, never an answer citation."""
+
+    passage_id: UUID
+    terms: tuple[str, ...] = Field(min_length=1, max_length=3)
 
 
 class Review(Contract):
@@ -47,3 +57,4 @@ class Review(Contract):
     verification: Verification | None
     answer_origin: Literal["calculation", "extraction", "model", "refusal"]
     evidence_rule: EvidenceRule | None = None
+    extract_gap: ExtractGap | None = None

@@ -17,8 +17,12 @@ import {
   Search,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { people, type Evidence } from "@/lib/policy";
-import { CopyCaseLink, SourceProof } from "./report-proof";
+import { people } from "@/lib/policy";
+import {
+  CopyCaseLink,
+  SourceProof,
+  type BenchmarkSource,
+} from "./report-proof";
 import {
   closeReport,
   reportSections,
@@ -235,7 +239,7 @@ function CaseDetail({
 }: {
   study: Study;
   item: StudyCase;
-  open: (e: Evidence) => void;
+  open: (e: BenchmarkSource) => void;
 }) {
   const [expand, setExpand] = useState(false);
   const [left, setLeft] = useState(item.id === "phone-ticket" ? "rrf" : "fts");
@@ -339,7 +343,7 @@ function Explorer({
   study: Study;
   selected: StudyCase;
   select: (id: string) => void;
-  open: (e: Evidence) => void;
+  open: (e: BenchmarkSource) => void;
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -627,7 +631,7 @@ interface ReportProps {
 function Results({ study, position }: ReportProps & { study: Study }) {
   const { section, sample, href, visible } = position;
   const [generation, setGeneration] = useState(0);
-  const [proof, setProof] = useState<Evidence>();
+  const [proof, setProof] = useState<BenchmarkSource>();
   const viewer = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const visited = useRef("");

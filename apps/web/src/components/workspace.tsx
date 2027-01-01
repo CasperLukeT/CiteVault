@@ -58,6 +58,7 @@ import { allowanceRules } from "@/lib/allowance";
 import { PurchaseCheck } from "./purchase-check";
 import { Inspector, type Selection } from "./inspector";
 import { SearchForm } from "./search-form";
+import { relatedExtract } from "@/lib/policy-rules";
 import { newerPolicy } from "@/lib/search-scope";
 import { Brand } from "./brand";
 import { QuickFind } from "./quick-find";
@@ -586,6 +587,7 @@ function Workbench({
     ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(-1);
+  const related = answer.data && relatedExtract(answer.data);
   const scopeConflict = answer.data?.review?.gate === "conflict";
   const latest =
     snapshot === catalog
@@ -794,6 +796,7 @@ function Workbench({
               result={answer.data.result}
               focusId={focused?.match?.source.passage_id}
               rule={answer.data.review?.evidence_rule}
+              related={related}
               action={
                 allowances && (
                   <PurchaseCheck
@@ -878,7 +881,10 @@ function Workbench({
         </div>
         {!replay && (
           <SearchForm
-            recover={scopeConflict ? active.request.question : undefined}
+            recover={
+              scopeConflict || related ? active.request.question : undefined
+            }
+            editTerm={related?.terms[0]}
             documents={library.documents}
             catalog={catalog}
             choose={choose}

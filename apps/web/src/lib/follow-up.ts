@@ -1,11 +1,13 @@
 import { z } from "zod";
 import {
   zAnswerScore,
+  zExtractGap,
   zGate,
   zPairedChange,
   zPassageMatch,
   zPersona,
   zQuestion,
+  zTotals,
 } from "./generated/zod.gen";
 import { basePath } from "./policy";
 import {
@@ -37,6 +39,8 @@ const row = z.object({
   assisted: zAnswerScore,
   local: zAnswerScore,
   offline: zAnswerScore,
+  updated: zAnswerScore,
+  extract_gap: zExtractGap.nullable(),
   extraction: zAnswerScore,
   gate: zGate,
   generated: z.boolean(),
@@ -47,6 +51,11 @@ const row = z.object({
 
 const followUp = z.object({
   run_id: z.string().regex(/^[a-f0-9]{64}$/),
+  update_id: z.string().regex(/^[a-f0-9]{64}$/),
+  offline_check: z.object({
+    totals: zTotals,
+    both_correct: z.int().nonnegative(),
+  }),
   threshold: z.number().positive().max(1),
   usage: z.object({
     responses: z.int().positive(),
@@ -141,6 +150,21 @@ function checkRow(item: QuestionRow, study: FollowUp) {
   const scope = item.request.scope;
   const scores = readers.map((reader) => item[reader]);
   checkCitations(study.citations, scores);
+  const gap = item.extract_gap;
+  if (gap) {
+    if (
+      item.updated.cited.length ||
+      !item.offline.cited.some(
+        (id) => study.citations[id]?.passage_id === gap.passage_id,
+      ) ||
+      gap.terms.some(
+        (term) => !term.trim() || !item.request.question.includes(term),
+      )
+    )
+      throw new Error("Unrelated passage or term in the offline update.");
+  } else if (JSON.stringify(item.updated) !== JSON.stringify(item.offline)) {
+    throw new Error("Changed offline answer without a wording check.");
+  }
   if (
     !scope ||
     item.request.omit_earlier_evidence ||
@@ -219,7 +243,13 @@ export function parseFollowUp(raw: unknown) {
       Number(r.local.outcome === "complete"),
   );
   const effect = study.assisted_over_local;
+  const edited = totals(examples(study), "updated");
+  const reported = study.offline_check;
   if (
+    edited.complete !== reported.totals.complete ||
+    edited.refused !== reported.totals.refused ||
+    edited.pairs !== reported.both_correct ||
+    study.update_id === study.run_id ||
     effect.groups !== supported.length ||
     effect.wins !== changes.filter((x) => x > 0).length ||
     effect.losses !== changes.filter((x) => x < 0).length ||

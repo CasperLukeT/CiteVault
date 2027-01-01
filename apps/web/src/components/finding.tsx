@@ -18,8 +18,9 @@ import {
 import type { ReactNode } from "react";
 import { focusTrigger } from "@/lib/dialog";
 import { TableRow } from "./table-row";
+import type { Selection } from "./inspector";
 import type { EvidenceRule } from "@/lib/generated/types.gen";
-import { filingPair } from "@/lib/policy-rules";
+import { filingPair, type relatedExtract } from "@/lib/policy-rules";
 
 interface Props {
   item: Scenario;
@@ -28,7 +29,8 @@ interface Props {
   result: Answer;
   rule: EvidenceRule | null | undefined;
   focusId: string | undefined;
-  onFocus: (evidence: Evidence) => void;
+  related: ReturnType<typeof relatedExtract>;
+  onFocus: (evidence: NonNullable<Selection["match"]>) => void;
 }
 
 function money(value: string, currency: string) {
@@ -51,6 +53,7 @@ export function Finding({
   item,
   result,
   rule,
+  related,
   focusId,
   onFocus,
   action,
@@ -167,7 +170,7 @@ export function Finding({
                       {end}{" "}
                       <button
                         onClick={focusTrigger(() =>
-                          onFocus({ source: line.source, index: line.index }),
+                          onFocus({ source: line.source }),
                         )}
                         aria-label={
                           "Show filing rule in v" + line.source.document.version
@@ -207,7 +210,36 @@ export function Finding({
           ) : (
             <p className="verdict">{result.answer.replace(/ \[\d+\]/g, "")}</p>
           )}
+          {related && (
+            <div className="explanation related-extract">
+              <Info size={16} />
+              <div>
+                <p>
+                  No wording match for{" "}
+                  <strong>
+                    {related.terms.map((t) => "“" + t + "”").join(", ")}
+                  </strong>
+                  . Review the passage or try different wording.
+                </p>
+                <button
+                  type="button"
+                  className="text-link"
+                  aria-pressed={focusId === related.source.passage_id}
+                  onClick={focusTrigger(() =>
+                    onFocus({
+                      source: related.source,
+                      purpose: "Related passage",
+                    }),
+                  )}
+                >
+                  <span>Related passage · {related.source.heading}</span>
+                  <ArrowUpRight size={15} />
+                </button>
+              </div>
+            </div>
+          )}
           {status === "abstained" &&
+            !related &&
             !scopeConflict &&
             item.slug !== "access" && (
               <div className="explanation">

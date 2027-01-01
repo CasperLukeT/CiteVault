@@ -29,7 +29,7 @@ An [exact key](../../apps/api/src/citevault/rag/prompts.py) covers the original 
 
 The [follow-up](../eval/transfer/README.md) keeps its inputs in [transfer/](transfer/). There are 40 distinct query vectors, 44 role-scoped searches and 36 completed answers. The word and vector lists in `search.json` are ordered by PostgreSQL. The two score maps cover the local reranker's input with and without vectors. Both use the same document index as the original reader.
 
-The default reader never loads these files. A repeat of a follow-up question through the local API still exercises the unrecorded path. Use `make transfer` for the separate experiment with exact inputs and `make transfer-db` to compare the saved orders to a fresh search without contacting Gemini.
+The default reader never loads these files. A follow-up question in the local app exercises the unrecorded path with the [updated wording check](../eval/transfer/README.md#offline-recheck). Use `make transfer` to replay the first measurement and the later offline revision on the original search evidence. Use `make transfer-db` to compare the saved orders and current offline answers to a fresh search without contacting Gemini.
 
 ## Private developer mode
 

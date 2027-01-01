@@ -45,6 +45,53 @@ pytestmark = pytest.mark.integration
         ("How many hours for jury duty per event?", None, ()),
         ("Paid leave for moving home per month?", EvidenceRule.UNSUPPORTED_PERIOD, ()),
         ("Compare the deadlines for my dental insurance claim.", None, ()),
+        (
+            "After how many minutes of inactivity does a company laptop lock?",
+            None,
+            ("5 minutes",),
+        ),
+        (
+            "After how many minutes of inactivity does a company phone lock?",
+            EvidenceRule.UNMATCHED_DETAILS,
+            (),
+        ),
+        (
+            "What is the paid allowance for renovating my home and where do I send the request?",
+            EvidenceRule.UNMATCHED_DETAILS,
+            (),
+        ),
+        (
+            "I'm moving to a new address. How long does People Operations have to approve my address change?",
+            EvidenceRule.UNMATCHED_DETAILS,
+            (),
+        ),
+        (
+            "How many calendar days does Finance have to approve a claim?",
+            EvidenceRule.UNMATCHED_DETAILS,
+            (),
+        ),
+        (
+            "How many business days for approval of the home address change?",
+            EvidenceRule.UNMATCHED_DETAILS,
+            (),
+        ),
+        ("When does the manager submit a claim to Finance?", EvidenceRule.UNMATCHED_DETAILS, ()),
+        ("When does IT return devices to remote staff?", EvidenceRule.UNMATCHED_DETAILS, ()),
+        (
+            "How many business days before departure do I return a travel loan laptop?",
+            EvidenceRule.UNMATCHED_DETAILS,
+            (),
+        ),
+        (
+            "How many business days before departure do I request a travel loan laptop?",
+            None,
+            ("7 business days before departure",),
+        ),
+        (
+            "How many business days after the trip to return a travel loan laptop?",
+            None,
+            ("2 business days after the trip",),
+        ),
     ],
 )
 async def test_local_queries_without_any_recorded_vector_or_answer(
@@ -66,6 +113,17 @@ async def test_local_queries_without_any_recorded_vector_or_answer(
     )
     assert response.review.evidence_rule == rule
     answer = response.result
+    gap = response.review.extract_gap
+    if rule == EvidenceRule.UNMATCHED_DETAILS:
+        assert gap and all(term in wording for term in gap.terms)
+        assert response.review.answer_origin == "refusal"
+        assert any(
+            hit.selected and hit.source.passage_id == gap.passage_id
+            for branch in response.trace.ranking
+            for hit in branch.passages
+        )
+    else:
+        assert gap is None
     if not facts:
         assert answer.status == "abstained" and not answer.evidence
         return
@@ -74,7 +132,9 @@ async def test_local_queries_without_any_recorded_vector_or_answer(
         c.source.passage_id for b in response.trace.ranking for c in b.passages if c.selected
     }
     assert answer.status == ("verified" if rule == EvidenceRule.LODGING else "linked")
-    assert len(answer.evidence) == (1 if rule == EvidenceRule.LODGING else 2)
+    assert len(answer.evidence) == (1 if rule in {None, EvidenceRule.LODGING} else 2)
     for citation in answer.evidence:
         assert citation.source.passage_id in selected and f"[{citation.index}]" in answer.answer
-        assert citation.source.bounds and citation.source.page == 2
+        assert citation.source.bounds and citation.source.page >= 1
+        if rule is not None:
+            assert citation.source.page == 2

@@ -35,7 +35,13 @@ const PdfPage = dynamic(() => import("./pdf-page"), {
 
 export interface Selection {
   doc: Policy;
-  match?: Pick<Evidence, "source">;
+  match?: Pick<Evidence, "source"> & {
+    purpose?:
+      | "Related passage"
+      | "Search match"
+      | "Required evidence"
+      | "Leading passage";
+  };
 }
 
 interface VersionHistory {
@@ -336,11 +342,12 @@ function SourcePages({
         <div
           className="passage-footer"
           role="region"
-          aria-label="Cited passage"
+          aria-label={match.purpose ?? "Cited passage"}
           tabIndex={0}
         >
           <div>
-            <span className="marker" /> <strong>Matched passage</strong>{" "}
+            <span className="marker" />{" "}
+            <strong>{match.purpose ?? "Matched passage"}</strong>{" "}
             <span>§ {match.source.section_path.split("~")[0]}</span>
           </div>
           {atMatch ? (

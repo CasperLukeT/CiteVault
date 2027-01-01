@@ -463,7 +463,14 @@ export default function Retrieval({
         {match && (
           <Inspector
             key={match.source.passage_id}
-            selection={{ doc: match.source.document, match }}
+            selection={{
+              doc: match.source.document,
+              match: inspection.result.evidence.some(
+                (e) => e.source.passage_id === match.source.passage_id,
+              )
+                ? match
+                : { ...match, purpose: "Search match" },
+            }}
             backLabel="Back to retrieval"
             expanded
             close={() => viewer.current?.close()}

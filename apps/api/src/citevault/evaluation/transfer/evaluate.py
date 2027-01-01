@@ -63,12 +63,14 @@ class Results(Contract):
 
 
 async def examine(
-    case: Case, path: SearchPath, records: Recordings | None
+    case: Case, path: SearchPath, records: Recordings | None, *, check_wording: bool = True
 ) -> tuple[AnswerScore, Review]:
     extraction = answer_from(case.request, path.context)
     selected = {p.passage_id for branch in path.context for p in branch}
     event = None
-    async for part in assistance(case.request, path.trace, extraction, records, None):
+    async for part in assistance(
+        case.request, path.trace, extraction, records, None, check_wording=check_wording
+    ):
         if isinstance(part, SourcesEvent) and not set(part.passages).issubset(selected):
             raise ValueError(f"{case.id}: model input outside the retrieved context")
         if isinstance(part, VerificationEvent):
@@ -93,9 +95,10 @@ async def assess_case(
         key = replay_key(case.request, views.hybrid.trace, job.sources, job.prompt)
         if records.find(key, job.prompt) is None:
             raise ValueError(f"{case.id}: exact generation missing")
-    offline, _ = await examine(case, views.offline, None)
-    local, _ = await examine(case, views.hybrid, None)
-    assisted, review = await examine(case, views.hybrid, records)
+    # Freeze all three readers at registration. Recheck the new fallback separately.
+    offline, _ = await examine(case, views.offline, None, check_wording=False)
+    local, _ = await examine(case, views.hybrid, None, check_wording=False)
+    assisted, review = await examine(case, views.hybrid, records, check_wording=False)
     if (review.response is None) != (key is None):
         raise ValueError(f"{case.id}: generation coverage differs from application")
     return Row(

@@ -472,7 +472,7 @@ export type EvidenceResult = {
 /**
  * EvidenceRule
  */
-export type EvidenceRule = 'lodging' | 'allowance_period' | 'unsupported_period' | 'matched_deadlines';
+export type EvidenceRule = 'lodging' | 'allowance_period' | 'unsupported_period' | 'unmatched_details' | 'matched_deadlines';
 
 /**
  * EvidenceStudy
@@ -486,6 +486,22 @@ export type EvidenceStudy = {
      */
     run_id: string;
     totals: Totals;
+};
+
+/**
+ * ExtractGap
+ *
+ * A search match offered for inspection, never an answer citation.
+ */
+export type ExtractGap = {
+    /**
+     * Passage Id
+     */
+    passage_id: string;
+    /**
+     * Terms
+     */
+    terms: Array<string>;
 };
 
 /**
@@ -821,6 +837,7 @@ export type Review = {
      */
     answer_origin: 'calculation' | 'extraction' | 'model' | 'refusal';
     evidence_rule?: EvidenceRule | null;
+    extract_gap?: ExtractGap | null;
     gate: Gate;
     response: RunInfo | null;
     /**

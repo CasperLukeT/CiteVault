@@ -78,6 +78,94 @@ test(
   },
 );
 
+test(
+  "weigh the offline update against the original decisions",
+  { tag: "@compat" },
+  async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("./#results/transfer/laptop-lock/local");
+    const report = page.getByRole("dialog", { name: "Evaluation results" });
+    const no = report.getByRole("region", { name: "Refusal check" });
+    const supported = report.getByRole("region", {
+      name: "Supported question",
+    });
+    await report.getByRole("button", { name: "Offline", exact: true }).click();
+    await expect(page).toHaveURL(/#results\/transfer\/laptop-lock\/updated$/);
+    await expect(
+      report.getByRole("heading", { name: "What did the fix cost?" }),
+    ).toBeVisible();
+    const table = report.getByRole("table", {
+      name: "Answers with the same search results",
+    });
+    await expect(table.locator("tbody td")).toHaveText([
+      "14/32",
+      "9/12",
+      "6/12",
+      "10/32",
+      "12/12",
+      "7/12",
+    ]);
+    await expect(no.locator(".follow-answer").first()).toContainText(
+      "Correct refusal",
+    );
+    await expect(no.locator(".follow-withheld")).toContainText("“phone”");
+    const original = no.getByText("Inspect the original answer");
+    await original.press("Enter");
+    await expect(
+      no.getByText("Unsupported answer", { exact: true }),
+    ).toBeVisible();
+    const ref = no.getByRole(live ? "link" : "button", {
+      name: /Open reference 1/,
+    });
+    if (live) {
+      await expect(ref).toHaveAttribute("href", /device-security-v1.pdf$/);
+    } else {
+      await ref.click();
+      const source = page.getByRole("dialog", { name: "Benchmark source" });
+      await expect(source.getByTestId("highlight")).toBeVisible();
+      await expect(
+        source.getByRole("region", { name: "Cited passage" }),
+      ).toContainText("5 minutes");
+      await page.keyboard.press("Escape");
+      await expect(ref).toBeFocused();
+    }
+    await report.getByRole("button", { name: "24-hour notice" }).click();
+    await expect(page).toHaveURL(/short-notice\/updated$/);
+    await expect(supported.locator(".follow-withheld")).toContainText("“24”");
+    await expect(
+      supported.getByText("Answer missed", { exact: true }),
+    ).toBeVisible();
+    await report
+      .getByRole("button", { name: "First run", exact: true })
+      .click();
+    await expect(page).toHaveURL(/short-notice\/offline$/);
+    await expect(supported).toContainText("less than 48 hours");
+    await expect(supported.locator(".follow-withheld")).toHaveCount(0);
+    await report.getByRole("button", { name: "After update" }).click();
+    await report.getByRole("button", { name: "Moving address" }).click();
+    await expect(report.locator(".follow-withheld")).toHaveCount(2);
+    await expect(no).toContainText("“approve”");
+    await expect(page).toHaveURL(/moving-address\/updated$/);
+    await page.reload();
+    await expect(
+      report.getByRole("button", { name: "After update" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(no).toContainText("“approve”");
+    expect(await report.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+      0,
+    );
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(
+      scan.violations.map((v) => [
+        v.id,
+        v.nodes.slice(0, 2).map((n) => n.target),
+      ]),
+    ).toEqual([]);
+  },
+);
+
 test("show both sides of the comparison at narrow widths", async ({
   page,
   isMobile,

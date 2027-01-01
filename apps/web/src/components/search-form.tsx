@@ -14,14 +14,17 @@ export function SearchForm({
   choose,
   live,
   recover,
+  editTerm,
 }: {
   documents: Policy[];
   catalog: string;
   choose: (value: Scenario) => void;
   live?: boolean | undefined;
   recover: string | undefined;
+  editTerm: string | undefined;
 }) {
   const picker = useRef<HTMLSelectElement>(null);
+  const question = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [selection, setSelection] = useState<ScopeSelection>(current);
   const [permission, setPermission] = useState<string>();
@@ -63,7 +66,7 @@ export function SearchForm({
     >
       {recover && (
         <div className="correct-scope">
-          <strong>Search scope</strong>
+          <strong>{editTerm ? "Question wording" : "Search scope"}</strong>
           {!input && (
             <button
               className="text-link"
@@ -71,10 +74,22 @@ export function SearchForm({
               onClick={() => {
                 setInput(recover);
                 setPermission(undefined);
-                picker.current?.focus();
+                if (!editTerm) {
+                  picker.current?.focus();
+                  return;
+                }
+                const start = recover.indexOf(editTerm);
+                requestAnimationFrame(() => {
+                  const field = question.current;
+                  if (field && field.value === recover) {
+                    field.focus();
+                    field.setSelectionRange(start, start + editTerm.length);
+                  }
+                });
               }}
             >
-              <RotateCcw size={14} /> Reuse question
+              <RotateCcw size={14} />{" "}
+              {editTerm ? "Edit question" : "Reuse question"}
             </button>
           )}
         </div>
@@ -148,6 +163,7 @@ export function SearchForm({
       )}
       <div className="question-input">
         <input
+          ref={question}
           value={input}
           onChange={(event) => setInput(event.target.value)}
           aria-label="Ask about a policy"

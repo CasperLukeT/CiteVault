@@ -87,6 +87,7 @@ transfer-plan:
 
 transfer:
 	$(API) python -m citevault.evaluation.transfer
+	$(API) python -m citevault.evaluation.transfer.reader --check
 
 transfer-db: models study
 	$(STUDY) python -m citevault.evaluation.transfer.recheck

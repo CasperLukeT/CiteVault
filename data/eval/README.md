@@ -65,6 +65,12 @@ After inspecting the base errors, we added [local policy rules](../../apps/api/s
 
 The one-rewrite arm and the new local checks are **separate comparisons with the same base**. Adding their gains would mix different execution paths. The original retry records reproduce the old selection policy. The running service can skip a rewrite when the initial context already supports a local answer. The optional filing-date calculator issues a separate guided query and is outside this answer experiment.
 
+### Later wording check
+
+The answer table describes the original experiment. After the [44-question follow-up](transfer/README.md#offline-recheck), the application added a stricter check before quoting a passage without a generation. Replaying those earlier **hybrid** contexts and recorded answers still yields **29/30** complete answers and **10/10** correct refusals. With generation turned off, that change takes the local control from **13/30 to 9/30** complete answers and keeps **10/10** refusals. This comparison uses saved query vectors. The follow-up’s offline arm uses keywords only.
+
+The check withheld four correct passages on [canary traffic](https://casperluket.github.io/CiteVault/#results/canary-share), [the calibration packet](https://casperluket.github.io/CiteVault/#results/rating-packet), [case closure](https://casperluket.github.io/CiteVault/#results/case-closure) and [incomplete supplier packets](https://casperluket.github.io/CiteVault/#results/incomplete-packet). The app cannot reliably connect “independent” to “outside the reporting line” using word overlap. Run `uv run --frozen --directory apps/api pytest -q tests/test_answer_evaluation.py -k wording_check` to compare every original citation and text with both variants. The [test](../../apps/api/tests/test_answer_evaluation.py) fails if the changed cases or totals drift.
+
 The [contrast cases](../../apps/api/tests/test_policy_evidence.py) vary source text, editions, units, request wording and missing evidence. These are engineering tests designed around known failure modes. They do not estimate accuracy on customer questions. The base ID continues to cover the original fields. The follow-up ID also covers both new controls. Changing a published result without updating its case, sources or totals fails validation.
 
 ### Denominators and limits

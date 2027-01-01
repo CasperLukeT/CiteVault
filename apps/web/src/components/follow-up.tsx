@@ -16,10 +16,14 @@ import {
   type QuestionRow,
   type Reader,
 } from "@/lib/follow-up";
-import { people, type Evidence } from "@/lib/policy";
-import { readers, type FollowUpPosition } from "@/lib/report-navigation";
+import { people } from "@/lib/policy";
+import { initialReaders, type FollowUpPosition } from "@/lib/report-navigation";
 import { ResultText } from "./answer-study";
-import { CopyCaseLink, SourceProof } from "./report-proof";
+import {
+  CopyCaseLink,
+  SourceProof,
+  type BenchmarkSource,
+} from "./report-proof";
 import "./follow-up.css";
 
 const protocol =
@@ -28,15 +32,16 @@ const labels: Record<Reader, string> = {
   assisted: "With Gemini",
   local: "Local checks",
   offline: "Offline",
+  updated: "Updated",
   extraction: "First match",
 };
 const description: Record<Reader, string> = {
   assisted:
     "Same search as local checks. Gemini can draft an answer when the evidence clears the threshold.",
   local:
-    "The same passages and checks as the assisted reader, with generation switched off.",
-  offline:
-    "Full-text search and local checks for a new question, without query embeddings or generation.",
+    "Original checks on the same passages as Gemini. Open Offline to compare the later fix.",
+  offline: "First run with full-text search, reranking and no Gemini calls.",
+  updated: "Wording check added after the first run.",
   extraction:
     "The first qualifying passage per edition from the hybrid results.",
 };
@@ -44,6 +49,11 @@ const highlights = [
   ["laptop-lock", "Laptop or phone"],
   ["small-order", "Change the role"],
   ["office-overlap", "A missed answer"],
+] as const;
+const offlineHighlights = [
+  highlights[0],
+  ["short-notice", "24-hour notice"],
+  ["moving-address", "Moving address"],
 ] as const;
 // Keep the full question in the decision panel and the picker readable on a phone.
 const topics: Record<string, string> = {
@@ -83,24 +93,44 @@ const topics: Record<string, string> = {
 interface Props {
   position: FollowUpPosition | undefined;
   select: (position: FollowUpPosition) => void;
-  open: (e: Evidence) => void;
+  open: (e: BenchmarkSource) => void;
 }
 
-function Overview({ study, items }: { study: FollowUp; items: Example[] }) {
-  const local = totals(items, "local");
-  const assisted = totals(items, "assisted");
+function Overview({
+  study,
+  items,
+  offline,
+}: {
+  study: FollowUp;
+  items: Example[];
+  offline: boolean;
+}) {
+  const first = totals(items, offline ? "offline" : "local");
+  const second = totals(items, offline ? "updated" : "assisted");
   const n = study.pairs.length;
   return (
     <header className="follow-header">
       <div>
-        <p className="eyebrow">{study.rows.length} new cases · Same handbook</p>
-        <h2>Does the rule apply?</h2>
-        <p>
-          With the same passages, the reader completed{" "}
-          {assisted.complete - local.complete} more answers with Gemini. It also
-          declined {assisted.refused - local.refused} questions the local reader
-          answered without enough evidence.
+        <p className="eyebrow">
+          {study.rows.length} new cases ·{" "}
+          {offline ? "Offline recheck" : "First run"}
         </p>
+        <h2>{offline ? "What did the fix cost?" : "Does the rule apply?"}</h2>
+        {offline ? (
+          <p>
+            The wording check prevented {second.refused - first.refused}{" "}
+            unsupported answers and withheld {first.complete - second.complete}{" "}
+            correct ones. We designed it after seeing these cases, then tested
+            it on the same search results.
+          </p>
+        ) : (
+          <p>
+            With the same passages, the reader completed{" "}
+            {second.complete - first.complete} more answers with Gemini. It also
+            declined {second.refused - first.refused} questions the local reader
+            answered without enough evidence.
+          </p>
+        )}
       </div>
       <table
         className="follow-totals"
@@ -115,11 +145,16 @@ function Overview({ study, items }: { study: FollowUp; items: Example[] }) {
           </tr>
         </thead>
         <tbody>
-          {(["local", "assisted"] as const).map((key) => {
-            const score = key === "local" ? local : assisted;
+          {[
+            { score: first, label: offline ? "Original" : labels.local },
+            {
+              score: second,
+              label: offline ? labels.updated : labels.assisted,
+            },
+          ].map(({ score, label }) => {
             return (
-              <tr key={key}>
-                <th scope="row">{labels[key]}</th>
+              <tr key={label}>
+                <th scope="row">{label}</th>
                 <td>
                   {score.complete}
                   <span>/{items.length}</span>
@@ -231,6 +266,24 @@ function Decision({
           reference to see what the rule covers.
         </p>
       )}
+      {reader === "updated" && row.extract_gap && (
+        <div className="follow-withheld">
+          <p>
+            No wording match for{" "}
+            <strong>
+              {row.extract_gap.terms.map((t) => "“" + t + "”").join(", ")}
+            </strong>
+            .{" "}
+            {supported
+              ? "The first answer passed. The new check missed it."
+              : "The first answer applied a different rule."}
+          </p>
+          <details className="follow-answer">
+            <summary>Inspect the original answer</summary>
+            <ResultText study={study} score={row.offline} open={open} />
+          </details>
+        </div>
+      )}
     </section>
   );
 }
@@ -294,6 +347,7 @@ function Sources({
                   <SourceProof
                     evidence={{ source: neighbor, index: 1 }}
                     open={open}
+                    purpose="Leading passage"
                   />
                 </aside>
               )}
@@ -328,6 +382,7 @@ function Questions({
   if (!selected) return <p role="alert">No questions available.</p>;
   const { item, control } = selected;
   const reader = position?.reader ?? "assisted";
+  const offline = reader === "offline" || reader === "updated";
   const switchTopic = (id?: string) => {
     if (!id) return;
     select({ id, reader });
@@ -340,10 +395,10 @@ function Questions({
   const n = study.pairs.length;
   return (
     <section className="follow">
-      <Overview study={study} items={items} />
+      <Overview study={study} items={items} offline={offline} />
       <div className="follow-workbench" ref={panel}>
         <div className="follow-paths">
-          {highlights.map(([id, label]) => (
+          {(offline ? offlineHighlights : highlights).map(([id, label]) => (
             <button
               key={id}
               onClick={() => switchTopic(id)}
@@ -392,11 +447,16 @@ function Questions({
             role="group"
             aria-label="Answer method"
           >
-            {readers.map((key) => (
+            {initialReaders.map((key) => (
               <button
                 key={key}
-                aria-pressed={reader === key}
-                onClick={() => select({ id: item.id, reader: key })}
+                aria-pressed={key === "offline" ? offline : reader === key}
+                onClick={() =>
+                  select({
+                    id: item.id,
+                    reader: key === "offline" ? "updated" : key,
+                  })
+                }
               >
                 {labels[key]}
               </button>
@@ -408,14 +468,36 @@ function Questions({
             That topic is unavailable. Showing the first question.
           </p>
         )}
-        <div className="follow-outcome" aria-live="polite">
-          <p>{description[reader]}</p>
+        <div
+          className={offline ? "follow-revision" : "follow-outcome"}
+          aria-live="polite"
+        >
+          {offline ? (
+            <div
+              className="follow-readers"
+              role="group"
+              aria-label="Offline version"
+            >
+              {(["offline", "updated"] as const).map((key) => (
+                <button
+                  key={key}
+                  aria-pressed={reader === key}
+                  onClick={() => select({ id: item.id, reader: key })}
+                >
+                  {key === "offline" ? "First run" : "After update"}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p>{description[reader]}</p>
+          )}
+          {offline && <p className="revision-note">{description[reader]}</p>}
           <span>
             {pairScore.complete}/{items.length} complete · {pairScore.refused}/
             {n} correct refusals
           </span>
         </div>
-        <div className="follow-spread">
+        <div className="follow-spread" key={reader + item.id}>
           <Decision
             study={study}
             row={item}
@@ -462,20 +544,35 @@ function Questions({
             Read the protocol and the results <ArrowUpRight size={14} />
           </a>
         </div>
-        <div>
-          <h3>What did generation cost?</h3>
-          <p>
-            {usage.responses} recorded completions ·{" "}
-            {usage.tokens.toLocaleString("en-US")} tokens. Successful calls took{" "}
-            {(usage.duration_ms_median / 1000).toFixed(2)} s at the median and{" "}
-            {(usage.duration_ms_p95 / 1000).toFixed(2)} s at p95. This excludes
-            retrieval, pacing and failed attempts. Opening a case here makes no
-            model call.
-          </p>
-          <a href={protocol.replace("/tree/", "/blob/") + "/results.json"}>
-            Run {study.run_id.slice(0, 12)} <ArrowUpRight size={14} />
-          </a>
-        </div>
+        {offline ? (
+          <div>
+            <h3>Where can it go wrong?</h3>
+            <p>
+              Both readers ran on the same full-text results. The update checks
+              individual words and simple inflections. Different wording can
+              hide a correct answer. Matching every term still cannot prove that
+              the relationship between them is right.
+            </p>
+            <a href={protocol.replace("/tree/", "/blob/") + "/reader.json"}>
+              Recheck {study.update_id.slice(0, 12)} <ArrowUpRight size={14} />
+            </a>
+          </div>
+        ) : (
+          <div>
+            <h3>What did generation cost?</h3>
+            <p>
+              {usage.responses} recorded completions ·{" "}
+              {usage.tokens.toLocaleString("en-US")} tokens. Successful calls
+              took {(usage.duration_ms_median / 1000).toFixed(2)} s at the
+              median and {(usage.duration_ms_p95 / 1000).toFixed(2)} s at p95.
+              This excludes retrieval, pacing and failed attempts. Opening a
+              case here makes no model call.
+            </p>
+            <a href={protocol.replace("/tree/", "/blob/") + "/results.json"}>
+              Run {study.run_id.slice(0, 12)} <ArrowUpRight size={14} />
+            </a>
+          </div>
+        )}
       </footer>
     </section>
   );

@@ -103,6 +103,7 @@ export const zEvidenceRule = z.enum([
     'lodging',
     'allowance_period',
     'unsupported_period',
+    'unmatched_details',
     'matched_deadlines'
 ]);
 
@@ -112,6 +113,16 @@ export const zEvidenceRule = z.enum([
 export const zEvidenceResult = z.object({
     result: zAnswerScore,
     rule: zEvidenceRule
+});
+
+/**
+ * ExtractGap
+ *
+ * A search match offered for inspection, never an answer citation.
+ */
+export const zExtractGap = z.object({
+    passage_id: z.uuid(),
+    terms: z.array(z.string()).min(1).max(3)
 });
 
 /**
@@ -726,6 +737,7 @@ export const zReview = z.object({
         'refusal'
     ]),
     evidence_rule: zEvidenceRule.nullish(),
+    extract_gap: zExtractGap.nullish(),
     gate: zGate,
     response: zRunInfo.nullable(),
     signals: z.array(zSignal),

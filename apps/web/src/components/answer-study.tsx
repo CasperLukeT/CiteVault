@@ -245,7 +245,7 @@ export function AnswerStudy({
     <div className="answer-study">
       <div className="answer-study-lead">
         <div>
-          <p className="eyebrow">From search to answer</p>
+          <p className="eyebrow">Original answer study</p>
           <h2>
             Local checks raised complete answers from {g.answer.complete} to{" "}
             {rules.totals.complete} out of {total}.
@@ -324,7 +324,9 @@ export function AnswerStudy({
           <p>
             These are regression results on fictional policies. We added the
             expense check and fixed shared citations after seeing failures. The
-            same saved outputs were scored again.
+            same saved outputs were scored again. This comparison predates the
+            stricter wording check. Open New questions and choose Offline to see
+            what the later change cost.
           </p>
         </div>
         <div>
