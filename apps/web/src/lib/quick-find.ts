@@ -27,6 +27,8 @@ const reports = [
   ["#results/answers", "Answer quality", "Facts, citations and refusals"],
   ["#results/methods", "Search methods", "Compare evidence retrieval"],
   ["#results/budget", "Candidate budget", "Reranker cost and timing"],
+  ["#results/transfer", "New questions", "Answer checks and refusal pairs"],
+  ["#results/scale", "Access filters", "Vector search, pgvector and HNSW"],
 ] as const;
 
 export function shortcuts(documents: Policy[], role: Persona): Shortcut[] {

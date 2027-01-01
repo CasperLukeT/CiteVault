@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { zPersona } from "./generated/zod.gen";
+import type { Persona } from "./policy";
 
 export const reportSections = [
   ["cases", "Case explorer"],
@@ -6,6 +8,7 @@ export const reportSections = [
   ["budget", "Candidate budget"],
   ["answers", "Answers"],
   ["transfer", "New questions"],
+  ["scale", "Access filters"],
 ] as const;
 export type Section = (typeof reportSections)[number][0];
 export const initialReaders = [
@@ -18,6 +21,31 @@ export const readers = [...initialReaders, "updated"] as const;
 export interface FollowUpPosition {
   id: string;
   reader: (typeof readers)[number];
+}
+
+export const indexMethods = [
+  "exact",
+  "off_40",
+  "strict_40",
+  "strict_160",
+  "relaxed_160",
+  "relaxed_160_pool_100",
+] as const;
+export interface ScalePosition {
+  role: Persona;
+  method: (typeof indexMethods)[number];
+}
+
+export function scalePath({ role, method }: ScalePosition) {
+  return "scale/" + role + "/" + method;
+}
+
+function scaleRoute(parts: string[]): ScalePosition | undefined {
+  const [name, role, label] = parts;
+  if (name !== "scale" || parts.length !== 3) return;
+  const persona = zPersona.safeParse(role);
+  const method = indexMethods.find((m) => label === m);
+  if (persona.success && method) return { role: persona.data, method };
 }
 
 export function followUpPath({ id, reader }: FollowUpPosition) {
@@ -41,6 +69,7 @@ export interface ReportPosition {
   section: Section;
   sample: string;
   followUp?: FollowUpPosition;
+  scale?: ScalePosition;
 }
 
 export function readPosition(
@@ -53,21 +82,24 @@ export function readPosition(
     return previous.visible ? previous : { ...previous, visible: true };
 
   const part = hash.slice("#results/".length);
-  const [name, id, label, ...rest] = part.split("/");
+  const parts = part.split("/");
+  const [name, id, label, ...rest] = parts;
+  const selection = scaleRoute(parts);
   const reader = readers.find((item) => item === (label ?? "assisted"));
   const link =
     name === "transfer" && id && validCaseId(id) && reader && rest.length === 0
       ? { id, reader }
       : undefined;
-  const section = link
-    ? "transfer"
-    : reportSections.find(([key]) => key === part)?.[0];
+  const target = selection ? "scale" : link ? "transfer" : part;
+  const section = reportSections.find(([key]) => key === target)?.[0];
   const followUp = link ?? previous?.followUp;
+  const scale = selection ?? previous?.scale;
   return {
     visible: true,
     href: hash,
     section: section ?? "cases",
     ...(followUp && { followUp }),
+    ...(scale && { scale }),
     sample: section
       ? (previous?.sample ?? "lost-laptop")
       : part || "lost-laptop",
@@ -89,14 +121,13 @@ export function openReport(href: string) {
 export function showSection(
   section: Section,
   sample: string,
-  followUp?: FollowUpPosition,
+  position: Pick<ReportPosition, "followUp" | "scale">,
 ) {
-  const part =
-    section === "cases"
-      ? sample
-      : section === "transfer" && followUp
-        ? followUpPath(followUp)
-        : section;
+  let part: string = section;
+  if (section === "cases") part = sample;
+  if (section === "transfer" && position.followUp)
+    part = followUpPath(position.followUp);
+  if (section === "scale" && position.scale) part = scalePath(position.scale);
   window.history.replaceState(window.history.state, "", "#results/" + part);
   syncPosition();
 }

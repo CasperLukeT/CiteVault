@@ -28,6 +28,7 @@ apps/web/public/pdfjs/
 apps/web/public/demo/
 apps/web/public/study.json
 apps/web/public/follow-up.json
+apps/web/public/scale.json
 apps/web/.artifacts/
 apps/web/next-env.d.ts
 .DS_Store

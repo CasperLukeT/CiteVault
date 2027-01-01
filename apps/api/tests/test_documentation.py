@@ -40,11 +40,13 @@ def test_published_case_links_exist_in_both_studies() -> None:
         for link in re.findall(r"\]\(([^ )\n]+)\)", guide.read_text(encoding="utf-8"))
         if link.startswith(PAGE + "#")
     }
-    sections = {"results", "results/answers", "results/budget", "results/methods"}
+    sections = {"results", "results/answers", "results/budget", "results/methods", "results/scale"}
+    experiment = json.loads((ROOT / "data/eval/scale/reader.json").read_bytes())
+    settings = {f"results/scale/{r['role']}/{r['method']}" for r in experiment["rows"]}
     assert {PAGE + "#" + section for section in sections} <= routes
     for route in routes:
         fragment = urlsplit(route).fragment
-        if fragment == "results/transfer":
+        if fragment == "results/transfer" or fragment in settings:
             continue
         if fragment.startswith("results/transfer/"):
             case, _, reader = fragment.removeprefix("results/transfer/").partition("/")

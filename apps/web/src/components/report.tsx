@@ -42,6 +42,7 @@ import { Brand } from "./brand";
 import { Inspector } from "./inspector";
 import { AnswerStudy, SampleAnswer } from "./answer-study";
 import { FollowUpStudy } from "./follow-up";
+import { ScaleStudy } from "./scale-study";
 import "./report.css";
 
 const repo = "https://github.com/CasperLukeT/CiteVault";
@@ -642,7 +643,7 @@ function Results({ study, position }: ReportProps & { study: Study }) {
     study.cases[0];
 
   function switchTab(next: Section, id = current?.id ?? "lost-laptop") {
-    showSection(next, id, position.followUp);
+    showSection(next, id, position);
     // In-report controls place the reader at the panel or the selected detail.
     visited.current = location.hash;
   }
@@ -703,6 +704,7 @@ function Results({ study, position }: ReportProps & { study: Study }) {
                     budget: "Budget",
                     answers: "Answers",
                     transfer: "New questions",
+                    scale: "Filters",
                   }[key]
                 }
               </span>
@@ -745,22 +747,29 @@ function Results({ study, position }: ReportProps & { study: Study }) {
           <AnswerStudy summary={summary} explore={explore} />
         </div>
         {section === "transfer" && (
-          <div className="follow-panel">
-            <FollowUpStudy
-              position={position.followUp}
-              select={(target) => {
-                showSection("transfer", sample, target);
-                visited.current = location.hash;
-              }}
-              open={(match) => {
-                setProof(match);
-                viewer.current?.showModal();
-              }}
-            />
-          </div>
+          <FollowUpStudy
+            position={position.followUp}
+            select={(target) => {
+              showSection("transfer", sample, { followUp: target });
+              visited.current = location.hash;
+            }}
+            open={(match) => {
+              setProof(match);
+              viewer.current?.showModal();
+            }}
+          />
+        )}
+        {section === "scale" && (
+          <ScaleStudy
+            position={position.scale}
+            select={(target) => {
+              showSection("scale", sample, { scale: target });
+              visited.current = location.hash;
+            }}
+          />
         )}
       </div>
-      {section !== "transfer" && (
+      {section !== "transfer" && section !== "scale" && (
         <footer className="study-notes">
           <div>
             <h2>Scope & limits</h2>

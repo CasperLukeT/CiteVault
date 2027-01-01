@@ -8,6 +8,7 @@ RUN --mount=type=cache,target=/pnpm/store \
 COPY apps/web ./
 COPY data/eval/study.json /srv/data/eval/study.json
 COPY data/eval/transfer/reader.json /srv/data/eval/transfer/reader.json
+COPY data/eval/scale/reader.json /srv/data/eval/scale/reader.json
 RUN pnpm run build && test ! -e out/demo && test ! -e out/watch
 
 FROM nginx:stable-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682

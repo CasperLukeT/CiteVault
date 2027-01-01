@@ -103,6 +103,8 @@ Guided questions use [recorded embeddings and model outputs](data/fixtures/READM
 
 Read the [engineering decisions](docs/architecture.md) for the reasoning behind role restrictions, candidate selection, model use, and the [boundary between the packaged workspace and the public replay](docs/architecture.md#012--package-one-local-origin-with-separate-credentials).
 
+**Can a full result list still miss evidence?** With access to 1% of 13,400 synthetic rows, strict HNSW search returned 25 rows every time and kept **68.3%** of the exact nearest matches. The exact scan was faster for this role. [Change the access filter](https://casperluket.github.io/CiteVault/#results/scale) or [recheck all 2,160 trials](data/eval/scale/README.md).
+
 ## Run locally
 
 Use Linux or WSL with Git, Python 3, GNU Make, [Docker Engine 28 or newer](https://docs.docker.com/engine/network/port-publishing/#publishing-ports) and a current Docker Compose plugin. The workspace runs on loopback. Use fictional documents on a trusted machine. Anyone at the keyboard can choose the HR persona.

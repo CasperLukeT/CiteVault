@@ -63,6 +63,8 @@ The demo has recorded question vectors. When the exact model and input key are a
 
 [Retrieval](../apps/api/src/citevault/application/retrieval.py) · [SQL](../apps/api/src/citevault/adapters/db/library.py) · [Vector RLS](../apps/api/alembic/versions/0003_vectors.py)
 
+**Why keep exact cosine search?** In a [separate index experiment](../data/eval/scale/README.md), a reader could access 134 of 13,400 synthetic vectors. The exact scan returned all 25 nearest rows at a median of 3.20 ms. HNSW with strict iteration and a search list of 40 filled every list in 9.43 ms but recovered only 68.3% of the exact neighbors. The [same query with wider access](https://casperluket.github.io/CiteVault/#results/scale/manager/strict_40) favored the index on time. The experiment creates a temporary graph in the test database. It leaves the application schema unchanged.
+
 ## 005 · Compare the cost of reranking
 
 Each search contributes at most 25 matches. A passage earns `1 / (60 + rank)` for each list it appears in. The sum determines the top 20 candidates per requested edition. A local MiniLM cross-encoder then reads the question, a short policy header and each passage. The selection step keeps four distinct sections, divided equally between the two editions of a comparison.

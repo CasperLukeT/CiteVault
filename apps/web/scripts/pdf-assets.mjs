@@ -19,3 +19,7 @@ await copyFile(
   resolve("../../data/eval/transfer/reader.json"),
   resolve("public/follow-up.json"),
 );
+await copyFile(
+  resolve("../../data/eval/scale/reader.json"),
+  resolve("public/scale.json"),
+);

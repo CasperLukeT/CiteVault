@@ -28,6 +28,7 @@ apps/web/src/app/watch/**
 !data/fixtures/generations.json
 !data/eval/study.json
 !data/eval/transfer/reader.json
+!data/eval/scale/reader.json
 !data/eval/latest_report.json
 !docker/nginx.conf
 !docker/*.Dockerfile

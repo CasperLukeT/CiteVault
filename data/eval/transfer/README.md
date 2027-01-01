@@ -54,7 +54,9 @@ The run used 40 new question embeddings in two batches. Of 44 searches, eight di
 
 The [first Linux CI check](https://github.com/CasperLukeT/CiteVault/actions/runs/53169961268) compared fresh PostgreSQL and reranker output to the saved Windows AMD64 run. SQL ranks, required evidence coverage and generation gates agreed. The order or membership of selected passages differed on 6 offline searches and 15 hybrid searches. Only two generation inputs changed, for `conference-meals` and `moving-address-absent`. The prompt builder puts sources back in reading order. A ranking change alone need not affect the prompt.
 
-The [comparison command](../../../apps/api/src/citevault/evaluation/transfer/recheck.py) now distinguishes a reorder from different source membership and compares the updated offline decisions too. Each new comparison describes its own machine. It makes no model calls. Changed inputs cannot reuse the original completions.
+On a [subsequent Linux run](https://github.com/CasperLukeT/CiteVault/actions/runs/53176533875/job/164670414108), 11 hybrid contexts differed only in order and 4 differed in membership. Both changed generation inputs above used different source sets. Offline, 4 lists differed in order and 2 in membership. All 44 updated offline answers and checks matched. An intervening runner had no differences in the same [comparison step](https://github.com/CasperLukeT/CiteVault/actions/runs/53175584726/job/164667320063). That build did not ship because of a separate weekday parsing regression.
+
+The [comparison command](../../../apps/api/src/citevault/evaluation/transfer/recheck.py) makes no model calls. Each run describes its own environment. Changed inputs cannot reuse the original completions, so matching outcomes on those fresh inputs remain unverified.
 
 ## Offline recheck
 

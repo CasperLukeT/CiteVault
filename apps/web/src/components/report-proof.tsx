@@ -2,7 +2,12 @@ import { ArrowUpRight, Check, FileText, Link2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { replay, type Evidence } from "@/lib/policy";
 import { focusTrigger } from "@/lib/dialog";
-import { followUpPath, type FollowUpPosition } from "@/lib/report-navigation";
+import {
+  followUpPath,
+  scalePath,
+  type FollowUpPosition,
+  type ScalePosition,
+} from "@/lib/report-navigation";
 
 const repo = "https://github.com/CasperLukeT/CiteVault";
 
@@ -67,7 +72,7 @@ export function SourceProof({
 export function CopyCaseLink({
   target,
 }: {
-  target: string | FollowUpPosition;
+  target: string | FollowUpPosition | ScalePosition;
 }) {
   const [state, setState] = useState<"ready" | "copied" | "manual">("ready");
   const input = useRef<HTMLInputElement>(null);
@@ -76,7 +81,9 @@ export function CopyCaseLink({
     "https://casperluket.github.io/CiteVault/#results/" +
     (typeof target === "string"
       ? encodeURIComponent(target)
-      : followUpPath(target));
+      : "method" in target
+        ? scalePath(target)
+        : followUpPath(target));
   useEffect(() => {
     if (state === "manual") {
       input.current?.focus();
@@ -112,7 +119,10 @@ export function CopyCaseLink({
         </>
       ) : (
         <>
-          <Link2 size={14} /> Copy case link
+          <Link2 size={14} />{" "}
+          {typeof target !== "string" && "method" in target
+            ? "Copy comparison link"
+            : "Copy case link"}
         </>
       )}
     </button>

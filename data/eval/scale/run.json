@@ -1,0 +1,41 @@
+{
+  "input_sha256": "8221d1b1366727d52a21faab632e7db2695fc103a8f97e707c92bb1af6d0a992",
+  "numpy": "2.6.0",
+  "platform": "Windows AMD64",
+  "rounds": [
+    {
+      "build": {
+        "bytes": 54894592,
+        "elapsed_ms": 3544
+      }
+    },
+    {
+      "build": {
+        "bytes": 54894592,
+        "elapsed_ms": 3516
+      }
+    },
+    {
+      "build": {
+        "bytes": 54894592,
+        "elapsed_ms": 3390
+      }
+    }
+  ],
+  "schema_version": 1,
+  "seed": 30127,
+  "server": {
+    "effective_cache_size": "4GB",
+    "maintenance_work_mem": "64MB",
+    "parallel_maintenance_workers": 2,
+    "pgvector": "0.8.7",
+    "postgres": "17.4",
+    "random_page_cost": 4.0,
+    "scan_limit": 20000,
+    "scan_mem_multiplier": 1.0,
+    "shared_buffers": "128MB",
+    "vector_table_bytes": 57466880,
+    "work_mem": "4MB"
+  },
+  "started_utc": "2027-01-01T17:56:52.780764Z"
+}

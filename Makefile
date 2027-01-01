@@ -75,7 +75,7 @@ mcp:
 mcp-example: models study
 	$(API) python ../../scripts/mcp_walkthrough.py
 
-.PHONY: traces verify-public transfer-plan transfer transfer-db
+.PHONY: traces verify-public transfer-plan transfer transfer-db vector-replay vector-study
 traces:
 	$(API) python -m citevault.traces
 
@@ -91,6 +91,13 @@ transfer:
 
 transfer-db: models study
 	$(STUDY) python -m citevault.evaluation.transfer.recheck
+
+vector-replay:
+	$(API) python -m citevault.evaluation.scale
+
+vector-study:
+	$(TEST_DB) $(API) python -m citevault.adapters.db.bootstrap
+	$(TEST_DB) $(API) python -m citevault.evaluation.scale --measure
 
 demo: setup db replay
 	$(API) python ../../scripts/preview.py

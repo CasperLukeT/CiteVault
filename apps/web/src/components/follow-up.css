@@ -1,9 +1,3 @@
-.short-tab {
-  display: none;
-}
-.follow-panel {
-  min-height: calc(100dvh - var(--top) - 48px);
-}
 .follow-jump,
 .follow-paths button,
 .follow-sources summary,
@@ -424,12 +418,6 @@
   }
 }
 @media (max-width: 760px) {
-  .study-tabs button span:first-child {
-    display: none;
-  }
-  .short-tab {
-    display: block;
-  }
   .follow-jump {
     font-size: 13px;
   }
