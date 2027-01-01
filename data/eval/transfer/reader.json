@@ -1234,7 +1234,7 @@
     }
   },
   "offline_check": {
-    "both_correct": 7,
+    "both_correct": 6,
     "other_citations": {},
     "pairs": [
       {
@@ -1259,7 +1259,7 @@
         "unsupported": "laptop-lock-absent"
       },
       {
-        "complete": true,
+        "complete": false,
         "reason": "absent",
         "refused": true,
         "supported": "loan-files",
@@ -1323,8 +1323,8 @@
       }
     ],
     "totals": {
-      "complete": 10,
-      "declined": 22,
+      "complete": 9,
+      "declined": 23,
       "incomplete": 0,
       "overreach": 0,
       "refused": 12
@@ -2500,7 +2500,13 @@
         "outcome": "complete",
         "text": "Files saved locally on a loan laptop are erased upon its return. [1]"
       },
-      "extract_gap": null,
+      "extract_gap": {
+        "passage_id": "e7bb1eb1-4a77-5827-9233-dd7f31759915",
+        "split_across_sentences": true,
+        "terms": [
+          "laptop"
+        ]
+      },
       "extraction": {
         "cited": [
           "device-security/1/2.2/1"
@@ -2565,13 +2571,16 @@
         0.9985987544059753
       ],
       "updated": {
-        "cited": [
+        "cited": [],
+        "missing_evidence": [
           "device-security/1/2.2/1"
         ],
-        "missing_evidence": [],
-        "missing_facts": [],
-        "outcome": "complete",
-        "text": "A loan laptop is issued with a temporary account. Files saved locally are erased on return. [1]"
+        "missing_facts": [
+          "erased",
+          "return"
+        ],
+        "outcome": "declined",
+        "text": "The details appear in separate sentences. I couldn't confirm they belong to the same rule."
       }
     },
     {
@@ -5375,7 +5384,7 @@
   ],
   "run_id": "0185e967e3b3d298a83c99f4dc03899d7c5b91d084cb316287df9d8fd759ddff",
   "threshold": 0.05,
-  "update_id": "5f68d4998e02c14c3cd5b8e9d09171ddf6e4ab21ccd825b78e3dbd85f94636dd",
+  "update_id": "b62c27a56f5f66e82b16b171d5b2c07ea216f461bdd5845e5f7a4f50374d352f",
   "usage": {
     "duration_ms_median": 863.585,
     "duration_ms_p95": 2024.01,

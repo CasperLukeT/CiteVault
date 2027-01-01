@@ -44,6 +44,7 @@ The [model installer](../apps/api/src/citevault/worker/models.py) verifies sizes
 
 - PDFs must be at most 10 MiB and 40 pages. [Preflight](../apps/api/src/citevault/adapters/parsing/preflight.py) checks dimensions and rejects encryption, attachments and document scripts detected by PDFium. Markdown must be at most 1 MiB and contain valid UTF-8 text.
 - The [splitter](../apps/api/src/citevault/adapters/parsing/chunks.py) limits each passage to 1,200 characters and each section to six passages and 2,400 characters. It rejects oversized rows and documents with more than 1,024 passages. A long PDF paragraph can have several excerpts sharing its original bounding box.
+- The [ranking step](architecture.md#when-an-imported-paragraph-does-not-fit) scores overlapping parts of long paragraphs. Open **Retrieval X-Ray** to see the winning part and expand the rest. The original source and citation remain intact. [Try two ready-made files](../data/eval/passages/README.md#reproduce) to find a price at the end of one policy and test a missing condition in another.
 - The [parser subprocess](../apps/api/src/citevault/worker/process.py) receives the bytes over standard input, a temporary working directory and an allowlist of environment variables. The default deadlines are 12 seconds for preflight and 120 seconds for extraction. The process runs with the host user's file permissions. These controls do not isolate hostile files. Use stronger OS isolation and file screening before accepting untrusted uploads.
 
 ## What happens during an import

@@ -72,6 +72,8 @@ async def test_contract_uses_two_read_only_tools_and_closed_arguments(
             == "Invalid arguments."
         )
         assert error(await client.call_tool("delete_policy", {})) == "Unknown tool."
+        excessive = await client.call_tool("search_policies", {"query": "A1/" * 125})
+        assert error(excessive).startswith("Shorten the query")
 
 
 async def test_real_stdio_process_returns_both_rows_and_preserves_edition(tmp_path: Path) -> None:

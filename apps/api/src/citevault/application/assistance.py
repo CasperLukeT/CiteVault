@@ -23,10 +23,10 @@ from citevault.domain.events import (
     VerificationEvent,
 )
 from citevault.domain.generation import Draft, Generator
-from citevault.domain.search import Answer, Question
+from citevault.domain.search import Answer, Evidence, Question
 from citevault.domain.verification import Verification
 from citevault.rag.evidence import NO_EVIDENCE
-from citevault.rag.extract_scope import uncovered
+from citevault.rag.extract_scope import matching_sentence, uncovered
 from citevault.rag.incremental import Preview
 from citevault.rag.policy_evidence import resolve, unsupported_allowance
 from citevault.rag.prompts import Preparation, key_for_prompt, prepare, replay_key
@@ -114,11 +114,16 @@ def check_extract(request: Question, decision: VerificationEvent) -> Verificatio
     for item in decision.result.evidence:
         if item.amount or not (terms := uncovered(request.question, item.source)):
             continue
-        gap = ExtractGap(passage_id=item.source.passage_id, terms=terms)
+        split = not uncovered(request.question, item.source, single_sentence=False)
+        gap = ExtractGap(
+            passage_id=item.source.passage_id, terms=terms, split_across_sentences=split
+        )
         return VerificationEvent(
             result=Answer(
                 status="abstained",
-                answer="I couldn't verify every detail against the selected passage.",
+                answer="The details appear in separate sentences. I couldn't confirm they belong to the same rule."
+                if split
+                else "I couldn't verify every detail against the selected passage.",
                 evidence=(),
             ),
             review=review.model_copy(
@@ -130,6 +135,36 @@ def check_extract(request: Question, decision: VerificationEvent) -> Verificatio
             ),
         )
     return decision
+
+
+def focus_long_quote(
+    request: Question, trace: SearchTrace, decision: VerificationEvent
+) -> VerificationEvent:
+    result, review = decision.result, decision.review
+    if not (
+        result.status == "linked"
+        and len(result.evidence) == 1
+        and review
+        and review.answer_origin == "extraction"
+        and not review.evidence_rule
+        and not review.response
+    ):
+        return decision
+    [item] = result.evidence
+    if not any(
+        hit.window and hit.selected and hit.source.passage_id == item.source.passage_id
+        for branch in trace.ranking
+        for hit in branch.passages
+    ):
+        return decision
+    excerpt = matching_sentence(request.question, item.source)
+    if not excerpt:
+        return decision
+    evidence = Evidence(index=item.index, source=item.source, excerpt=excerpt)
+    # The answer and the cited source still carry the complete paragraph.
+    return VerificationEvent(
+        result=result.model_copy(update={"evidence": (evidence,)}), review=review
+    )
 
 
 async def assistance(
@@ -190,6 +225,7 @@ async def assistance(
         decision = with_policy_evidence(request, trace, decision)
         if check_wording:
             decision = check_extract(request, decision)
+            decision = focus_long_quote(request, trace, decision)
     yield StepEvent(
         node="verify", status="completed", latency_ms=round(1000 * (perf_counter() - start), 2)
     )

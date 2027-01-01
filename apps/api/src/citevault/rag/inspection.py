@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from citevault.application.retrieval import Branch
 from citevault.domain.events import Candidate, EditionSearch
+from citevault.domain.reranking import WindowScores
 from citevault.domain.search import PassageMatch, Question
 from citevault.rag.fusion import Cut
 from citevault.rag.ranking import (
@@ -31,6 +32,7 @@ def explain(branch: Branch, ranking: Ranking, limit: int, *, omitted: bool) -> R
     for row in context:
         hits.setdefault(row.passage_id, row)
     candidates = []
+    windows = ranking.scores.windows if isinstance(ranking.scores, WindowScores) else {}
     for pid, row in hits.items():
         position = positions.get(pid)
         candidates.append(
@@ -42,6 +44,7 @@ def explain(branch: Branch, ranking: Ranking, limit: int, *, omitted: bool) -> R
                 rrf_score=position[1].score if position else None,
                 rerank_rank=scored.get(pid),
                 rerank_score=ranking.scores.get(pid),
+                window=windows.get(pid),
                 selected="direct" if pid in direct else "sibling" if pid in selected else None,
             )
         )

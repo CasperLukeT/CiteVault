@@ -101,9 +101,9 @@ test(
       "14/32",
       "9/12",
       "6/12",
-      "10/32",
+      "9/32",
       "12/12",
-      "7/12",
+      "6/12",
     ]);
     await expect(no.locator(".follow-answer").first()).toContainText(
       "Correct refusal",
@@ -145,6 +145,18 @@ test(
     await report.getByRole("button", { name: "Moving address" }).click();
     await expect(report.locator(".follow-withheld")).toHaveCount(2);
     await expect(no).toContainText("“approve”");
+    const topics = report.getByLabel("Choose a topic");
+    await topics.selectOption("loan-files");
+    await expect(topics.locator("option:checked")).toHaveText(
+      "10. Loan laptop",
+    );
+    await expect(supported).toContainText("does not mention “laptop”");
+    await supported.getByText("Inspect the original answer").click();
+    await expect(supported).toContainText(
+      "Files saved locally are erased on return",
+    );
+    await expect(page).toHaveURL(/loan-files\/updated$/);
+    await report.getByRole("button", { name: "Moving address" }).click();
     await expect(page).toHaveURL(/moving-address\/updated$/);
     await page.reload();
     await expect(

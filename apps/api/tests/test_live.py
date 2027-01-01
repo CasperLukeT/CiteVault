@@ -32,6 +32,7 @@ class FakeModel:
         self.inputs: list[EmbeddingInput] = []
         self.prompts: list[Prompt] = []
         self.status: int | None = None
+        self.rewrite = CURRENT.question
 
     async def embed(self, batch: Sequence[EmbeddingInput]) -> list[Vector]:
         self.inputs.extend(batch)
@@ -43,7 +44,7 @@ class FakeModel:
         self.prompts.append(prompt)
         payload = json.loads(prompt.payload)
         if "sources" not in payload:
-            data = json.dumps({"question": CURRENT.question})
+            data = json.dumps({"question": self.rewrite})
         else:
             source = next(s for s in payload["sources"] if "Maximum: USD 300" in s["text"])
             data = json.dumps(
@@ -94,6 +95,34 @@ async def web(
     ):
         await api.post("demo/session", json={"persona": "employee"})
         yield api, model
+
+
+@pytest.mark.integration
+async def test_long_query_stops_before_external_processing(
+    web: tuple[AsyncClient, FakeModel],
+) -> None:
+    client, model = web
+    message = "Which policy applies? " + "A1/" * 125
+    payload = {"question": message}
+    response = await client.post(LIVE, json=payload, headers=CONSENT)
+    assert response.status_code == 200
+    frames = [
+        json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")
+    ]
+    assert [f["type"] for f in frames] == ["trace", "verification", "done"]
+    empty, decision, _ = frames
+    assert not empty["trace"]["ranking"][0]["passages"]
+    assert decision["review"]["gate"] == "too_long"
+    assert decision["result"]["status"] == "abstained"
+    assert "shorten" in decision["result"]["answer"]
+    local = await client.post("query", json=payload)
+    assert local.status_code == 200
+    assert local.json() == decision["result"]
+    assert not model.inputs and not model.prompts
+    for _ in range(2):
+        remaining = await client.post(LIVE, json=CURRENT.model_dump(mode="json"), headers=CONSENT)
+        assert remaining.is_success
+    assert len(model.inputs) == len(model.prompts) == 2
 
 
 @pytest.mark.integration
@@ -185,6 +214,31 @@ async def test_rewrite_once_private_query_is_always_answered_in_original_scope(
     assert stored["reported_live_tokens"] == 60 and stored["rewritten"]
     assert stored["rejected_claims"] == 1
     assert '"type":"token"' not in response.text
+
+
+@pytest.mark.integration
+async def test_long_rewrite_keeps_the_first_search_and_counts_only_the_attempt(
+    web: tuple[AsyncClient, FakeModel],
+    imports: ImportDatabase,
+) -> None:
+    client, model = web
+    question = next(s.request for s in scenarios() if s.slug == "access")
+    model.rewrite = "What policy covers " + "A/B " * 85 + "?"
+    assert revised(question, json.dumps({"question": model.rewrite}))
+    assert not local_models().reranker.supports(model.rewrite)
+    response = await client.post(LIVE, json=question.model_dump(mode="json"), headers=CONSENT)
+    frames = [
+        json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")
+    ]
+    assert [f["type"] for f in frames if f["type"] != "step"] == ["trace", "verification", "done"]
+    [trace] = [f["trace"] for f in frames if f["type"] == "trace"]
+    assert trace["rewrite"]["search_text"] is None and not trace["rewrite"]["used"]
+    assert trace["ranking"][0]["passages"] and "Juniper" not in response.text
+    assert len(model.inputs) == len(model.prompts) == 1
+    [stored] = await summary(
+        imports.owner, datetime.now(UTC), UUID(response.headers["X-CiteVault-Trace-Id"])
+    )
+    assert stored["reported_live_tokens"] == 30 and not stored["rewritten"]
 
 
 @pytest.mark.integration

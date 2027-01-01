@@ -75,7 +75,7 @@ These scenarios check focus return, persona changes, policy history, rotated hig
 | `CITEVAULT_LIVE_QUERY_LIMIT` | 12 | Private developer searches admitted per UTC day across processes sharing the database and settings. Set to zero to deny all. |
 | JSON request | 16 KiB | Counts bytes before parsing, including chunked requests. [Document imports](imports.md) have a separate limit. |
 
-Each allowed live search reserves a slot in PostgreSQL before external processing. An unsuccessful provider call still consumes that slot. A blocked input or an inconsistent edition request is handled locally. A single admission can involve several model calls. The counter persists across restarts even with trace recording disabled. It excludes developer recording commands and optional worker embeddings. It cannot guarantee a spending ceiling.
+Each allowed live search reserves a slot in PostgreSQL before external processing. An unsuccessful provider call still consumes that slot. Blocked input, conflicting edition requests and questions that leave too little room to rank a passage are rejected locally before a slot is reserved. A single admission can involve several model calls. The counter persists across restarts even with trace recording disabled. It excludes developer recording commands and optional worker embeddings. It cannot guarantee a spending ceiling.
 
 ## Errors
 

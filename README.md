@@ -69,7 +69,7 @@ This is a synthetic regression set. The category check and shared citation handl
 
 <!-- retrieval-study:end -->
 
-These tables preserve the original comparison. A [later wording check](data/eval/README.md#later-wording-check) left all assisted answers unchanged. On the same hybrid results without generation, complete answers dropped from 13/30 to 9/30. The next study shows why we kept the more cautious fallback.
+These tables preserve the original comparison. A [later wording check](data/eval/README.md#later-wording-check) left all assisted answers unchanged. On the same hybrid results without generation, complete answers dropped from 13/30 to 8/30. The next study shows why we kept the more cautious fallback.
 
 Three examples explain the trade-offs.
 
@@ -87,14 +87,14 @@ On the same retrieved passages, complete answers rose from **14/32 to 30/32** an
 
 We [published the questions and scoring code](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer) before measurement. These cases cover new facts in the same fictional handbook. Keep them separate from the regression set above.
 
-**What changed offline?** After seeing the results, we added a wording check to the fallback for new questions. On the same keyword results it caught [all three unsupported answers](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated). It also withheld four correct ones, leaving **10/32 complete and 12/12 correct refusals**. [See how the reader missed a 24-hour notice](https://casperluket.github.io/CiteVault/#results/transfer/short-notice/updated). The updated reader lets you inspect the related passage and edit the unmatched term.
+**What changed offline?** After seeing the results, we added a wording check. On the same keyword results it caught [all three unsupported answers](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated). It also withheld five correct ones, leaving **9/32 complete and 12/12 correct refusals**. [See a rule split over two sentences](https://casperluket.github.io/CiteVault/#results/transfer/loan-files/updated). The local reader lets you inspect the related passage and edit the question.
 
 ## How the answer is built
 
 [![A worker publishes the policy in PostgreSQL. FastAPI scopes both searches to one role and snapshot. CiteVault compares the two rows before linking back to the PDF.](docs/architecture.svg)](docs/architecture.md)
 
 - **Publication** stores the original bytes with their SHA-256 digest. A [background worker](docs/imports.md) extracts sections and labeled table rows, then switches editions in one transaction. Each PDF row keeps its page, bounding box and edition.
-- **Retrieval** combines PostgreSQL full-text search and exact pgvector cosine ranks. It scores the first 20 merged candidates with a local cross-encoder, then expands distinct sections. Each edition has its own search budget in the same read-only snapshot under row-level security.
+- **Retrieval** combines PostgreSQL full-text search and exact pgvector cosine ranks. It scores the first 20 merged candidates with a local cross-encoder, then expands distinct sections. [Long imports](data/eval/passages/README.md) are scored in overlapping parts so the last sentence can affect the ranking. Each edition has its own search budget in the same read-only snapshot under row-level security.
 - **Evidence** distinguishes a linked excerpt from a checked amount. The comparison requires matching categories, currencies and periods. Decimal arithmetic computes the change from the retrieved rows.
 - **Generation** gives Gemini numbered excerpts and requests structured claims. Each claim needs a source, an exact quote and a statement. Invalid links, altered rows and unsupported numerical values are dropped. A prose paraphrase remains labeled as linked.
 - **Inspection** checks the file digest in the browser. PDF.js maps boxes through the page rotation and zoom. Markdown opens as inert text. The Next.js client validates streamed search events against schemas generated from FastAPI.

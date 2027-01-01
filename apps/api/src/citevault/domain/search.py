@@ -103,6 +103,17 @@ class Evidence(Contract):
     index: int
     source: PassageMatch
     amount: Amount | None = None
+    excerpt: str | None = Field(default=None, min_length=1, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def literal_excerpt(self) -> Self:
+        if self.excerpt is not None and (
+            self.amount
+            or self.source.kind != "paragraph"
+            or self.source.content.count(self.excerpt) != 1
+        ):
+            raise ValueError("An excerpt must have one exact location in a cited paragraph")
+        return self
 
 
 class Difference(Contract):

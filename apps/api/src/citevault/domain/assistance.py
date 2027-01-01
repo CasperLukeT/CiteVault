@@ -47,6 +47,7 @@ class ExtractGap(Contract):
 
     passage_id: UUID
     terms: tuple[str, ...] = Field(min_length=1, max_length=3)
+    split_across_sentences: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class Review(Contract):

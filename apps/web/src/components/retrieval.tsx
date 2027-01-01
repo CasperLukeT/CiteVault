@@ -19,7 +19,7 @@ import "./retrieval.css";
 
 type Search = SearchTrace["ranking"][number];
 type Candidate = Search["passages"][number];
-type Passage = Pick<Evidence, "source">;
+type Passage = Pick<Evidence, "source" | "excerpt">;
 type Tab = "All passages" | "In context" | "Outside cut";
 
 function citation(result: Answer, hit: Candidate) {
@@ -35,14 +35,71 @@ function stage(hit: Candidate, index: number | undefined) {
   return hit.rerank_rank === null ? "Outside cut" : "Not selected";
 }
 
-function snippet(source: Candidate["source"]) {
+function snippet(hit: Candidate) {
+  const { source, window: part } = hit;
   const { kind, content } = source;
   if (kind === "table_row") {
     const first = content.split(" | ", 1)[0] ?? "";
     const sep = first.indexOf(": ");
     if (sep > 0 && sep + 2 < first.length) return first.slice(sep + 2);
   }
-  return content.length > 78 ? content.slice(0, 76).trimEnd() + "…" : content;
+  const points = Array.from(content);
+  const start = part?.start ?? 0;
+  const piece = points.slice(start, part?.end);
+  return (
+    (start ? "…" : "") +
+    (piece.length > 78
+      ? piece.slice(0, 76).join("").trimEnd() + "…"
+      : piece.join(""))
+  );
+}
+
+function PassageText({ hit }: { hit: Candidate }) {
+  const [whole, setWhole] = useState(false);
+  const { source, window: part } = hit;
+  if (!part) return <p className="hit-copy">{source.content}</p>;
+  const points = Array.from(source.content);
+  const excerpt = points.slice(part.start, part.end).join("");
+  return (
+    <>
+      <div className="hit-window">
+        {part.count > 1 && (
+          <>
+            <strong>
+              Best match · part {part.index} of {part.count}
+            </strong>
+            <p>
+              Overlapping parts were scored separately. The highest score ranked
+              the whole passage.
+            </p>
+          </>
+        )}
+        {!part.label_included && (
+          <p>
+            The policy title and heading were too long to include in scoring.
+          </p>
+        )}
+        {part.count > 1 && (
+          <button
+            className="text-link"
+            type="button"
+            aria-expanded={whole}
+            onClick={() => setWhole(!whole)}
+          >
+            {whole ? "Show best match only" : "Show full passage"}
+            <ChevronRight size={14} />
+          </button>
+        )}
+      </div>
+      <p className="hit-copy">
+        {whole ? points.slice(0, part.start).join("") : part.start > 0 && "…"}
+        <mark>{excerpt}</mark>
+        {whole
+          ? points.slice(part.end).join("")
+          : part.end < points.length && "…"}
+      </p>
+    </>
+  );
 }
 
 function Movement({ hit }: { hit: Candidate }) {
@@ -96,11 +153,11 @@ function Scores({
       <span className="hit-location">
         § {source.section_path.split("~")[0]} · {source.heading}
       </span>
-      <p className="hit-copy">{source.content}</p>
+      <PassageText key={source.passage_id} hit={hit} />
       <button
         className="text-link hit-open"
         aria-haspopup="dialog"
-        onClick={focusTrigger(() => open({ source }))}
+        onClick={focusTrigger(() => open(ref ?? { source }))}
       >
         Inspect in {doc.source_type === "pdf" ? "PDF" : "Markdown"}
         <ArrowUpRight size={16} />
@@ -280,7 +337,9 @@ function EditionTable({
                             aria-pressed={selectedRow}
                             onClick={() => show(h)}
                           >
-                            <strong title={s.content}>{snippet(s)}</strong>
+                            <strong title={s.content}>
+                              {citation(result, h)?.excerpt ?? snippet(h)}
+                            </strong>
                             <span className="passage-location">
                               <span>
                                 {s.document.code} · §{" "}

@@ -65,13 +65,16 @@ We designed the [wording check](../../../apps/api/src/citevault/rag/extract_scop
 | Reader | Complete | Correct refusals | Missing-rule pairs | Access pairs | All pairs |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | First offline reader | 14/32 | 9/12 | 4/8 | 2/4 | 6/12 |
-| Updated offline reader | 10/32 | 12/12 | 6/8 | 1/4 | 7/12 |
+| Updated offline reader | 9/32 | 12/12 | 5/8 | 1/4 | 6/12 |
 
-Seven decisions changed. The other 37 kept the same text and citations. The check prevented three misleading answers while losing four that passed the original rubric. A refusal keeps a user from acting on an unsupported quotation, but a person now has to inspect more sources. We have no measured cost for either type of mistake.
+Eight decisions changed. The other 36 kept the same text and citations. The check prevented three misleading answers while losing five that passed the original rubric. People now have to inspect more sources. We have no measured cost for either type of mistake.
+
+The [first revision](https://github.com/CasperLukeT/CiteVault/blob/60a14cff82dc1d141c99bc10ef6e50ff51d67982/data/eval/transfer/reader.json) scored 10/32 and 12/12 with seven correct pairs. Testing [long imports](../passages/README.md) exposed another way to join unrelated rules. Requiring a match within a sentence cost one additional answer here. Both revisions use the original search results.
 
 | Case | What the wording check changed |
 | --- | --- |
 | [Screen lock](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated) | Kept the laptop answer and withheld it for a phone. |
+| [Loan laptop](https://casperluket.github.io/CiteVault/#results/transfer/loan-files/updated) | The first sentence names the laptop. The second says what happens to files on return. The reader now misses that connection. |
 | [Moving leave](https://casperluket.github.io/CiteVault/#results/transfer/moving-leave/updated) | Kept the moving allowance and declined the renovation question. |
 | [Address change](https://casperluket.github.io/CiteVault/#results/transfer/moving-address/updated) | Caught the unsupported approval deadline. Also lost the notice period because the question used “new” and “tell”. |
 | [Supplier drive](https://casperluket.github.io/CiteVault/#results/transfer/supplier-drive/updated) | Did not match “store” to “hold”. |

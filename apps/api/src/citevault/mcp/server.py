@@ -15,6 +15,7 @@ from citevault.adapters.db.session import engine_for
 from citevault.application.reader import PolicyReader
 from citevault.core.config import ReaderSettings
 from citevault.domain.policy import Persona
+from citevault.domain.reranking import QuestionTooLong
 from citevault.domain.tools import GetSection, PolicySection, SearchPolicies, SearchResults
 from citevault.rag.guardrails import mentions_instructions
 
@@ -76,6 +77,8 @@ async def _call(
             result = section
         else:
             return _error("Unknown tool.")
+    except QuestionTooLong:
+        return _error("Shorten the query so there is room to check the policy text.")
     except ValidationError:
         return _error("Invalid arguments.")
     except Exception as error:

@@ -588,7 +588,19 @@ function Workbench({
   });
   const primary = answer.data?.result.evidence.at(-1);
   const related = answer.data && relatedExtract(answer.data);
-  const scopeConflict = answer.data?.review?.gate === "conflict";
+  const gate = answer.data?.review?.gate;
+  const liveResult =
+    answer.data?.trace.embedding === "live" ||
+    answer.data?.review?.response?.mode === "live";
+  const longQuestion =
+    gate === "too_long" &&
+    !answer.data?.trace.ranking.some((r) => r.passages.length);
+  const correction =
+    gate === "conflict"
+      ? "Check the selected editions"
+      : longQuestion
+        ? "Shorter question needed"
+        : undefined;
   const latest =
     snapshot === catalog
       ? newerPolicy(library.documents, active.request.scope)
@@ -747,9 +759,11 @@ function Workbench({
               <span />
               {replay
                 ? "Recorded replay"
-                : active.external
+                : liveResult
                   ? "Live Gemini"
-                  : "Local search"}
+                  : active.external && !answer.data
+                    ? "Gemini requested"
+                    : "Local search"}
             </span>
           </header>
           <h1>
@@ -792,7 +806,7 @@ function Workbench({
             />
           ) : answer.data ? (
             <Finding
-              scopeConflict={scopeConflict}
+              correction={correction}
               result={answer.data.result}
               focusId={focused?.match?.source.passage_id}
               rule={answer.data.review?.evidence_rule}
@@ -838,7 +852,7 @@ function Workbench({
           )}
           {answer.data && (
             <div className="answer-inspect">
-              {(!scopeConflict ||
+              {(!correction ||
                 answer.data.trace.ranking.some((r) => r.passages.length)) && (
                 <button
                   className="inspect-link"
@@ -882,9 +896,11 @@ function Workbench({
         {!replay && (
           <SearchForm
             recover={
-              scopeConflict || related ? active.request.question : undefined
+              correction || related ? active.request.question : undefined
             }
-            editTerm={related?.terms[0]}
+            editTerm={
+              longQuestion ? active.request.question : related?.terms[0]
+            }
             documents={library.documents}
             catalog={catalog}
             choose={choose}

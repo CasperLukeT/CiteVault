@@ -24,7 +24,7 @@ import { filingPair, type relatedExtract } from "@/lib/policy-rules";
 
 interface Props {
   item: Scenario;
-  scopeConflict: boolean;
+  correction: string | undefined;
   action?: ReactNode;
   result: Answer;
   rule: EvidenceRule | null | undefined;
@@ -57,7 +57,7 @@ export function Finding({
   focusId,
   onFocus,
   action,
-  scopeConflict,
+  correction,
 }: Props) {
   const { status, evidence, difference } = result;
   const [before, after] = evidence;
@@ -100,7 +100,7 @@ export function Finding({
           ) : (
             <CircleDashed size={15} />
           )}
-          {scopeConflict ? "Check the selected editions" : labels[status]}
+          {correction ?? labels[status]}
         </span>
         {evidence.length > 0 && (
           <span className="count">
@@ -207,6 +207,15 @@ export function Finding({
                 </p>
               )}
             </>
+          ) : before?.excerpt ? (
+            <div className="literal-match">
+              <p>Matching sentence</p>
+              <blockquote>{before.excerpt}</blockquote>
+              <details key={before.source.passage_id}>
+                <summary>Check the full paragraph for conditions</summary>
+                <p className="verdict">{before.source.content}</p>
+              </details>
+            </div>
           ) : (
             <p className="verdict">{result.answer.replace(/ \[\d+\]/g, "")}</p>
           )}
@@ -215,11 +224,15 @@ export function Finding({
               <Info size={16} />
               <div>
                 <p>
-                  No wording match for{" "}
+                  {related.split
+                    ? "Check how the passage connects "
+                    : "No wording match for "}
                   <strong>
                     {related.terms.map((t) => "“" + t + "”").join(", ")}
                   </strong>
-                  . Review the passage or try different wording.
+                  {related.split
+                    ? " to the other details."
+                    : ". Review the passage or try different wording."}
                 </p>
                 <button
                   type="button"
@@ -240,7 +253,7 @@ export function Finding({
           )}
           {status === "abstained" &&
             !related &&
-            !scopeConflict &&
+            !correction &&
             item.slug !== "access" && (
               <div className="explanation">
                 <Info size={16} />

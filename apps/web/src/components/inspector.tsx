@@ -35,7 +35,7 @@ const PdfPage = dynamic(() => import("./pdf-page"), {
 
 export interface Selection {
   doc: Policy;
-  match?: Pick<Evidence, "source"> & {
+  match?: Pick<Evidence, "source" | "excerpt"> & {
     purpose?:
       | "Related passage"
       | "Search match"
@@ -347,7 +347,10 @@ function SourcePages({
         >
           <div>
             <span className="marker" />{" "}
-            <strong>{match.purpose ?? "Matched passage"}</strong>{" "}
+            <strong>
+              {match.purpose ??
+                (match.excerpt ? "Matching sentence" : "Matched passage")}
+            </strong>{" "}
             <span>§ {match.source.section_path.split("~")[0]}</span>
           </div>
           {atMatch ? (
@@ -357,7 +360,7 @@ function SourcePages({
                 content={match.source.content}
               />
             ) : (
-              <p>{match.source.content}</p>
+              <p>{match.excerpt ?? match.source.content}</p>
             )
           ) : (
             <button

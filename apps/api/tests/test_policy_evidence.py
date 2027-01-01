@@ -306,3 +306,16 @@ def test_it_can_refer_to_one_item_but_cannot_transfer_the_earlier_deadline() -> 
     assert missing("Request a projector. Keep a receipt. Return it within 2 days after training.")
     assert missing(prior + " Return the badge within 2 days after training.")
     assert missing("Request a projector from the IT desk. Return it within 2 days after training.")
+
+
+def test_an_unrelated_sentence_cannot_supply_a_missing_qualifier() -> None:
+    prompt = "What is the deposit for an overnight rental?"
+    clauses = "The deposit for a daytime rental is USD 25. An overnight rental requires approval."
+    source = passage(clauses, heading="Rentals")
+    assert not uncovered(prompt, source, single_sentence=False)
+    assert uncovered(prompt, source)
+    assert uncovered(prompt, passage("The deposit for an overnight rental is USD 75.")) == ()
+    assert (
+        uncovered(prompt, passage(clauses + " The deposit for an overnight rental is USD 75."))
+        == ()
+    )

@@ -48,7 +48,11 @@ it("keeps a failed wording match separate from citations and validates the sourc
   const [first] = sample.result.evidence;
   if (!first || !sample.review) throw new Error("Missing match");
   const source = first.source;
-  const gap = { passage_id: source.passage_id, terms: ["optical"] };
+  const gap = {
+    passage_id: source.passage_id,
+    terms: ["optical"],
+    split_across_sentences: false,
+  };
   const query = {
     ...request,
     question: "Filing deadlines for optical expenses?",
@@ -78,7 +82,13 @@ it("keeps a failed wording match separate from citations and validates the sourc
     { version: 1, omitted: false, passages: [candidate] },
   ];
   validateRule(sample, query);
-  expect(relatedExtract(sample)).toEqual({ source, terms: ["optical"] });
+  expect(relatedExtract(sample)).toEqual({
+    source,
+    terms: ["optical"],
+    split: false,
+  });
+  gap.split_across_sentences = true;
+  expect(relatedExtract(sample)?.split).toBe(true);
   const reject = () =>
     expect(() => validateRule(sample, query)).toThrow(/local check/);
   sample.result.evidence.push(first);

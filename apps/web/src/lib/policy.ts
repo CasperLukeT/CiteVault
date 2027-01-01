@@ -255,7 +255,23 @@ function validateTrace(
     ) {
       throw new Error("Unexpected edition in search.");
     }
-    for (const { source, selected } of branch.passages) {
+    for (const {
+      source,
+      selected,
+      window: part,
+      rerank_score,
+      rerank_rank,
+    } of branch.passages) {
+      if (
+        part &&
+        (rerank_score === null ||
+          rerank_rank === null ||
+          part.index > part.count ||
+          part.start >= part.end ||
+          part.end > Array.from(source.content).length)
+      ) {
+        throw new Error("The ranked text does not match the passage.");
+      }
       const doc = source.document;
       const item = documents.get(doc.id);
       if (!item || JSON.stringify(item) !== JSON.stringify(doc))
@@ -290,10 +306,32 @@ function validateInspection(
     new Set(submitted).size !== submitted.length
   )
     throw new Error("Unexpected model evidence.");
-  for (const { source } of [
+  for (const { source, excerpt } of [
     ...result.evidence,
     ...(check?.answer.evidence ?? []),
   ]) {
+    if (
+      excerpt != null &&
+      (result.status !== "linked" ||
+        result.evidence.length !== 1 ||
+        review?.response ||
+        review?.answer_origin !== "extraction" ||
+        review.evidence_rule ||
+        source.kind !== "paragraph" ||
+        result.answer !== source.content + " [1]" ||
+        source.content.indexOf(excerpt) !==
+          source.content.lastIndexOf(excerpt) ||
+        !source.content.split(/(?<=[?!.])\s+/).includes(excerpt) ||
+        !trace.ranking.some((b) =>
+          b.passages.some(
+            (p) =>
+              p.selected &&
+              p.window &&
+              p.source.passage_id === source.passage_id,
+          ),
+        ))
+    )
+      throw new Error("The excerpt does not belong to this citation.");
     const hit = context.get(source.passage_id);
     if (
       !hit ||

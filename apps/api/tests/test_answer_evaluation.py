@@ -87,9 +87,15 @@ async def test_wording_check_on_the_earlier_hybrid_contexts() -> None:
             assert (previous.outcome, now.outcome) == ("complete", "declined")
             changed.add(case.id)
         current.append(now)
-    assert changed == {"canary-share", "rating-packet", "case-closure", "incomplete-packet"}
+    assert changed == {
+        "canary-share",
+        "rating-packet",
+        "case-closure",
+        "incomplete-packet",
+        "supplier-approval",
+    }
     summary = totals(current)
-    assert (summary.complete, summary.refused, summary.overreach) == (9, 10, 0)
+    assert (summary.complete, summary.refused, summary.overreach) == (8, 10, 0)
 
 
 def test_claim_without_source_or_with_inflated_value_cannot_pass() -> None:

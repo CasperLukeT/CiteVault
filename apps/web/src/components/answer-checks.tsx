@@ -34,6 +34,27 @@ const support = {
 
 const seconds = (ms: number) => (ms / 1000).toFixed(2) + " s";
 
+function reason(
+  review: NonNullable<Inspection["review"]>,
+  trace: Inspection["trace"],
+) {
+  const gap = review.extract_gap;
+  if (gap?.split_across_sentences)
+    return "The reader found the words across the paragraph. No single sentence tied them together.";
+  if (gap)
+    return (
+      "Some terms did not match the selected passage. Check " +
+      gap.terms.map((term) => "“" + term + "”").join(", ") +
+      "."
+    );
+  if (
+    review.gate === "too_long" &&
+    !trace.ranking.some((r) => r.passages.length)
+  )
+    return "The question left too little room to score the policy text. Search stopped before any documents or models were queried.";
+  return gates[review.gate];
+}
+
 interface Props {
   inspection: Inspection;
   close: () => void;
@@ -72,7 +93,7 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
       <div className="checks-body">
         <h2>{decisions[origin]}</h2>
         <p>
-          {gates[review.gate]}{" "}
+          {reason(review, trace)}{" "}
           {money
             ? "CiteVault checks the expense category, currency, amount and period in the original rows. It calculates any change independently of Gemini."
             : origin === "model"

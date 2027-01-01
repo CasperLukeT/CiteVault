@@ -122,6 +122,7 @@ export const zEvidenceResult = z.object({
  */
 export const zExtractGap = z.object({
     passage_id: z.uuid(),
+    split_across_sentences: z.boolean().optional().default(false),
     terms: z.array(z.string()).min(1).max(3)
 });
 
@@ -269,6 +270,19 @@ export const zProblem = z.enum([
     'write_failed',
     'internal_error'
 ]);
+
+/**
+ * RankWindow
+ *
+ * One-based position and half-open Unicode offsets in the original passage.
+ */
+export const zRankWindow = z.object({
+    count: z.int().gte(1),
+    end: z.int().gte(1),
+    index: z.int().gte(1),
+    label_included: z.boolean(),
+    start: z.int().gte(0)
+});
 
 /**
  * Rejection
@@ -632,7 +646,8 @@ export const zCandidate = z.object({
     rrf_rank: z.int().nullable(),
     rrf_score: z.number().nullable(),
     selected: z.enum(['direct', 'sibling']).nullable(),
-    source: zPassageMatch
+    source: zPassageMatch,
+    window: zRankWindow.nullish()
 });
 
 /**
@@ -649,6 +664,7 @@ export const zEditionSearch = z.object({
  */
 export const zEvidence = z.object({
     amount: zAmount.nullish(),
+    excerpt: z.string().min(1).nullish(),
     index: z.int(),
     source: zPassageMatch
 });

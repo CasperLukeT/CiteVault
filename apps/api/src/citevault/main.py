@@ -88,6 +88,9 @@ def create_app(
     async def can_send(payload: Question, role: Persona) -> bool:
         if mentions_instructions(payload.question) or scope_conflict(payload):
             return False
+        # The warmed, local tokenizer can decline before the daily live slot is reserved.
+        if not local_models().reranker.supports(payload.question):
+            return False
         if not needs_status(payload):
             return True
         # Reject a known conflict before spending a live slot or sending the question.

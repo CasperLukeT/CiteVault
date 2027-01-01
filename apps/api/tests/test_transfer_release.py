@@ -31,7 +31,12 @@ async def test_transfer_readers_see_the_same_results_and_passages() -> None:
         for row in public["rows"]
         if row["extract_gap"]
     )
-    assert changes == {("overreach", "refused"): 3, ("complete", "declined"): 4}
+    assert changes == {("overreach", "refused"): 3, ("complete", "declined"): 5}
+    assert [
+        row["id"]
+        for row in public["rows"]
+        if row["extract_gap"] and row["extract_gap"].get("split_across_sentences")
+    ] == ["loan-files"]
     with pytest.raises(ValueError, match="registered order"):
         await presentation(bank[::-1], report, library, searches)
     first, *rest = report.rows

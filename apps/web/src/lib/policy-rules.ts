@@ -12,7 +12,7 @@ export const ruleNotes = {
   unsupported_period:
     "The leave table does not establish the requested period or unit. The application withheld the row to avoid implying a different allowance.",
   unmatched_details:
-    "The local reader checks the question against a passage and its headings. Some terms did not match. A paraphrase can fail this check even when the policy has the answer.",
+    "The local reader checks each part of the question against one sentence or table row and its headings. A paraphrase or a rule that spans two sentences can fail this check.",
 } satisfies Record<EvidenceRule, string>;
 
 export function relatedExtract(inspection: Inspection) {
@@ -22,7 +22,12 @@ export function relatedExtract(inspection: Inspection) {
     const hit = edition.passages.find(
       (row) => row.selected && row.source.passage_id === gap.passage_id,
     );
-    if (hit) return { source: hit.source, terms: gap.terms };
+    if (hit)
+      return {
+        source: hit.source,
+        terms: gap.terms,
+        split: gap.split_across_sentences,
+      };
   }
 }
 

@@ -269,7 +269,9 @@ function Decision({
       {reader === "updated" && row.extract_gap && (
         <div className="follow-withheld">
           <p>
-            No wording match for{" "}
+            {row.extract_gap.split_across_sentences
+              ? "The sentence with the answer does not mention "
+              : "No wording match for "}
             <strong>
               {row.extract_gap.terms.map((t) => "“" + t + "”").join(", ")}
             </strong>
@@ -429,8 +431,7 @@ function Questions({
             >
               {items.map(({ item: example }, i) => (
                 <option value={example.id} key={example.id}>
-                  {i + 1}/{items.length} ·{" "}
-                  {topics[example.id] ?? example.request.question}
+                  {i + 1}. {topics[example.id] ?? example.request.question}
                 </option>
               ))}
             </select>
@@ -548,10 +549,10 @@ function Questions({
           <div>
             <h3>Where can it go wrong?</h3>
             <p>
-              Both readers ran on the same full-text results. The update checks
-              individual words and simple inflections. Different wording can
-              hide a correct answer. Matching every term still cannot prove that
-              the relationship between them is right.
+              Both readers used the same search results. The update checks
+              wording within one sentence or table row and its headings. It can
+              miss rules that span sentences. Matching every term still cannot
+              prove that the relationship between them is right.
             </p>
             <a href={protocol.replace("/tree/", "/blob/") + "/reader.json"}>
               Recheck {study.update_id.slice(0, 12)} <ArrowUpRight size={14} />

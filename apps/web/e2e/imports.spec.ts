@@ -43,6 +43,142 @@ async function allowanceFile(version: number, fullSize: boolean) {
 }
 
 if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
+  test("find the last sentence of a long import and refuse a mixed rule", async ({
+    page,
+    request,
+    isMobile,
+  }, info) => {
+    test.setTimeout(80000);
+    const title = "Fieldwork manual";
+    const family = "fieldwork-manual";
+    const api = "./api/v1/";
+    const hr = await request.post(api + "demo/session", {
+      data: { persona: "hr_security" },
+    });
+    expect(hr.ok()).toBe(true);
+    const directory = "../../data/eval/passages/";
+    const contents = await readFile(directory + "receipt-last-with.md", "utf8");
+    const expected = contents.split("## Instructions").at(-1)?.trim();
+    if (!expected) throw new Error("Missing long paragraph");
+    const samples = ["receipt-last-with", "deposit-mixed-without"];
+    for (const [index, name] of samples.entries()) {
+      const response = await request.post(api + "documents", {
+        headers: {
+          "X-CiteVault-Upload": "confirm",
+          "X-CiteVault-Expected-Persona": "hr_security",
+        },
+        multipart: {
+          metadata: JSON.stringify({
+            request_id: randomUUID(),
+            target:
+              index === 0
+                ? {
+                    mode: "new",
+                    family,
+                    title,
+                    min_role: "employee",
+                    department: "engineering",
+                    code: "OP-833",
+                  }
+                : { mode: "edition", family },
+            source_type: "markdown",
+            effective_from: index === 0 ? "2025-01-01" : "2025-02-01",
+          }),
+          file: markdown(await readFile(directory + name + ".md", "utf8")),
+        },
+      });
+      expect(response.status()).toBe(202);
+      const { document_id } = zImportStatus.parse(await response.json());
+      await expect
+        .poll(
+          async () => {
+            const status = await request.get(
+              api + "documents/" + document_id + "/status",
+            );
+            return zImportStatus.parse(await status.json()).state;
+          },
+          { timeout: 20000 },
+        )
+        .toBe("succeeded");
+    }
+    await page.goto("./");
+    await expect(page.getByText("Amounts verified")).toBeVisible();
+    const scope = page.getByLabel("Search scope");
+    const input = page.getByLabel("Ask about a policy");
+    const search = page.getByRole("button", { name: "Search", exact: true });
+    await scope.selectOption({ label: title + " · v1" });
+    await input.fill("What is the field recorder rental cap?");
+    await search.click();
+    const answer = page.getByRole("region", { name: "Policy answer" });
+    await expect(answer).toContainText("USD 240 per job");
+    await expect(answer).not.toContainText("USD 125");
+    const sentence = "The field recorder rental cap is USD 240 per job.";
+    await expect(answer.locator("blockquote")).toHaveText(sentence);
+    await expect(answer.locator("blockquote")).toBeInViewport({ ratio: 1 });
+    await shot(page, info, "long-answer");
+    const context = answer.getByText("Check the full paragraph for conditions");
+    await context.press("Enter");
+    await expect(answer.locator(".verdict")).toHaveText(expected);
+    await context.press("Enter");
+    if (isMobile) await page.locator(".citation").first().click();
+    await expect(page.getByTestId("text-highlight")).toHaveText(expected);
+    const line = page.getByTestId("text-highlight").locator("strong");
+    await expect(line).toHaveText(sentence);
+    await expect(line).toBeInViewport({ ratio: 0.98 });
+    if (isMobile) await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Retrieval X-Ray" }).click();
+    const dialog = page.getByRole("dialog", { name: "Retrieval X-Ray" });
+    const details = dialog.getByRole("region", { name: "Passage details" });
+    if (isMobile)
+      await dialog.getByRole("button", { name: /Cited \[1\]/ }).click();
+    await expect(details).toContainText("Best match · part 4 of 4");
+    await expect(details.locator("mark")).toContainText("USD 240 per job");
+    await expect(details.locator(".hit-copy")).not.toContainText(
+      "revised checklist",
+    );
+    await shot(page, info, "long-window");
+    const full = details.getByRole("button", { name: "Show full passage" });
+    await full.press("Enter");
+    await expect(details.locator(".hit-copy")).toHaveText(expected);
+    await expect(details.locator("mark")).toContainText("USD 240 per job");
+    await details.getByRole("button", { name: "Inspect in Markdown" }).click();
+    const viewer = page.getByRole("dialog", { name: "Search source" });
+    await expect(viewer.getByTestId("text-highlight")).toHaveText(expected);
+    await expect(
+      viewer.getByTestId("text-highlight").locator("strong"),
+    ).toBeInViewport({ ratio: 0.98 });
+    await shot(page, info, "long-source");
+    await page.keyboard.press("Escape");
+    await expect(
+      details.getByRole("button", { name: "Show best match only" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await scope.selectOption({ label: title + " · v2 (current)" });
+    await input.fill("What is the deposit for overnight Ember lift hire?");
+    await search.click();
+    await expect(answer).toContainText("details appear in separate sentences");
+    await expect(answer).not.toContainText("USD 30");
+    await expect(
+      answer.getByRole("button", { name: /Related passage/ }),
+    ).toBeVisible();
+    await shot(page, info, "mixed-refusal");
+    const oversized = "Which policy applies? " + "A1/".repeat(125);
+    await input.fill(oversized);
+    await search.click();
+    await expect(answer).toContainText("Shorter question needed");
+    await expect(
+      page.getByRole("button", { name: "Retrieval X-Ray" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Edit question" }).click();
+    await expect(input).toHaveValue(oversized);
+    await expect(input).toBeFocused();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+  });
+
   test("follow another publisher without replaying a one-off provider choice", async ({
     page,
     request,
@@ -153,7 +289,10 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await input.fill(question);
     await page.getByLabel(/Send this question/).check();
     await search.click();
-    await expect(page.getByText("Live Gemini")).toBeVisible();
+    // The test intercepts the opt-in. The server confirms a local-only search.
+    await expect.poll(() => external).toBe(1);
+    await expect(page.getByText("Local search")).toBeVisible();
+    await expect(page.getByText("Live Gemini")).toHaveCount(0);
     await expect(answer).toContainText("Monday");
     await expect(consent).not.toBeChecked();
     await consent.check();

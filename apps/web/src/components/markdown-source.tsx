@@ -69,7 +69,7 @@ export function MarkdownSource({ doc, match }: Selection) {
     match && file.data ? locateParagraph(file.data, match.source) : undefined;
 
   useEffect(() => {
-    const element = marker.current;
+    const element = marker.current?.querySelector("strong") ?? marker.current;
     const container = element?.closest(".page-scroll");
     if (!element || !container) return;
     const rect = element.getBoundingClientRect();
@@ -77,7 +77,7 @@ export function MarkdownSource({ doc, match }: Selection) {
     if (rect.top < frame.top || rect.bottom > frame.bottom) {
       container.scrollTop += rect.top - frame.top - frame.height * 0.4;
     }
-  }, [selected?.block, selected?.start]);
+  }, [selected?.block, selected?.start, match?.excerpt]);
 
   if (file.isError || (file.data && match && !selected))
     return (
@@ -109,8 +109,22 @@ export function MarkdownSource({ doc, match }: Selection) {
                 {block === selected?.block ? (
                   <>
                     {block.content.slice(0, selected.start)}
-                    <mark ref={marker} data-testid="text-highlight">
-                      {block.content.slice(selected.start, selected.end)}
+                    <mark
+                      ref={marker}
+                      data-testid="text-highlight"
+                      className={match?.excerpt ? "with-excerpt" : undefined}
+                    >
+                      {match?.excerpt ? (
+                        <SentenceInContext
+                          text={block.content.slice(
+                            selected.start,
+                            selected.end,
+                          )}
+                          excerpt={match.excerpt}
+                        />
+                      ) : (
+                        block.content.slice(selected.start, selected.end)
+                      )}
                     </mark>
                     {block.content.slice(selected.end)}
                   </>
@@ -122,5 +136,23 @@ export function MarkdownSource({ doc, match }: Selection) {
         }
       })}
     </div>
+  );
+}
+
+function SentenceInContext({
+  text,
+  excerpt,
+}: {
+  text: string;
+  excerpt: string;
+}) {
+  const start = text.indexOf(excerpt);
+  if (start < 0 || start !== text.lastIndexOf(excerpt)) return text;
+  return (
+    <>
+      {text.slice(0, start)}
+      <strong>{excerpt}</strong>
+      {text.slice(start + excerpt.length)}
+    </>
   );
 }

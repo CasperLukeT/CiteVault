@@ -14,6 +14,7 @@ from citevault.application.query import local_models
 from citevault.application.retrieval import retrieve
 from citevault.domain.embedding import EmbeddingInput
 from citevault.domain.policy import Persona
+from citevault.domain.reranking import QuestionTooLong
 from citevault.domain.search import PassageMatch, Question
 from citevault.domain.tools import (
     Excerpt,
@@ -48,6 +49,8 @@ class PolicyReader:
     async def search(self, args: SearchPolicies) -> SearchResults:
         request = Question(question=args.query)
         models = await asyncio.to_thread(local_models)
+        if not models.reranker.supports(args.query):
+            raise QuestionTooLong()
         try:
             vector = models.fixtures.lookup(EmbeddingInput.question(args.query))
         except MissingVector:

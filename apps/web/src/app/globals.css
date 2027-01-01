@@ -570,6 +570,33 @@ h1 {
   font-weight: 650;
   color: var(--ink);
 }
+.literal-match {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.literal-match > p {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.literal-match blockquote {
+  font-size: clamp(18px, 1.4vw, 22px);
+  line-height: 1.48;
+  margin: 8px 0;
+  padding-left: 14px;
+  border-left: 3px solid #d6ad53;
+  color: var(--ink);
+}
+.literal-match summary {
+  padding-block: 10px;
+  color: var(--deep);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 560;
+}
+.literal-match summary:hover {
+  text-decoration: underline;
+}
 .deadline-pair {
   margin: 20px 0 0;
   font-size: 15px;
@@ -840,6 +867,15 @@ h1 {
   color: inherit;
   background: #ffe8ad;
   border-bottom: 1px solid #dc8b22;
+}
+.markdown-paper .with-excerpt {
+  background: #fff4d8;
+  border: none;
+}
+.markdown-paper .with-excerpt strong {
+  background: #ffde84;
+  border-bottom: 1px solid #bd7414;
+  font-weight: 620;
 }
 .search-scopes {
   display: flex;

@@ -43,11 +43,14 @@ describe("new questions", () => {
   it("separates the later wording check from the original measurement", () => {
     const items = examples(report);
     expect(totals(items, "updated")).toEqual({
-      complete: 10,
+      complete: 9,
       refused: 12,
-      pairs: 7,
+      pairs: 6,
     });
-    expect(items.filter(({ item }) => item.extract_gap)).toHaveLength(4);
+    expect(items.filter(({ item }) => item.extract_gap)).toHaveLength(5);
+    expect(
+      change("loan-files").selected.extract_gap?.split_across_sentences,
+    ).toBe(true);
     expect(items.filter(({ control }) => control?.extract_gap)).toHaveLength(3);
     const { copy, selected } = change("laptop-lock-absent");
     const gap = selected.extract_gap;

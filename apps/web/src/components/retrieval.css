@@ -308,6 +308,36 @@ html:has(.trace-modal[open]) {
   padding-left: 14px;
   margin: 17px 0 8px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hit-window {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4a544c;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.hit-window strong {
+  font-weight: 600;
+  color: var(--deep);
+}
+.hit-window p {
+  margin: 4px 0 2px;
+}
+.hit-window button {
+  gap: 5px;
+  min-height: 36px;
+}
+.hit-window button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.hit-window + .hit-copy {
+  margin-top: 8px;
+}
+.hit-copy mark {
+  color: inherit;
+  background: #fcf0cc;
 }
 .hit-open {
   justify-content: flex-start;

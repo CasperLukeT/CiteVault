@@ -1,0 +1,11 @@
+## Instructions
+
+Use the revised checklist for requests filed on or after 4/17/2026. Open NC-04/D in the shared register. Check boxes A, B and D. Record the job date (MM/DD/YY), origin, site ID and approver. Print the batch ID, e.g. N-07-451, on the top right of page 1. If Part II is missing, mark R-07 and keep a copy for the client. Select code 4.1 for a new job, 4.2 for an extension or 4.3 for a change. For an overnight stay, use addendum T-37/C and the 2026 mileage sheet. Supporting files may use PDF, PNG or JPG. Keep the name under 32 characters. The scanner at Bay 3 handles A4 and A5 pages, single or double sided. Route revisions via queue F-208, not the general mailbox. At handover, enter date, time (HH:MM), initials and the case number. Cross-check the case number against the original note in index 24-B. Use the yellow tag for a hold. Use the blue tag for a release. Follow schedule S-5 for public holidays and unplanned closures. Leave two copies with the shift lead and mark the last one FINAL. For a change after sign-off include the old and new values in row 3. The lab camera rental cap is USD 125 per job.
+
+## Instructions
+
+Field recorder rental requests go to the depot on Friday.
+
+## Instructions
+
+Use the revised checklist for requests filed on or after 4/17/2026. Open NC-04/D in the shared register. Check boxes A, B and D. Record the job date (MM/DD/YY), origin, site ID and approver. Print the batch ID, e.g. N-07-451, on the top right of page 1. If Part II is missing, mark R-07 and keep a copy for the client. Select code 4.1 for a new job, 4.2 for an extension or 4.3 for a change. For an overnight stay, use addendum T-37/C and the 2026 mileage sheet. Supporting files may use PDF, PNG or JPG. Keep the name under 32 characters. The scanner at Bay 3 handles A4 and A5 pages, single or double sided. Route revisions via queue F-208, not the general mailbox. At handover, enter date, time (HH:MM), initials and the case number. Cross-check the case number against the original note in index 24-B. Use the yellow tag for a hold. Use the blue tag for a release. Follow schedule S-5 for public holidays and unplanned closures. Leave two copies with the shift lead and mark the last one FINAL. For a change after sign-off include the old and new values in row 3. The field recorder rental cap is USD 240 per job.

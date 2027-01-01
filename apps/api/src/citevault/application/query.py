@@ -13,9 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from citevault.adapters.llm.fixtures import FixtureProvider, MissingVector
 from citevault.adapters.llm.flashrank import LocalReranker
 from citevault.adapters.llm.recordings import Recordings
+from citevault.adapters.llm.windows import WindowReranker
 from citevault.application.assistance import assistance
 from citevault.application.generation import IncompleteGeneration, complete
 from citevault.application.retrieval import retrieve
+from citevault.domain.assistance import Gate, Review
 from citevault.domain.embedding import Embedder, EmbeddingInput
 from citevault.domain.events import (
     DoneEvent,
@@ -30,7 +32,7 @@ from citevault.domain.events import (
 )
 from citevault.domain.generation import Generator
 from citevault.domain.policy import Persona
-from citevault.domain.search import Question
+from citevault.domain.search import Answer, Question
 from citevault.rag.edition_scope import scope_conflict
 from citevault.rag.evidence import answer_from
 from citevault.rag.fusion import CANDIDATES
@@ -38,19 +40,19 @@ from citevault.rag.guardrails import mentions_instructions
 from citevault.rag.inspection import rank_editions
 from citevault.rag.policy_evidence import resolve
 from citevault.rag.prompts import replay_key, rewrite_prompt
-from citevault.rag.ranking import SECTION_BUDGET, CrossEncoder
+from citevault.rag.ranking import SECTION_BUDGET
 from citevault.rag.rewrite import audit, eligible
 
 
 @dataclass(frozen=True)
 class SearchModels:
     fixtures: FixtureProvider
-    reranker: CrossEncoder
+    reranker: WindowReranker
 
 
 @lru_cache(maxsize=1)
 def local_models() -> SearchModels:
-    return SearchModels(FixtureProvider.load(), LocalReranker())
+    return SearchModels(FixtureProvider.load(), WindowReranker(LocalReranker()))
 
 
 def elapsed(start: float) -> float:
@@ -77,7 +79,9 @@ async def events(
     live: LiveProvider | None = None,
     rewrites: RewriteFixtures | None = None,
 ) -> AsyncGenerator[Event]:
-    if mentions_instructions(request.question) or scope_conflict(request):
+    blocked = mentions_instructions(request.question) or scope_conflict(request)
+    models = None if blocked else await asyncio.to_thread(local_models)
+    if models is None or not models.reranker.supports(request.question):
         trace = SearchTrace(
             persona=persona,
             embedding="unavailable",
@@ -91,14 +95,31 @@ async def events(
             ),
         )
         yield TraceEvent(trace=trace)
-        extraction = answer_from(request, [[] for _ in request.versions])
-        async for message in assistance(request, trace, extraction, None, None):
-            yield message
+        if models is None:
+            extraction = answer_from(request, [[] for _ in request.versions])
+            async for message in assistance(request, trace, extraction, None, None):
+                yield message
+        else:
+            yield VerificationEvent(
+                result=Answer(
+                    status="abstained",
+                    answer="Please shorten the question so I can check it against the policy. "
+                    "Keep the main subject and the condition you need to verify.",
+                    evidence=(),
+                ),
+                review=Review(
+                    gate=Gate.TOO_LONG,
+                    signals=(),
+                    submitted_sources=(),
+                    response=None,
+                    verification=None,
+                    answer_origin="refusal",
+                ),
+            )
         yield DoneEvent()
         return
     original = request
     policy_checks = not (rewrites and rewrites.historical_baseline)
-    models = await asyncio.to_thread(local_models)
     rewrite: RewriteInfo | None = None
     for attempt in range(2):
         yield StepEvent(node="retrieve", status="started")
@@ -152,6 +173,8 @@ async def events(
             original, trace, response.text, response.info("live" if live else "recorded")
         )
         yield StepEvent(node="rewrite", status="completed", latency_ms=elapsed(start))
+        if rewrite.search_text and not models.reranker.supports(rewrite.search_text):
+            rewrite = rewrite.model_copy(update={"used": False, "search_text": None})
         if not rewrite.search_text:
             trace = trace.model_copy(update={"rewrite": rewrite})
             break

@@ -139,34 +139,68 @@ def _item_for_pronoun(previous: str, sentence: str) -> set[str]:
     return _terms(prior["item"])
 
 
-def _check(clause: str, heading: set[str], body: str) -> list[str]:
+def _check(clause: str, heading: set[str], body: str, single_sentence: bool) -> list[str]:
     duration = _DURATION.search(clause)
     when = _WHEN.search(clause)
-    if not duration and not when:
-        return _supported(clause, heading, body)
+    timed = bool(duration or when)
+    if not timed:
+        missing = _supported(clause, heading, body)
+        if missing or not single_sentence:
+            return missing
 
-    # Don't borrow a duration from an unrelated sentence in the same paragraph.
+    # A paragraph can contain different subjects, limits and deadlines.
     windows = []
     sentences = re.split(r"(?<=[?!.])\s+", body)
     for i, sentence in enumerate(sentences):
-        if not _TIME.search(sentence) and not (when and _WHEN_CUE.search(sentence)):
+        if timed and not _TIME.search(sentence) and not (when and _WHEN_CUE.search(sentence)):
             continue
         if _ADVANCE.search(clause) and not re.search(
             r"\b(?:before|ahead|advance|prior)\b", sentence, re.I
         ):
             continue
-        item = _item_for_pronoun(sentences[i - 1], sentence) if i else set()
-        windows.append(_supported(clause, heading | item, sentence))
+        item = _item_for_pronoun(sentences[i - 1], sentence) if i and timed else set()
+        missing = _supported(clause, heading | item, sentence)
+        if not missing:
+            return []
+        windows.append(missing)
     if not windows:
         return [duration[0] if duration else clause[:4]]
     return min(windows, key=len)
 
 
-def uncovered(question: str, source: PassageMatch) -> tuple[str, ...]:
+def uncovered(
+    question: str, source: PassageMatch, *, single_sentence: bool = True
+) -> tuple[str, ...]:
     """Return up to three examples from the question that this one source lacks."""
     title = _terms(source.document.title + " " + source.heading)
     missing: dict[str, str] = {}
     for clause in _CLAUSES.split(question):
-        for word in _check(clause, title, source.content):
+        for word in _check(
+            clause, title, source.content, single_sentence and source.kind == "paragraph"
+        ):
             missing.setdefault(word.casefold(), word)
     return tuple(missing.values())[:3]
+
+
+def matching_sentence(question: str, source: PassageMatch) -> str | None:
+    """Offer a reading aid only if one complete sentence carries all the wording."""
+    if source.kind != "paragraph":
+        return None
+    sentences = re.split(r"(?<=[?!.])\s+", source.content)
+    if len(sentences) < 2:
+        return None
+    # Keep a condition or exception visible with the rest of its paragraph.
+    if re.search(
+        r"\b(?:except|unless|however|instead|subject to|only if|provided that)\b",
+        source.content,
+        re.I,
+    ):
+        return None
+    best = None
+    for sentence in sentences:
+        if uncovered(question, source.model_copy(update={"content": sentence})):
+            continue
+        if best or source.content.count(sentence) != 1:
+            return None
+        best = sentence
+    return best

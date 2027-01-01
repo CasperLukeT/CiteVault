@@ -43,6 +43,7 @@ jobs:
           uv run --frozen --directory apps/api python -m citevault.evaluation.release
           make transfer
           make vector-replay
+          make passage-check
           make contracts
           git diff --exit-code -- README.md data/seed data/eval apps/web/src/lib/generated
       - name: Check types, policies and evidence

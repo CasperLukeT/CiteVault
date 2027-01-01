@@ -259,7 +259,9 @@ if (process.env.CITEVAULT_TEST_LIVE) {
 
     await page.getByRole("button", { name: "Answer checks" }).click();
     const checks = page.getByRole("dialog", { name: "Answer checks" });
-    await expect(checks).toContainText("Some terms did not match");
+    await expect(checks).toContainText(
+      "Some terms did not match the selected passage. Check “phone”.",
+    );
     await expect(checks).toContainText("No answer generation");
     await page.keyboard.press("Escape");
     const edit = page.getByRole("button", { name: "Edit question" });

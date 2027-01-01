@@ -244,6 +244,7 @@ export type Candidate = {
      */
     selected: 'direct' | 'sibling' | null;
     source: PassageMatch;
+    window?: RankWindow | null;
 };
 
 /**
@@ -455,6 +456,10 @@ export type Event = ({
 export type Evidence = {
     amount?: Amount | null;
     /**
+     * Excerpt
+     */
+    excerpt?: string | null;
+    /**
      * Index
      */
     index: number;
@@ -498,6 +503,10 @@ export type ExtractGap = {
      * Passage Id
      */
     passage_id: string;
+    /**
+     * Split Across Sentences
+     */
+    split_across_sentences?: boolean;
     /**
      * Terms
      */
@@ -736,6 +745,34 @@ export type Question = {
     } & Specific) | ({
         mode: 'compare';
     } & Compare);
+};
+
+/**
+ * RankWindow
+ *
+ * One-based position and half-open Unicode offsets in the original passage.
+ */
+export type RankWindow = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * End
+     */
+    end: number;
+    /**
+     * Index
+     */
+    index: number;
+    /**
+     * Label Included
+     */
+    label_included: boolean;
+    /**
+     * Start
+     */
+    start: number;
 };
 
 /**

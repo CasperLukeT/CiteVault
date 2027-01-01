@@ -7,6 +7,7 @@ from pydantic import Field, RootModel
 
 from citevault.domain.assistance import Review, RunInfo
 from citevault.domain.policy import Persona
+from citevault.domain.reranking import RankWindow
 from citevault.domain.search import Answer, Contract, PassageMatch, Version
 
 
@@ -18,6 +19,7 @@ class Candidate(Contract):
     rrf_score: float | None
     rerank_rank: int | None
     rerank_score: float | None
+    window: RankWindow | None = Field(default=None, exclude_if=lambda value: value is None)
     selected: Literal["direct", "sibling"] | None
 
 
