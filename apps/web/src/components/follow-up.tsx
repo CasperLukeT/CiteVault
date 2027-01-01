@@ -1,0 +1,507 @@
+import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+} from "lucide-react";
+import { useEffect, useRef } from "react";
+import {
+  examples,
+  fetchFollowUp,
+  totals,
+  type Example,
+  type FollowUp,
+  type QuestionRow,
+  type Reader,
+} from "@/lib/follow-up";
+import { people, type Evidence } from "@/lib/policy";
+import { readers, type FollowUpPosition } from "@/lib/report-navigation";
+import { ResultText } from "./answer-study";
+import { CopyCaseLink, SourceProof } from "./report-proof";
+import "./follow-up.css";
+
+const protocol =
+  "https://github.com/CasperLukeT/CiteVault/tree/main/data/eval/transfer";
+const labels: Record<Reader, string> = {
+  assisted: "With Gemini",
+  local: "Local checks",
+  offline: "Offline",
+  extraction: "First match",
+};
+const description: Record<Reader, string> = {
+  assisted:
+    "Same search as local checks. Gemini can draft an answer when the evidence clears the threshold.",
+  local:
+    "The same passages and checks as the assisted reader, with generation switched off.",
+  offline:
+    "Full-text search and local checks for a new question, without query embeddings or generation.",
+  extraction:
+    "The first qualifying passage per edition from the hybrid results.",
+};
+const highlights = [
+  ["laptop-lock", "Laptop or phone"],
+  ["small-order", "Change the role"],
+  ["office-overlap", "A missed answer"],
+] as const;
+// Keep the full question in the decision panel and the picker readable on a phone.
+const topics: Record<string, string> = {
+  "hire-car": "Rental car cap",
+  "ground-fares": "Local transport",
+  "booking-credit": "Fare credits",
+  "companion-ticket": "Extra ticket",
+  "conference-meals": "Included meals",
+  "travel-tax": "Travel tax",
+  "laptop-lock": "Screen lock",
+  "return-shipping": "Device return",
+  "supplier-drive": "Supplier drive",
+  "loan-files": "Loan laptop",
+  agreement: "Work agreement",
+  "office-overlap": "Meeting hours",
+  "moving-address": "New address",
+  "unused-expenses": "Carryover",
+  "double-claim": "Double claims",
+  "moving-leave": "Moving home",
+  "family-leave": "Bereavement",
+  "short-notice": "Late changes",
+  "tenure-date": "Leave accrual",
+  "long-service": "Long service",
+  "portal-outage": "Portal outage",
+  "missed-target": "Late response",
+  "support-hours": "Support hours",
+  "rollback-authority": "Rollback",
+  "urgent-release": "Urgent fixes",
+  "release-artifacts": "Release ticket",
+  "renewal-value": "Renewals",
+  "order-splitting": "Split orders",
+  "small-order": "$1,000 order",
+  "review-signoff": "Review sign-off",
+  "lost-evidence": "Lost evidence",
+  "officer-conflict": "Duty officer",
+};
+interface Props {
+  position: FollowUpPosition | undefined;
+  select: (position: FollowUpPosition) => void;
+  open: (e: Evidence) => void;
+}
+
+function Overview({ study, items }: { study: FollowUp; items: Example[] }) {
+  const local = totals(items, "local");
+  const assisted = totals(items, "assisted");
+  const n = study.pairs.length;
+  return (
+    <header className="follow-header">
+      <div>
+        <p className="eyebrow">{study.rows.length} new cases · Same handbook</p>
+        <h2>Does the rule apply?</h2>
+        <p>
+          With the same passages, the reader completed{" "}
+          {assisted.complete - local.complete} more answers with Gemini. It also
+          declined {assisted.refused - local.refused} questions the local reader
+          answered without enough evidence.
+        </p>
+      </div>
+      <table
+        className="follow-totals"
+        aria-label="Answers with the same search results"
+      >
+        <thead>
+          <tr>
+            <th scope="col">Reader</th>
+            <th scope="col">Complete</th>
+            <th scope="col">Correct refusals</th>
+            <th scope="col">Both right</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(["local", "assisted"] as const).map((key) => {
+            const score = key === "local" ? local : assisted;
+            return (
+              <tr key={key}>
+                <th scope="row">{labels[key]}</th>
+                <td>
+                  {score.complete}
+                  <span>/{items.length}</span>
+                </td>
+                <td>
+                  {score.refused}
+                  <span>/{n}</span>
+                </td>
+                <td>
+                  {score.pairs}
+                  <span>/{n}</span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <caption>
+          “Both right” requires a complete answer and a correct refusal on a
+          related question.
+        </caption>
+      </table>
+    </header>
+  );
+}
+
+// Only call out a short edit. Long, differently worded questions are easier to read unmarked.
+function highlightEdit(text: string, other?: string) {
+  if (!other || text === other) return text;
+  const left = text.split(" "),
+    right = other.split(" ");
+  let start = 0,
+    shared = 0;
+  while (start < left.length && left[start] === right[start]) start++;
+  while (
+    shared < Math.min(left.length, right.length) - start &&
+    left.at(-shared - 1) === right.at(-shared - 1)
+  )
+    shared++;
+  const length = left.length - shared - start;
+  if (!length || length > 3 || start + shared < 4) return text;
+  return (
+    <>
+      {left.slice(0, start).join(" ")}{" "}
+      <mark>{left.slice(start, start + length).join(" ")}</mark>{" "}
+      {left.slice(start + length).join(" ")}
+    </>
+  );
+}
+
+function Decision({
+  row,
+  other,
+  study,
+  reader,
+  open,
+}: {
+  row: QuestionRow;
+  other: QuestionRow | undefined;
+  study: FollowUp;
+  reader: Reader;
+  open: Props["open"];
+}) {
+  const supported = row.requires.length > 0;
+  const score = row[reader];
+  const access = other && other.persona !== row.persona;
+  const prompt = row.request.question;
+  const stop = reader === "assisted" && row.gate === "weak";
+  const scope = row.request.scope;
+  const edition =
+    scope?.mode === "compare"
+      ? "v" + scope.earlier + " and v" + scope.later
+      : scope?.mode === "version"
+        ? "v" + scope.version
+        : "Current policies";
+  return (
+    <section
+      className="follow-decision"
+      aria-label={supported ? "Supported question" : "Refusal check"}
+    >
+      <div className="follow-condition">
+        <strong>{people[row.persona]}</strong>
+        <span>{edition}</span>
+      </div>
+      <h3>{highlightEdit(prompt, other?.request.question)}</h3>
+      <p className="follow-expected">
+        {supported
+          ? "The policy gives an answer."
+          : access
+            ? "This role cannot read the required policy."
+            : "The handbook has no rule for this request."}
+      </p>
+      <div className="follow-answer">
+        <ResultText study={study} score={score} open={open} />
+      </div>
+      {stop && (
+        <p className="follow-stop">
+          No model call.{" "}
+          {supported && row.hybrid_complete
+            ? "Search found the evidence. "
+            : ""}
+          {row.scores.length > 1 ? "The best scores (" : "The best score ("}
+          {row.scores.map((value) => value.toFixed(5)).join(" and ")}) fell
+          below {study.threshold}.
+        </p>
+      )}
+      {score.outcome === "overreach" && (
+        <p className="follow-stop">
+          The citation is real, but it does not support this request. Open the
+          reference to see what the rule covers.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Sources({
+  item,
+  study,
+  open,
+}: {
+  item: QuestionRow;
+  study: FollowUp;
+  open: Props["open"];
+}) {
+  return (
+    <details className="follow-sources">
+      <summary>
+        <BookOpen size={16} /> Required evidence ({item.requires.length})
+        <ChevronRight size={16} />
+      </summary>
+      <p>
+        These passages were specified before the run. Each number is the
+        position of the whole section in the first five results. Lower is
+        better.{" "}
+        {item.request.scope?.mode === "compare" &&
+          "The list alternates between editions."}
+      </p>
+      {item.requires.map(({ any_of, section_ranks, neighbor }, i) => {
+        const key = any_of[0];
+        const source = key ? study.citations[key] : undefined;
+        return (
+          source && (
+            <section
+              key={key}
+              className="follow-section"
+              aria-label={"Required passage " + (i + 1)}
+            >
+              <SourceProof evidence={{ source, index: i + 1 }} open={open} />
+              <dl className="follow-ranks" aria-label="Section positions">
+                {(
+                  [
+                    ["keyword", "Full text"],
+                    ["vector", "Vector"],
+                    ["fusion", "Fusion"],
+                    ["hybrid", "Fusion + reranker"],
+                  ] as const
+                ).map(([method, label]) => (
+                  <div key={method}>
+                    <dt>{label}</dt>
+                    <dd>{section_ranks[method] ?? "Outside top 5"}</dd>
+                  </div>
+                ))}
+              </dl>
+              {neighbor && (
+                <aside className="follow-neighbor">
+                  <h4>A different row led this section</h4>
+                  <p>
+                    Hybrid search with reranking favored the row below.
+                    Including the rest of the section added the correct row to
+                    the results.
+                  </p>
+                  <SourceProof
+                    evidence={{ source: neighbor, index: 1 }}
+                    open={open}
+                  />
+                </aside>
+              )}
+            </section>
+          )
+        );
+      })}
+    </details>
+  );
+}
+
+function Questions({
+  study,
+  position,
+  select,
+  open,
+}: Props & { study: FollowUp }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const linked = useRef(Boolean(position));
+  useEffect(() => {
+    if (!linked.current || !window.matchMedia("(max-width: 760px)").matches)
+      return;
+    const frame = requestAnimationFrame(() =>
+      panel.current?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const items = examples(study);
+  const wanted = position?.id ?? highlights[0][0];
+  const index = items.findIndex((x) => x.item.id === wanted);
+  const selected = items[Math.max(index, 0)];
+  if (!selected) return <p role="alert">No questions available.</p>;
+  const { item, control } = selected;
+  const reader = position?.reader ?? "assisted";
+  const switchTopic = (id?: string) => {
+    if (!id) return;
+    select({ id, reader });
+    panel.current?.scrollIntoView({ block: "start" });
+  };
+  const keyword = items.filter((x) => x.item.keyword_complete).length;
+  const hybrid = items.filter((x) => x.item.hybrid_complete).length;
+  const usage = study.usage;
+  const pairScore = totals(items, reader);
+  const n = study.pairs.length;
+  return (
+    <section className="follow">
+      <Overview study={study} items={items} />
+      <div className="follow-workbench" ref={panel}>
+        <div className="follow-paths">
+          {highlights.map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => switchTopic(id)}
+              aria-pressed={id === item.id}
+            >
+              {label}
+              <ArrowRight size={14} />
+            </button>
+          ))}
+          <CopyCaseLink
+            key={item.id + reader}
+            target={{ id: item.id, reader }}
+          />
+        </div>
+        <div className="follow-controls">
+          <div className="follow-picker">
+            <button
+              aria-label="Previous topic"
+              disabled={index <= 0}
+              onClick={() => switchTopic(items[index - 1]?.item.id)}
+            >
+              <ChevronLeft size={17} />
+            </button>
+            <select
+              aria-label="Choose a topic"
+              value={item.id}
+              onChange={(event) => switchTopic(event.target.value)}
+            >
+              {items.map(({ item: example }, i) => (
+                <option value={example.id} key={example.id}>
+                  {i + 1}/{items.length} ·{" "}
+                  {topics[example.id] ?? example.request.question}
+                </option>
+              ))}
+            </select>
+            <button
+              aria-label="Next topic"
+              disabled={index >= items.length - 1}
+              onClick={() => switchTopic(items[index + 1]?.item.id)}
+            >
+              <ChevronRight size={17} />
+            </button>
+          </div>
+          <div
+            className="follow-readers"
+            role="group"
+            aria-label="Answer method"
+          >
+            {readers.map((key) => (
+              <button
+                key={key}
+                aria-pressed={reader === key}
+                onClick={() => select({ id: item.id, reader: key })}
+              >
+                {labels[key]}
+              </button>
+            ))}
+          </div>
+        </div>
+        {index < 0 && (
+          <p role="status">
+            That topic is unavailable. Showing the first question.
+          </p>
+        )}
+        <div className="follow-outcome" aria-live="polite">
+          <p>{description[reader]}</p>
+          <span>
+            {pairScore.complete}/{items.length} complete · {pairScore.refused}/
+            {n} correct refusals
+          </span>
+        </div>
+        <div className="follow-spread">
+          <Decision
+            study={study}
+            row={item}
+            other={control}
+            reader={reader}
+            open={open}
+          />
+          {control ? (
+            <Decision
+              study={study}
+              row={control}
+              other={item}
+              reader={reader}
+              open={open}
+            />
+          ) : (
+            <section className="follow-targets">
+              <h3>What the answer needs</h3>
+              <p>
+                Every labeled fact and its source must be present. The scorer
+                matches literal phrases.
+              </p>
+              <ul>
+                {item.requires.map(({ facts, any_of }) => (
+                  <li key={any_of[0]}>{facts.join(" · ")}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+        <Sources key={item.id} item={item} study={study} open={open} />
+      </div>
+      <footer className="follow-notes">
+        <div>
+          <h3>What changed?</h3>
+          <p>
+            Full-text search found every required passage for {keyword}/
+            {items.length} questions. Reranked hybrid search reached {hybrid}/
+            {items.length}. The new labels cover different facts from the first
+            study, in the same fictional policies. The author knew the handbook.
+            There was no independent human scoring.
+          </p>
+          <a href={protocol}>
+            Read the protocol and the results <ArrowUpRight size={14} />
+          </a>
+        </div>
+        <div>
+          <h3>What did generation cost?</h3>
+          <p>
+            {usage.responses} recorded completions ·{" "}
+            {usage.tokens.toLocaleString("en-US")} tokens. Successful calls took{" "}
+            {(usage.duration_ms_median / 1000).toFixed(2)} s at the median and{" "}
+            {(usage.duration_ms_p95 / 1000).toFixed(2)} s at p95. This excludes
+            retrieval, pacing and failed attempts. Opening a case here makes no
+            model call.
+          </p>
+          <a href={protocol.replace("/tree/", "/blob/") + "/results.json"}>
+            Run {study.run_id.slice(0, 12)} <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </footer>
+    </section>
+  );
+}
+
+export function FollowUpStudy(props: Props) {
+  const query = useQuery({
+    queryKey: ["follow-up"],
+    queryFn: ({ signal }) => fetchFollowUp(signal),
+    staleTime: Infinity,
+    retry: false,
+  });
+  if (query.isError)
+    return (
+      <div role="alert" className="loading">
+        The follow-up results could not be verified.
+        <button className="text-link" onClick={() => void query.refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  if (!query.data)
+    return (
+      <div className="loading" role="status">
+        Opening the new questions…
+      </div>
+    );
+  return <Questions {...props} study={query.data} />;
+}

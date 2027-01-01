@@ -15,3 +15,7 @@ await copyFile(
   resolve("../../data/eval/study.json"),
   resolve("public/study.json"),
 );
+await copyFile(
+  resolve("../../data/eval/transfer/reader.json"),
+  resolve("public/follow-up.json"),
+);

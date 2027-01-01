@@ -12,6 +12,7 @@ import {
   zQuestion,
 } from "@/lib/generated/zod.gen";
 import type { Evidence } from "@/lib/policy";
+import { expectPageBox } from "./page-box";
 
 const scenarios = z
   .array(z.object({ slug: z.string(), label: z.string(), request: zQuestion }))
@@ -82,6 +83,131 @@ function citedKeys(score: z.output<typeof zAnswerScore>) {
 }
 
 if (!process.env.CITEVAULT_TEST_LIVE) {
+  test("compare the matched rows against both cited boundaries", async ({
+    page,
+  }) => {
+    const report = page.getByRole("dialog", { name: "Evaluation results" });
+    const viewer = page.getByRole("dialog", { name: "Benchmark source" });
+    for (const [id, right, leading, bottom] of [
+      ["small-order", "Single quote", "Two quotes", 384],
+      ["long-service", "26 working days", "23 working days", 320],
+    ] as const) {
+      await page.goto("./#results/transfer/" + id);
+      await report.locator(".follow-sources summary").click();
+      const links = report.locator(".follow-sources .proof");
+      await expect(links).toHaveCount(2);
+      for (const [i, text] of [right, leading].entries()) {
+        await links.nth(i).click();
+        await expect(
+          viewer.getByRole("region", { name: "Cited passage" }),
+        ).toContainText(text);
+        const hit = viewer.getByTestId("highlight");
+        const y = i === 0 ? bottom : 352;
+        await expectPageBox(hit, [46, y, 514, y + 32]);
+        await page.keyboard.press("Escape");
+        await expect(links.nth(i)).toBeFocused();
+      }
+    }
+  });
+
+  test("open every new answer citation and find the three missed passages", async ({
+    page,
+  }) => {
+    test.setTimeout(110000);
+    const records = z
+      .array(
+        z.object({
+          id: z.string(),
+          group: z.string(),
+          expected: z.enum(["answer", "abstain"]),
+          request: zQuestion,
+        }),
+      )
+      .parse(
+        JSON.parse(
+          readFileSync("../../data/eval/transfer/questions.json", "utf8"),
+        ),
+      );
+    const results = z
+      .object({
+        rows: z.array(z.object({ id: z.string(), assisted: zAnswerScore })),
+      })
+      .parse(
+        JSON.parse(
+          readFileSync("../../data/eval/transfer/results.json", "utf8"),
+        ),
+      );
+    const study = z
+      .object({ citations: z.record(z.string(), zPassageMatch) })
+      .parse(
+        JSON.parse(
+          readFileSync("../../data/eval/transfer/reader.json", "utf8"),
+        ),
+      );
+    const cases = records.map((record) => {
+      const score = results.rows.find((row) => row.id === record.id);
+      if (!score) throw new Error("Missing registered outcome");
+      return { ...record, assisted: score.assisted };
+    });
+    const positive = cases.filter((row) => row.expected === "answer");
+    const report = page.getByRole("dialog", { name: "Evaluation results" });
+    const proof = page.getByRole("dialog", { name: "Benchmark source" });
+    const checked = new Set<string>();
+    await page.goto("./#results/transfer");
+    const picker = report.getByLabel("Choose a topic");
+    await expect(picker.locator("option")).toHaveCount(positive.length);
+    for (const item of positive) {
+      const control = cases.find(
+        (row) => row.group === item.group && row.expected === "abstain",
+      );
+      await test.step(item.id, async () => {
+        await picker.selectOption(item.id);
+        const answer = report.getByRole("region", {
+          name: "Supported question",
+        });
+        await expect(answer.getByRole("heading")).toHaveText(
+          item.request.question,
+        );
+        await expect(answer.locator(".follow-answer p")).toHaveText(
+          item.assisted.text,
+        );
+        const refusal = report.getByRole("region", { name: "Refusal check" });
+        await expect(refusal).toHaveCount(control ? 1 : 0);
+        if (control) {
+          await expect(refusal.getByRole("heading")).toHaveText(
+            control.request.question,
+          );
+          await expect(refusal.locator(".follow-answer p")).toHaveText(
+            control.assisted.text,
+          );
+          await expect(refusal.locator(".study-ref")).toHaveCount(0);
+        }
+        const missing = item.assisted.outcome === "declined";
+        const keys = missing
+          ? item.assisted.missing_evidence
+          : citedKeys(item.assisted);
+        if (missing) await report.locator(".follow-sources summary").click();
+        const links = missing
+          ? report.locator(".follow-sources .proof")
+          : answer.locator("button.study-ref");
+        await expect(links).toHaveCount(keys.length);
+        for (const [index, key] of keys.entries()) {
+          const entry = key ? study.citations[key] : undefined;
+          if (!key || !entry) throw new Error("Unresolved follow-up source");
+          const link = links.nth(index);
+          await link.click();
+          await checkPassage(proof, entry);
+          await page.keyboard.press("Escape");
+          await expect(proof).toHaveCount(0);
+          await expect(link).toBeFocused();
+          await expect(picker).toHaveValue(item.id);
+          checked.add(key);
+        }
+      });
+    }
+    expect(checked).toEqual(new Set(Object.keys(study.citations)));
+  });
+
   for (const role of zPersona.options) {
     test(
       "follow every guided citation as " + role,

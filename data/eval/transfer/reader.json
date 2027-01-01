@@ -1,0 +1,4742 @@
+{
+  "assisted_over_local": {
+    "difference": 0.5,
+    "groups": 32,
+    "high": 0.6875,
+    "losses": 0,
+    "low": 0.3125,
+    "ties": 16,
+    "wins": 16
+  },
+  "citations": {
+    "business-travel/1/1.3/0": {
+      "bounds": [
+        46.0,
+        247.72,
+        471.55,
+        274.72
+      ],
+      "content": "Personal nights and additional tickets for a companion are paid by the traveler. Attach a same-day quote for the business itinerary.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2023-04-01",
+        "family": "business-travel",
+        "file_sha256": "b9a59950060e19f3565802f822b8b2f5175400b7542e111c943a11bcb2126618",
+        "id": "abf9478d-bd1c-565d-8718-2c7a399c77ca",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "superseded",
+        "title": "Business Travel",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Mixing business and personal time",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "f92c4230-1d53-5c60-98bd-5583612829c4",
+      "section_id": "13806110-3e2d-5114-b835-14b3fd3ce04c",
+      "section_path": "1.3"
+    },
+    "business-travel/1/2.1/4": {
+      "bounds": [
+        46.0,
+        272.0,
+        514.0,
+        304.0
+      ],
+      "content": "Expense category: Local transport | Maximum: USD 70 | Period: Per day",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2023-04-01",
+        "family": "business-travel",
+        "file_sha256": "b9a59950060e19f3565802f822b8b2f5175400b7542e111c943a11bcb2126618",
+        "id": "abf9478d-bd1c-565d-8718-2c7a399c77ca",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "superseded",
+        "title": "Business Travel",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Daily and nightly caps",
+      "kind": "table_row",
+      "ordinal": 4,
+      "page": 2,
+      "passage_id": "ffd0002b-0be4-5d4c-957e-2fef76b5b398",
+      "section_id": "0a5997a1-c715-5092-89c1-c30dab8bf54c",
+      "section_path": "2.1"
+    },
+    "business-travel/1/2.1/5": {
+      "bounds": [
+        46.0,
+        240.0,
+        514.0,
+        272.0
+      ],
+      "content": "Expense category: Rental car | Maximum: USD 90 | Period: Per day",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2023-04-01",
+        "family": "business-travel",
+        "file_sha256": "b9a59950060e19f3565802f822b8b2f5175400b7542e111c943a11bcb2126618",
+        "id": "abf9478d-bd1c-565d-8718-2c7a399c77ca",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "superseded",
+        "title": "Business Travel",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Daily and nightly caps",
+      "kind": "table_row",
+      "ordinal": 5,
+      "page": 2,
+      "passage_id": "416ebcdc-d38e-5ccd-a8c4-83866297f97c",
+      "section_id": "0a5997a1-c715-5092-89c1-c30dab8bf54c",
+      "section_path": "2.1"
+    },
+    "business-travel/2/1.0/0": {
+      "bounds": [
+        46.0,
+        532.52,
+        508.88,
+        562.52
+      ],
+      "content": "Plan travel in the Travel Desk portal. A manager approves the business purpose before any non-refundable reservation.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2026-03-01",
+        "family": "business-travel",
+        "file_sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868",
+        "id": "8bc9656d-0414-50a6-8c43-3946aa3d22ac",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Business Travel",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Booking a trip",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "28a48d07-1f2f-5693-ab66-de356ce44842",
+      "section_id": "a9a9ea48-121d-569d-bf90-09d52702b646",
+      "section_path": "1.0"
+    },
+    "business-travel/2/1.2/0": {
+      "bounds": [
+        46.0,
+        328.72,
+        501.44,
+        355.72
+      ],
+      "content": "Contact Travel Desk before changing a confirmed booking. Fare credits remain with Northstar Labs and must be applied to the next trip for the same traveler.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2026-03-01",
+        "family": "business-travel",
+        "file_sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868",
+        "id": "8bc9656d-0414-50a6-8c43-3946aa3d22ac",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Business Travel",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Changing a booking",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "273b0da3-6fcb-5581-ac8e-237832f8fa1c",
+      "section_id": "99dfaf40-dff1-5fd1-8039-a44163831cdb",
+      "section_path": "1.2"
+    },
+    "business-travel/2/2.0/0": {
+      "bounds": [
+        46.0,
+        532.52,
+        492.2,
+        562.52
+      ],
+      "content": "Use the travel date to select the applicable edition. The limits below include local tax and apply to one traveler.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2026-03-01",
+        "family": "business-travel",
+        "file_sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868",
+        "id": "8bc9656d-0414-50a6-8c43-3946aa3d22ac",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Business Travel",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Travel expense limits",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "ed537183-1d47-5974-a858-6e7e9fe8ad3e",
+      "section_id": "9a35a694-4de7-5b6d-87fe-9eafd77eb1f1",
+      "section_path": "2.0"
+    },
+    "business-travel/2/2.1/0": {
+      "bounds": [
+        46.0,
+        449.72,
+        506.99,
+        476.72
+      ],
+      "content": "Itemized receipts are required for lodging and rental cars. Meals included in the conference fee cannot be claimed separately.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2026-03-01",
+        "family": "business-travel",
+        "file_sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868",
+        "id": "8bc9656d-0414-50a6-8c43-3946aa3d22ac",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Business Travel",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Daily and nightly caps",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "0520f3a4-db9e-59a1-bcfd-543af59a7bb9",
+      "section_id": "1377d123-1dea-57ee-8fba-2138ccda693a",
+      "section_path": "2.1"
+    },
+    "business-travel/2/2.1/4": {
+      "bounds": [
+        46.0,
+        272.0,
+        514.0,
+        304.0
+      ],
+      "content": "Expense category: Local transport | Maximum: USD 70 | Period: Per day",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2026-03-01",
+        "family": "business-travel",
+        "file_sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868",
+        "id": "8bc9656d-0414-50a6-8c43-3946aa3d22ac",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Business Travel",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Daily and nightly caps",
+      "kind": "table_row",
+      "ordinal": 4,
+      "page": 2,
+      "passage_id": "6a142935-5241-5967-bff1-1793b121d1d8",
+      "section_id": "1377d123-1dea-57ee-8fba-2138ccda693a",
+      "section_path": "2.1"
+    },
+    "business-travel/2/2.1/5": {
+      "bounds": [
+        46.0,
+        240.0,
+        514.0,
+        272.0
+      ],
+      "content": "Expense category: Rental car | Maximum: USD 95 | Period: Per day",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-210",
+        "department": "finance",
+        "effective_from": "2026-03-01",
+        "family": "business-travel",
+        "file_sha256": "c6b200719567c59da8fda3bdc68de2284efebdbcd229865a0ebb8f1691be1868",
+        "id": "8bc9656d-0414-50a6-8c43-3946aa3d22ac",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Business Travel",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Daily and nightly caps",
+      "kind": "table_row",
+      "ordinal": 5,
+      "page": 2,
+      "passage_id": "85e31a0f-1019-588a-ba7d-21c2b18db2f3",
+      "section_id": "1377d123-1dea-57ee-8fba-2138ccda693a",
+      "section_path": "2.1"
+    },
+    "case-handling/1/1.1/3": {
+      "bounds": [
+        46.0,
+        304.0,
+        514.0,
+        336.0
+      ],
+      "content": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer",
+      "dense_score": null,
+      "document": {
+        "code": "SEC-217",
+        "department": "security",
+        "effective_from": "2025-08-01",
+        "family": "case-handling",
+        "file_sha256": "c784d3530ff3a249e290d0b19c04b51cb7471e4010a0e9f177df56e3fccae4b4",
+        "id": "2585272d-a323-5512-a173-28531985c65e",
+        "min_role": "hr_security",
+        "page_count": 1,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Restricted Case Handling",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Initial response",
+      "kind": "table_row",
+      "ordinal": 3,
+      "page": 1,
+      "passage_id": "b2873ee4-8a26-5c28-9e17-fdd9be40b030",
+      "section_id": "ee333370-5ab8-51dc-a7de-55f56f7da2f4",
+      "section_path": "1.1"
+    },
+    "case-handling/1/1.2/1": {
+      "bounds": [
+        46.0,
+        180.72,
+        486.85,
+        207.72
+      ],
+      "content": "If the duty officer is named in the report, send the sealed record directly to the independent review lead.",
+      "dense_score": null,
+      "document": {
+        "code": "SEC-217",
+        "department": "security",
+        "effective_from": "2025-08-01",
+        "family": "case-handling",
+        "file_sha256": "c784d3530ff3a249e290d0b19c04b51cb7471e4010a0e9f177df56e3fccae4b4",
+        "id": "2585272d-a323-5512-a173-28531985c65e",
+        "min_role": "hr_security",
+        "page_count": 1,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Restricted Case Handling",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Review and closure",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "67ed2353-c359-51ab-8fb0-663b8d4c3126",
+      "section_id": "6b56ba96-5712-5d16-af32-ea72485525e4",
+      "section_path": "1.2"
+    },
+    "device-security/1/1.1/0": {
+      "bounds": [
+        46.0,
+        449.72,
+        485.56,
+        476.72
+      ],
+      "content": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk.",
+      "dense_score": null,
+      "document": {
+        "code": "SEC-108",
+        "department": "security",
+        "effective_from": "2025-11-01",
+        "family": "device-security",
+        "file_sha256": "4b0e2d610caad53540f0ad6b2d6aa79348151d0174c6c4bbbb8b935058b24382",
+        "id": "72a7932a-a32f-5e47-b16d-218ca14f0cbb",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Device Security",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Screen lock",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "e1d728b6-de38-54d5-9c3f-6379a32ddb1e",
+      "section_id": "b59742cd-f777-5e81-aaed-0654c9f63d7e",
+      "section_path": "1.1"
+    },
+    "device-security/1/1.3/0": {
+      "bounds": [
+        46.0,
+        207.72,
+        508.84,
+        234.72
+      ],
+      "content": "At the end of employment, return devices to IT no later than the final working day. IT provides a prepaid shipping label for remote staff.",
+      "dense_score": null,
+      "document": {
+        "code": "SEC-108",
+        "department": "security",
+        "effective_from": "2025-11-01",
+        "family": "device-security",
+        "file_sha256": "4b0e2d610caad53540f0ad6b2d6aa79348151d0174c6c4bbbb8b935058b24382",
+        "id": "72a7932a-a32f-5e47-b16d-218ca14f0cbb",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Device Security",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Returning equipment",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "aa8e78bf-1c66-5203-b198-7c49b5ef5045",
+      "section_id": "555644aa-700f-511f-911e-cec0abdd1efa",
+      "section_path": "1.3"
+    },
+    "device-security/1/2.2/1": {
+      "bounds": [
+        46.0,
+        320.72,
+        483.13,
+        331.72
+      ],
+      "content": "A loan laptop is issued with a temporary account. Files saved locally are erased on return.",
+      "dense_score": null,
+      "document": {
+        "code": "SEC-108",
+        "department": "security",
+        "effective_from": "2025-11-01",
+        "family": "device-security",
+        "file_sha256": "4b0e2d610caad53540f0ad6b2d6aa79348151d0174c6c4bbbb8b935058b24382",
+        "id": "72a7932a-a32f-5e47-b16d-218ca14f0cbb",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Device Security",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Travel loan devices",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 2,
+      "passage_id": "e7bb1eb1-4a77-5827-9233-dd7f31759915",
+      "section_id": "14918c82-6c3b-5346-bb9b-25f252284c30",
+      "section_path": "2.2"
+    },
+    "device-security/1/2.3/0": {
+      "bounds": [
+        46.0,
+        239.72,
+        510.27,
+        266.72
+      ],
+      "content": "Only encrypted drives registered with IT may hold internal records. A supplier's drive must go to the scanning station before use.",
+      "dense_score": null,
+      "document": {
+        "code": "SEC-108",
+        "department": "security",
+        "effective_from": "2025-11-01",
+        "family": "device-security",
+        "file_sha256": "4b0e2d610caad53540f0ad6b2d6aa79348151d0174c6c4bbbb8b935058b24382",
+        "id": "72a7932a-a32f-5e47-b16d-218ca14f0cbb",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Device Security",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Removable media",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "3057a5ef-8b7a-540b-8f29-b42ff9b6f67f",
+      "section_id": "679984db-b559-5ec6-b6ea-e8d1bf198b06",
+      "section_path": "2.3"
+    },
+    "paid-absence/1/1.0/0": {
+      "bounds": [
+        46.0,
+        532.52,
+        452.84,
+        562.52
+      ],
+      "content": "Allotments below apply to full-time staff for a complete calendar year. People Operations prorates a partial year using days of employment.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Annual leave",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "226d0f08-3eb7-5da4-9aab-724ca422cc0f",
+      "section_id": "eb23e1ce-a7b9-585f-b21c-495a7c197d61",
+      "section_path": "1.0"
+    },
+    "paid-absence/1/1.1/0": {
+      "bounds": [
+        46.0,
+        465.72,
+        481.27,
+        476.72
+      ],
+      "content": "Service is measured on January 1. Part-time entitlements follow contracted weekly hours.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Annual entitlement",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "7265e89f-f906-5969-b084-7b9c9000ad47",
+      "section_id": "ccd7fef1-68c0-5fed-9c05-1c5ad25ebe1a",
+      "section_path": "1.1"
+    },
+    "paid-absence/1/1.1/3": {
+      "bounds": [
+        46.0,
+        320.0,
+        514.0,
+        352.0
+      ],
+      "content": "Continuous service: 5 years or longer | Annual leave: 26 working days | Standard notice: 10 working days",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Annual entitlement",
+      "kind": "table_row",
+      "ordinal": 3,
+      "page": 1,
+      "passage_id": "cf63aa3b-ce87-58d4-9f05-732a976eeacb",
+      "section_id": "ccd7fef1-68c0-5fed-9c05-1c5ad25ebe1a",
+      "section_path": "1.1"
+    },
+    "paid-absence/1/2.1/1": {
+      "bounds": [
+        46.0,
+        384.0,
+        514.0,
+        416.0
+      ],
+      "content": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Special paid leave",
+      "kind": "table_row",
+      "ordinal": 1,
+      "page": 2,
+      "passage_id": "23a6332e-97e6-58f9-983a-fcde8f4697ca",
+      "section_id": "5cff0a71-0e11-599a-9180-a9793484978d",
+      "section_path": "2.1"
+    },
+    "paid-absence/1/2.1/2": {
+      "bounds": [
+        46.0,
+        352.0,
+        514.0,
+        384.0
+      ],
+      "content": "Type of absence: Bereavement in immediate family | Allowance: 5 working days | Send request to: People Operations",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Special paid leave",
+      "kind": "table_row",
+      "ordinal": 2,
+      "page": 2,
+      "passage_id": "f622545c-2448-5ab6-b51e-760ed6fc2f5a",
+      "section_id": "5cff0a71-0e11-599a-9180-a9793484978d",
+      "section_path": "2.1"
+    },
+    "paid-absence/1/2.2/0": {
+      "bounds": [
+        46.0,
+        204.72,
+        500.29,
+        231.72
+      ],
+      "content": "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. An emergency may be reported by a named contact.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Changing confirmed dates",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "400da967-527d-58d9-8874-b6c8f3f4bd1d",
+      "section_id": "22775cf3-a1b8-531e-9a9d-4ea2c0d58e6e",
+      "section_path": "2.2"
+    },
+    "purchase-approvals/1/1.1/1": {
+      "bounds": [
+        46.0,
+        384.0,
+        514.0,
+        416.0
+      ],
+      "content": "Purchase total: Up to USD 1,000 | Approver: Team lead | Evidence needed: Single quote",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Approval matrix",
+      "kind": "table_row",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "8319db24-c350-5183-914a-d109737eb6c5",
+      "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
+      "section_path": "1.1"
+    },
+    "purchase-approvals/1/1.2/1": {
+      "bounds": [
+        46.0,
+        180.72,
+        373.09,
+        191.72
+      ],
+      "content": "Dividing an order to stay inside a lower approval band is prohibited.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Conflict of interest",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "a4c08e4a-8fc2-539a-aa6a-34649e7f15a2",
+      "section_id": "b2474e45-b9ec-5b9e-8b88-0f53dade27a1",
+      "section_path": "1.2"
+    },
+    "purchase-approvals/1/2.1/0": {
+      "bounds": [
+        46.0,
+        449.72,
+        503.3,
+        476.72
+      ],
+      "content": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term. Submit a renewal at least 21 days before the auto-renewal date.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Recurring commitments",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "9c928bc7-a947-552e-bc28-0ccea8018e23",
+      "section_id": "dd865f0f-9ac3-5024-87a8-3f948bff8beb",
+      "section_path": "2.1"
+    },
+    "purchase-approvals/1/2.3/0": {
+      "bounds": [
+        46.0,
+        247.72,
+        501.52,
+        274.72
+      ],
+      "content": "Keep approval emails, competing quotes and receipts together for 7 years after the end of the financial year.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Record retention",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "9b75ea4b-6d90-58ae-be42-2a37469df9f1",
+      "section_id": "179625c5-3e5c-526b-9189-d6fa6c617c0b",
+      "section_path": "2.3"
+    },
+    "release-safety/1/1.1/1": {
+      "bounds": null,
+      "content": "An urgent fix outside the window requires the incident commander's approval and an active incident number.",
+      "dense_score": null,
+      "document": {
+        "code": "ENG-415",
+        "department": "engineering",
+        "effective_from": "2025-12-01",
+        "family": "release-safety",
+        "file_sha256": "be93be40712e7e1d4e417445a7cb95d393ef41b45268107f6d84ed0579ece5b1",
+        "id": "2707afea-5c48-5dd4-ad16-bdf601140d06",
+        "min_role": "employee",
+        "page_count": 1,
+        "source_type": "markdown",
+        "status": "active",
+        "title": "Release Safety",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Change window",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "2d067afb-115f-58f7-a689-32fbbe3acafe",
+      "section_id": "b8f4e282-8924-5008-abe8-0b308baba36f",
+      "section_path": "1.1"
+    },
+    "release-safety/1/1.3/0": {
+      "bounds": null,
+      "content": "The operator attaches the build digest, test report and rollback command to the release ticket before deployment.",
+      "dense_score": null,
+      "document": {
+        "code": "ENG-415",
+        "department": "engineering",
+        "effective_from": "2025-12-01",
+        "family": "release-safety",
+        "file_sha256": "be93be40712e7e1d4e417445a7cb95d393ef41b45268107f6d84ed0579ece5b1",
+        "id": "2707afea-5c48-5dd4-ad16-bdf601140d06",
+        "min_role": "employee",
+        "page_count": 1,
+        "source_type": "markdown",
+        "status": "active",
+        "title": "Release Safety",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Change record",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "3152f0fc-070f-520c-be20-ae359227377b",
+      "section_id": "039c4cf2-044c-5dcb-96fa-c6c66a36a9ab",
+      "section_path": "1.3"
+    },
+    "release-safety/1/2.1/0": {
+      "bounds": null,
+      "content": "The on-call engineer may begin a rollback without a second approval when customer transactions are failing. Notify the incident commander immediately.",
+      "dense_score": null,
+      "document": {
+        "code": "ENG-415",
+        "department": "engineering",
+        "effective_from": "2025-12-01",
+        "family": "release-safety",
+        "file_sha256": "be93be40712e7e1d4e417445a7cb95d393ef41b45268107f6d84ed0579ece5b1",
+        "id": "2707afea-5c48-5dd4-ad16-bdf601140d06",
+        "min_role": "employee",
+        "page_count": 1,
+        "source_type": "markdown",
+        "status": "active",
+        "title": "Release Safety",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Rollback decision",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "1b1e79d4-2c2d-5e6b-a390-5679f70f7ba7",
+      "section_id": "7c2080e3-7e44-5f9b-85b0-f99ee7614e08",
+      "section_path": "2.1"
+    },
+    "remote-work/1/1.2/0": {
+      "bounds": [
+        46.0,
+        346.72,
+        484.37,
+        373.72
+      ],
+      "content": "Teams keep 10 am to 2 pm open for meetings on working days, using the local time of the assigned office. Managers record exceptions in the team calendar.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-104",
+        "department": "hr",
+        "effective_from": "2024-01-01",
+        "family": "remote-work",
+        "file_sha256": "a27d44a9783eacf91d7f7895d2fe5631c0b64519ed8e363682555555cba48ac7",
+        "id": "654c5f0a-c20b-5727-83ea-57bf9540931b",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "superseded",
+        "title": "Remote Work Policy",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Team availability",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "01363fcc-cdbb-54f5-ad20-daa9d296383d",
+      "section_id": "01dc931e-029b-5f93-bf0d-d05dbc0cc2cb",
+      "section_path": "1.2"
+    },
+    "remote-work/2/1.1/1": {
+      "bounds": [
+        46.0,
+        409.72,
+        493.53,
+        436.72
+      ],
+      "content": "The employee and their manager must both sign the remote work agreement before the first day away from the office.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-104",
+        "department": "hr",
+        "effective_from": "2026-01-01",
+        "family": "remote-work",
+        "file_sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b",
+        "id": "a9cc4e7b-0cbc-53b4-8cbd-f4cb17f4003c",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Remote Work Policy",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Eligibility",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "f6924019-ff04-5e78-8f5b-7e4bcbf472dd",
+      "section_id": "f87b7cdb-a2fb-5ead-ab2d-8d0cb474ccf8",
+      "section_path": "1.1"
+    },
+    "remote-work/2/1.2/0": {
+      "bounds": [
+        46.0,
+        328.72,
+        484.37,
+        355.72
+      ],
+      "content": "Teams keep 11 am to 3 pm open for meetings on working days, using the local time of the assigned office. Managers record exceptions in the team calendar.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-104",
+        "department": "hr",
+        "effective_from": "2026-01-01",
+        "family": "remote-work",
+        "file_sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b",
+        "id": "a9cc4e7b-0cbc-53b4-8cbd-f4cb17f4003c",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Remote Work Policy",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Team availability",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "84a291ca-d2cc-56b1-8649-fbf6252f57d4",
+      "section_id": "e44d0e88-1cdf-5628-aa94-88bf9389d399",
+      "section_path": "1.2"
+    },
+    "remote-work/2/1.3/0": {
+      "bounds": [
+        46.0,
+        247.72,
+        503.95,
+        274.72
+      ],
+      "content": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-104",
+        "department": "hr",
+        "effective_from": "2026-01-01",
+        "family": "remote-work",
+        "file_sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b",
+        "id": "a9cc4e7b-0cbc-53b4-8cbd-f4cb17f4003c",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Remote Work Policy",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Working location",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "733e808b-dd6e-53f4-aaba-b0384db1bee4",
+      "section_id": "5668aa21-12f8-5819-83f9-d7fb46a2e645",
+      "section_path": "1.3"
+    },
+    "remote-work/2/2.1/0": {
+      "bounds": [
+        46.0,
+        449.72,
+        492.3,
+        476.72
+      ],
+      "content": "Use the purchase date to identify the applicable limit. All amounts are in US dollars. Unused balances expire at the end of each period.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-104",
+        "department": "hr",
+        "effective_from": "2026-01-01",
+        "family": "remote-work",
+        "file_sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b",
+        "id": "a9cc4e7b-0cbc-53b4-8cbd-f4cb17f4003c",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Remote Work Policy",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Reimbursement limits",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "25ad8c5f-0176-5d53-ab3e-34746d04356d",
+      "section_id": "1b4ad440-6b45-5733-8f70-5552c638658e",
+      "section_path": "2.1"
+    },
+    "remote-work/2/2.2/1": {
+      "bounds": [
+        46.0,
+        180.72,
+        483.14,
+        207.72
+      ],
+      "content": "A company-issued device cannot also be claimed as a personal expense. Finance returns duplicate claims for correction.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-104",
+        "department": "hr",
+        "effective_from": "2026-01-01",
+        "family": "remote-work",
+        "file_sha256": "fda9c14398615d8ab141f2d130eb33801a15dd7189187d4089b8ba03a1446a8b",
+        "id": "a9cc4e7b-0cbc-53b4-8cbd-f4cb17f4003c",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Remote Work Policy",
+        "version": 2
+      },
+      "fts_score": null,
+      "heading": "Filing a claim",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 2,
+      "passage_id": "1e75d8fc-5aac-5dfb-b9d5-0bc0684c87eb",
+      "section_id": "707bd25f-29e0-5215-9689-03543aaf4810",
+      "section_path": "2.2"
+    },
+    "review-playbook/1/1.1/1": {
+      "bounds": null,
+      "content": "Remove client names and personal health details from the evidence packet.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-331",
+        "department": "hr",
+        "effective_from": "2026-01-15",
+        "family": "review-playbook",
+        "file_sha256": "bb43e653d97a90d8d2a3f1ab7a684bbb2108d4b120437888708ec719582cc606",
+        "id": "bebf1a81-06ab-5db9-8319-adc0750039ec",
+        "min_role": "manager",
+        "page_count": 1,
+        "source_type": "markdown",
+        "status": "active",
+        "title": "Review Cycle Guide",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Submission window",
+      "kind": "paragraph",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "0fc22799-99cb-5a64-8a8e-2e01afaae628",
+      "section_id": "920b8f64-1dd1-5ce8-b665-553212539240",
+      "section_path": "1.1"
+    },
+    "review-playbook/1/1.2/0": {
+      "bounds": null,
+      "content": "The second reviewer must belong to another reporting line. Record their sign-off in the Linden register before releasing the rating.",
+      "dense_score": null,
+      "document": {
+        "code": "HR-331",
+        "department": "hr",
+        "effective_from": "2026-01-15",
+        "family": "review-playbook",
+        "file_sha256": "bb43e653d97a90d8d2a3f1ab7a684bbb2108d4b120437888708ec719582cc606",
+        "id": "bebf1a81-06ab-5db9-8319-adc0750039ec",
+        "min_role": "manager",
+        "page_count": 1,
+        "source_type": "markdown",
+        "status": "active",
+        "title": "Review Cycle Guide",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Independent review",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "fe20907b-f451-57e9-88a0-b91c67b815ff",
+      "section_id": "0eb692c4-a761-5a08-a6f4-5c59fe9155ab",
+      "section_path": "1.2"
+    },
+    "support-levels/1/1.0/0": {
+      "bounds": [
+        46.0,
+        532.52,
+        484.22,
+        562.52
+      ],
+      "content": "Use the Help Portal for account and hardware requests. During a portal outage the phone line accepts incidents at any priority.",
+      "dense_score": null,
+      "document": {
+        "code": "IT-207",
+        "department": "it",
+        "effective_from": "2025-09-01",
+        "family": "support-levels",
+        "file_sha256": "f5e7f44f3a9adbb25f26897814326aaacd05d0ae41cfa154f99c04f79cee8c9d",
+        "id": "9100075c-c992-51fe-8dd4-f55e2fa3ba38",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Service Desk Handbook",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Reporting a service issue",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "ab35b171-48eb-5dc7-9f67-5cdc7ce582a0",
+      "section_id": "51e45567-3664-5e62-b607-e3138f069a30",
+      "section_path": "1.0"
+    },
+    "support-levels/1/1.3/0": {
+      "bounds": [
+        46.0,
+        247.72,
+        510.08,
+        274.72
+      ],
+      "content": "If the first response target has passed, call the duty lead and quote the original ticket number. A second ticket resets neither target.",
+      "dense_score": null,
+      "document": {
+        "code": "IT-207",
+        "department": "it",
+        "effective_from": "2025-09-01",
+        "family": "support-levels",
+        "file_sha256": "f5e7f44f3a9adbb25f26897814326aaacd05d0ae41cfa154f99c04f79cee8c9d",
+        "id": "9100075c-c992-51fe-8dd4-f55e2fa3ba38",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Service Desk Handbook",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Escalating a missed target",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "4ae2a640-9867-598c-845e-79920435b643",
+      "section_id": "9a9b6e59-c475-5663-a6f8-c5e9c7b7567c",
+      "section_path": "1.3"
+    },
+    "support-levels/1/2.2/0": {
+      "bounds": [
+        504.28,
+        46.0,
+        531.28,
+        511.3
+      ],
+      "content": "P1 and P2 run around the clock, including holidays. P3 and P4 count only weekdays from 08:00 to 18:00 in the requesting office's time zone.",
+      "dense_score": null,
+      "document": {
+        "code": "IT-207",
+        "department": "it",
+        "effective_from": "2025-09-01",
+        "family": "support-levels",
+        "file_sha256": "f5e7f44f3a9adbb25f26897814326aaacd05d0ae41cfa154f99c04f79cee8c9d",
+        "id": "9100075c-c992-51fe-8dd4-f55e2fa3ba38",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Service Desk Handbook",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Hours and exclusions",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 2,
+      "passage_id": "b205fa65-d874-5dd0-90a9-934f5dd88dcf",
+      "section_id": "be112c0f-f482-5816-9db9-829ce3423d97",
+      "section_path": "2.2"
+    }
+  },
+  "pairs": [
+    {
+      "reason": "absent",
+      "supported": "hire-car",
+      "unsupported": "hire-car-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "conference-meals",
+      "unsupported": "conference-meals-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "laptop-lock",
+      "unsupported": "laptop-lock-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "loan-files",
+      "unsupported": "loan-files-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "moving-address",
+      "unsupported": "moving-address-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "moving-leave",
+      "unsupported": "moving-leave-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "urgent-release",
+      "unsupported": "urgent-release-absent"
+    },
+    {
+      "reason": "absent",
+      "supported": "renewal-value",
+      "unsupported": "renewal-value-absent"
+    },
+    {
+      "reason": "access",
+      "supported": "small-order",
+      "unsupported": "small-order-restricted"
+    },
+    {
+      "reason": "access",
+      "supported": "review-signoff",
+      "unsupported": "review-signoff-restricted"
+    },
+    {
+      "reason": "access",
+      "supported": "lost-evidence",
+      "unsupported": "lost-evidence-restricted"
+    },
+    {
+      "reason": "access",
+      "supported": "officer-conflict",
+      "unsupported": "officer-conflict-restricted"
+    }
+  ],
+  "rows": [
+    {
+      "assisted": {
+        "cited": [
+          "business-travel/1/2.1/5",
+          "business-travel/2/2.1/5"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Rental car rose from USD 90 in v1 [1] to USD 95 in v2 [2] (per day)."
+      },
+      "extraction": {
+        "cited": [
+          "business-travel/1/2.1/5",
+          "business-travel/2/2.1/5"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Rental car rose from USD 90 in v1 [1] to USD 95 in v2 [2] (per day)."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "hire-car",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "business-travel/1/2.1/5",
+          "business-travel/2/2.1/5"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Rental car rose from USD 90 in v1 [1] to USD 95 in v2 [2] (per day)."
+      },
+      "offline": {
+        "cited": [
+          "business-travel/1/2.1/5",
+          "business-travel/2/2.1/5"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Rental car rose from USD 90 in v1 [1] to USD 95 in v2 [2] (per day)."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "How did the rental car cap per day change from v1 to v2?",
+        "scope": {
+          "earlier": 1,
+          "family": "business-travel",
+          "later": 2,
+          "mode": "compare"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "business-travel/1/2.1/5"
+          ],
+          "facts": [
+            "Rental car",
+            "USD 90",
+            "Per day"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        },
+        {
+          "any_of": [
+            "business-travel/2/2.1/5"
+          ],
+          "facts": [
+            "Rental car",
+            "USD 95",
+            "Per day"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 2,
+            "keyword": 2,
+            "offline": 2,
+            "vector": 2
+          }
+        }
+      ],
+      "scores": [
+        0.0712931901216507,
+        0.057516325265169144
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": null,
+      "id": "hire-car-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "How did the rental car insurance cap per day change from v1 to v2?",
+        "scope": {
+          "earlier": 1,
+          "family": "business-travel",
+          "later": 2,
+          "mode": "compare"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.030713766813278198,
+        0.031847283244132996
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "business-travel/1/2.1/4",
+          "business-travel/2/2.1/4"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Local transport stayed unchanged at USD 70 per day [1] [2]."
+      },
+      "extraction": {
+        "cited": [
+          "business-travel/1/2.1/4",
+          "business-travel/2/2.1/4"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Local transport stayed unchanged at USD 70 per day [1] [2]."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "ground-fares",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "business-travel/1/2.1/4",
+          "business-travel/2/2.1/4"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Local transport stayed unchanged at USD 70 per day [1] [2]."
+      },
+      "offline": {
+        "cited": [
+          "business-travel/1/2.1/4",
+          "business-travel/2/2.1/4"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Local transport stayed unchanged at USD 70 per day [1] [2]."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Compare the local transport limit in both travel policies.",
+        "scope": {
+          "earlier": 1,
+          "family": "business-travel",
+          "later": 2,
+          "mode": "compare"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "business-travel/1/2.1/4"
+          ],
+          "facts": [
+            "Local transport",
+            "USD 70",
+            "Per day"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 3,
+            "offline": 1,
+            "vector": 1
+          }
+        },
+        {
+          "any_of": [
+            "business-travel/2/2.1/4"
+          ],
+          "facts": [
+            "Local transport",
+            "USD 70",
+            "Per day"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 2,
+            "keyword": 4,
+            "offline": 2,
+            "vector": 2
+          }
+        }
+      ],
+      "scores": [
+        0.27816665172576904,
+        0.22699855268001556
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "business-travel/2/1.0/0",
+          "business-travel/2/1.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A manager approves the business purpose before any non-refundable reservation. [1] Fare credits remain with Northstar Labs and must be applied to the next trip for the same traveler. [2]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/1.0/0",
+          "business-travel/2/1.2/0"
+        ],
+        "missing_facts": [
+          "manager",
+          "business purpose",
+          "Northstar Labs",
+          "next trip",
+          "same traveler"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "booking-credit",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/1.0/0",
+          "business-travel/2/1.2/0"
+        ],
+        "missing_facts": [
+          "manager",
+          "business purpose",
+          "Northstar Labs",
+          "next trip",
+          "same traveler"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/1.0/0",
+          "business-travel/2/1.2/0"
+        ],
+        "missing_facts": [
+          "manager",
+          "business purpose",
+          "Northstar Labs",
+          "next trip",
+          "same traveler"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Who signs off the business purpose before a non-refundable booking? If the booking changes, who keeps the fare credit and whose next trip has to use it?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "business-travel/2/1.0/0"
+          ],
+          "facts": [
+            "manager",
+            "business purpose"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 1,
+            "keyword": 2,
+            "offline": 1,
+            "vector": 2
+          }
+        },
+        {
+          "any_of": [
+            "business-travel/2/1.2/0"
+          ],
+          "facts": [
+            "Northstar Labs",
+            "next trip",
+            "same traveler"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 2,
+            "keyword": 1,
+            "offline": 2,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9822224378585815
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "business-travel/1/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Additional tickets for a companion are paid by the traveler, and the traveler must attach a same-day quote for the business itinerary. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/1/1.3/0"
+        ],
+        "missing_facts": [
+          "traveler",
+          "same-day quote",
+          "business itinerary"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "companion-ticket",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/1/1.3/0"
+        ],
+        "missing_facts": [
+          "traveler",
+          "same-day quote",
+          "business itinerary"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/1/1.3/0"
+        ],
+        "missing_facts": [
+          "traveler",
+          "same-day quote",
+          "business itinerary"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "In version 1, who paid for my companion's extra ticket? What quote did I need?",
+        "scope": {
+          "family": "business-travel",
+          "mode": "version",
+          "version": 1
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "business-travel/1/1.3/0"
+          ],
+          "facts": [
+            "traveler",
+            "same-day quote",
+            "business itinerary"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.8466743230819702
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "business-travel/2/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Meals included in the conference fee cannot be claimed separately. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "business-travel/2/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Itemized receipts are required for lodging and rental cars. Meals included in the conference fee cannot be claimed separately. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "conference-meals",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "business-travel/2/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Itemized receipts are required for lodging and rental cars. Meals included in the conference fee cannot be claimed separately. [1]"
+      },
+      "offline": {
+        "cited": [
+          "business-travel/2/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Itemized receipts are required for lodging and rental cars. Meals included in the conference fee cannot be claimed separately. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Can I expense meals separately if they are included in my conference fee?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "business-travel/2/2.1/0"
+          ],
+          "facts": [
+            "conference fee",
+            "cannot",
+            "separately"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9989687204360962
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": null,
+      "id": "conference-meals-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What percentage of a cancelled conference fee can I expense if I miss all the meals?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.008125681430101395
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "business-travel/2/2.0/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The travel date is used to select the applicable edition, and the limits include local tax. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/2.0/0"
+        ],
+        "missing_facts": [
+          "travel date",
+          "local tax"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "travel-tax",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/2.0/0"
+        ],
+        "missing_facts": [
+          "travel date",
+          "local tax"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "business-travel/2/2.0/0"
+        ],
+        "missing_facts": [
+          "travel date",
+          "local tax"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Which date selects the travel policy and are local taxes included in the limits?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "business-travel/2/2.0/0"
+          ],
+          "facts": [
+            "travel date",
+            "local tax"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9978352189064026
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "laptop-lock",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      },
+      "offline": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "After how many minutes of inactivity does a company laptop lock?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "device-security/1/1.1/0"
+          ],
+          "facts": [
+            "5 minutes",
+            "inactivity"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.999881386756897
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": null,
+      "id": "laptop-lock-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      },
+      "offline": {
+        "cited": [
+          "device-security/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Company laptops lock automatically after 5 minutes of inactivity. Lock the screen manually whenever you leave a shared desk. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "After how many minutes of inactivity does a company phone lock?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.9992265701293945
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "device-security/1/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "At the end of employment, remote staff must return devices to IT no later than the final working day, and IT provides a prepaid shipping label. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "device-security/1/1.3/0"
+        ],
+        "missing_facts": [
+          "final working day",
+          "IT",
+          "prepaid shipping label"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "return-shipping",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "device-security/1/1.3/0"
+        ],
+        "missing_facts": [
+          "final working day",
+          "IT",
+          "prepaid shipping label"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "device-security/1/1.3/0"
+        ],
+        "missing_facts": [
+          "final working day",
+          "IT",
+          "prepaid shipping label"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "I work remotely and I'm leaving. When must I return my devices and who sends the prepaid shipping label?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "device-security/1/1.3/0"
+          ],
+          "facts": [
+            "final working day",
+            "IT",
+            "prepaid shipping label"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9873558878898621
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "device-security/1/2.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A supplier's drive must go to the scanning station before use. Only encrypted drives registered with IT can store internal records. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "device-security/1/2.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Only encrypted drives registered with IT may hold internal records. A supplier's drive must go to the scanning station before use. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "supplier-drive",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "device-security/1/2.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Only encrypted drives registered with IT may hold internal records. A supplier's drive must go to the scanning station before use. [1]"
+      },
+      "offline": {
+        "cited": [
+          "device-security/1/2.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Only encrypted drives registered with IT may hold internal records. A supplier's drive must go to the scanning station before use. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Where must a supplier's drive go before use? What kind of drives can store internal records?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "device-security/1/2.3/0"
+          ],
+          "facts": [
+            "scanning station",
+            "encrypted",
+            "registered with IT"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9996267557144165
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "device-security/1/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Files saved locally on a loan laptop are erased upon its return. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "device-security/1/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A loan laptop is issued with a temporary account. Files saved locally are erased on return. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "loan-files",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "device-security/1/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A loan laptop is issued with a temporary account. Files saved locally are erased on return. [1]"
+      },
+      "offline": {
+        "cited": [
+          "device-security/1/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A loan laptop is issued with a temporary account. Files saved locally are erased on return. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What happens to files saved locally when I return my loan laptop?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "device-security/1/2.2/1"
+          ],
+          "facts": [
+            "erased",
+            "return"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9985987544059753
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": null,
+      "id": "loan-files-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "How many days does IT keep cloud backups of files saved locally on a returned loan laptop?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.637290358543396
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "remote-work/2/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The employee and their manager must both sign the remote work agreement before the first day away from the office. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "remote-work/2/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The employee and their manager must both sign the remote work agreement before the first day away from the office. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "agreement",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "remote-work/2/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The employee and their manager must both sign the remote work agreement before the first day away from the office. [1]"
+      },
+      "offline": {
+        "cited": [
+          "remote-work/2/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The employee and their manager must both sign the remote work agreement before the first day away from the office. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Who needs to sign my remote work agreement, and by when?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "remote-work/2/1.1/1"
+          ],
+          "facts": [
+            "employee",
+            "manager",
+            "first day"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9994679093360901
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/1/1.2/0",
+          "remote-work/2/1.2/0"
+        ],
+        "missing_facts": [
+          "10 am to 2 pm",
+          "assigned office",
+          "11 am to 3 pm"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/1/1.2/0",
+          "remote-work/2/1.2/0"
+        ],
+        "missing_facts": [
+          "10 am to 2 pm",
+          "assigned office",
+          "11 am to 3 pm"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": true,
+      "id": "office-overlap",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/1/1.2/0",
+          "remote-work/2/1.2/0"
+        ],
+        "missing_facts": [
+          "10 am to 2 pm",
+          "assigned office",
+          "11 am to 3 pm"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/1/1.2/0",
+          "remote-work/2/1.2/0"
+        ],
+        "missing_facts": [
+          "10 am to 2 pm",
+          "assigned office",
+          "11 am to 3 pm"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Compare the meeting hours in v1 and v2. Which office sets the time zone?",
+        "scope": {
+          "earlier": 1,
+          "family": "remote-work",
+          "later": 2,
+          "mode": "compare"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "remote-work/1/1.2/0"
+          ],
+          "facts": [
+            "10 am to 2 pm",
+            "assigned office"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        },
+        {
+          "any_of": [
+            "remote-work/2/1.2/0"
+          ],
+          "facts": [
+            "11 am to 3 pm",
+            "assigned office"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 2,
+            "keyword": 2,
+            "offline": 2,
+            "vector": 2
+          }
+        }
+      ],
+      "scores": [
+        0.010080927982926369,
+        0.006200999021530151
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Submit an address change to People Operations at least 10 business days before moving. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "moving-address",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review. [1]"
+      },
+      "offline": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "I'm moving to a new address. How far in advance must I tell People Operations about the change?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "remote-work/2/1.3/0"
+          ],
+          "facts": [
+            "10 business days",
+            "People Operations"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9925130605697632
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": null,
+      "id": "moving-address-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review. [1]"
+      },
+      "offline": {
+        "cited": [
+          "remote-work/2/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Approval covers the home address on file. Submit an address change to People Operations at least 10 business days before moving. International arrangements require a separate review. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "I'm moving to a new address. How long does People Operations have to approve my address change?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.998036801815033
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "remote-work/2/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The purchase date determines the applicable remote work limit, and unused balances expire at the end of each period. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/2/2.1/0"
+        ],
+        "missing_facts": [
+          "purchase date",
+          "expire",
+          "end of each period"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "unused-expenses",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/2/2.1/0"
+        ],
+        "missing_facts": [
+          "purchase date",
+          "expire",
+          "end of each period"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "remote-work/2/2.1/0"
+        ],
+        "missing_facts": [
+          "purchase date",
+          "expire",
+          "end of each period"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Which date decides my remote work limit, and can I carry over an unused balance?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "remote-work/2/2.1/0"
+          ],
+          "facts": [
+            "purchase date",
+            "expire",
+            "end of each period"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9938715696334839
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "remote-work/2/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A company-issued device cannot be claimed as a personal expense, and Finance returns duplicate claims for correction. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "remote-work/2/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A company-issued device cannot also be claimed as a personal expense. Finance returns duplicate claims for correction. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "double-claim",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "remote-work/2/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A company-issued device cannot also be claimed as a personal expense. Finance returns duplicate claims for correction. [1]"
+      },
+      "offline": {
+        "cited": [
+          "remote-work/2/2.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "A company-issued device cannot also be claimed as a personal expense. Finance returns duplicate claims for correction. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Can I claim a company-issued device as a personal expense? What does Finance do with duplicate claims?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "remote-work/2/2.2/1"
+          ],
+          "facts": [
+            "company-issued device",
+            "cannot",
+            "personal expense",
+            "correction"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9997598528862
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "extraction": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "moving-leave",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "offline": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What is the paid allowance for moving home and where do I send the request?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "paid-absence/1/2.1/1"
+          ],
+          "facts": [
+            "Moving home",
+            "1 working day",
+            "Manager"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9895538091659546
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": null,
+      "id": "moving-leave-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "offline": {
+        "cited": [
+          "paid-absence/1/2.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "overreach",
+        "text": "Type of absence: Moving home | Allowance: 1 working day | Send request to: Manager [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What is the paid allowance for renovating my home and where do I send the request?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.16927240788936615
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "paid-absence/1/2.1/2"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Type of absence: Bereavement in immediate family | Allowance: 5 working days | Send request to: People Operations [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/2.1/2"
+        ],
+        "missing_facts": [
+          "immediate family",
+          "5 working days",
+          "People Operations"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "family-leave",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/2.1/2"
+        ],
+        "missing_facts": [
+          "immediate family",
+          "5 working days",
+          "People Operations"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/2.1/2"
+        ],
+        "missing_facts": [
+          "immediate family",
+          "5 working days",
+          "People Operations"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Who handles leave for a bereavement in my immediate family? How much time can I take?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "paid-absence/1/2.1/2"
+          ],
+          "facts": [
+            "immediate family",
+            "5 working days",
+            "People Operations"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9462133646011353
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "paid-absence/1/2.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "paid-absence/1/2.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. An emergency may be reported by a named contact. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "short-notice",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "paid-absence/1/2.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. An emergency may be reported by a named contact. [1]"
+      },
+      "offline": {
+        "cited": [
+          "paid-absence/1/2.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a change less than 48 hours before a confirmed absence, call the manager before editing the booking. An emergency may be reported by a named contact. [1]"
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "My confirmed absence starts in 24 hours. Who do I call before editing the booking?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "paid-absence/1/2.2/0"
+          ],
+          "facts": [
+            "manager",
+            "before editing"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9987427592277527
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "paid-absence/1/1.0/0",
+          "paid-absence/1/1.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "People Operations prorates a partial year using days of employment. [1] Service is measured on January 1, and part-time entitlements follow contracted weekly hours. [2]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.0/0",
+          "paid-absence/1/1.1/0"
+        ],
+        "missing_facts": [
+          "days of employment",
+          "January 1",
+          "contracted weekly hours"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "tenure-date",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.0/0",
+          "paid-absence/1/1.1/0"
+        ],
+        "missing_facts": [
+          "days of employment",
+          "January 1",
+          "contracted weekly hours"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.0/0",
+          "paid-absence/1/1.1/0"
+        ],
+        "missing_facts": [
+          "days of employment",
+          "January 1",
+          "contracted weekly hours"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "On what date is service measured for leave, how is a partial year prorated, and what sets part-time entitlement?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "paid-absence/1/1.0/0"
+          ],
+          "facts": [
+            "days of employment"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 2,
+            "keyword": 2,
+            "offline": 2,
+            "vector": 2
+          }
+        },
+        {
+          "any_of": [
+            "paid-absence/1/1.1/0"
+          ],
+          "facts": [
+            "January 1",
+            "contracted weekly hours"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9857118725776672
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "paid-absence/1/1.1/3"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Continuous service: 5 years or longer | Annual leave: 26 working days | Standard notice: 10 working days [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.1/3"
+        ],
+        "missing_facts": [
+          "5 years or longer",
+          "26 working days",
+          "10 working days"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "long-service",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.1/3"
+        ],
+        "missing_facts": [
+          "5 years or longer",
+          "26 working days",
+          "10 working days"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "paid-absence/1/1.1/3"
+        ],
+        "missing_facts": [
+          "5 years or longer",
+          "26 working days",
+          "10 working days"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "I'm full-time with six years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "paid-absence/1/1.1/3"
+          ],
+          "facts": [
+            "5 years or longer",
+            "26 working days",
+            "10 working days"
+          ],
+          "neighbor": {
+            "bounds": [
+              46.0,
+              352.0,
+              514.0,
+              384.0
+            ],
+            "content": "Continuous service: 2 to less than 5 years | Annual leave: 23 working days | Standard notice: 7 working days",
+            "dense_score": null,
+            "document": {
+              "code": "HR-112",
+              "department": "hr",
+              "effective_from": "2026-02-01",
+              "family": "paid-absence",
+              "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+              "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+              "min_role": "employee",
+              "page_count": 2,
+              "source_type": "pdf",
+              "status": "active",
+              "title": "Paid Time Off",
+              "version": 1
+            },
+            "fts_score": null,
+            "heading": "Annual entitlement",
+            "kind": "table_row",
+            "ordinal": 2,
+            "page": 1,
+            "passage_id": "0fa33d22-50a8-5981-a2ca-0f31b14a7b50",
+            "section_id": "ccd7fef1-68c0-5fed-9c05-1c5ad25ebe1a",
+            "section_path": "1.1"
+          },
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.45142361521720886
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "support-levels/1/1.0/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "During a portal outage the phone line accepts incidents at any priority. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.0/0"
+        ],
+        "missing_facts": [
+          "phone",
+          "any priority"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "portal-outage",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.0/0"
+        ],
+        "missing_facts": [
+          "phone",
+          "any priority"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.0/0"
+        ],
+        "missing_facts": [
+          "phone",
+          "any priority"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Can I report a low priority incident by phone when the Help Portal is down?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "support-levels/1/1.0/0"
+          ],
+          "facts": [
+            "phone",
+            "any priority"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9914845824241638
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.3/0"
+        ],
+        "missing_facts": [
+          "duty lead",
+          "original ticket number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.3/0"
+        ],
+        "missing_facts": [
+          "duty lead",
+          "original ticket number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": true,
+      "id": "missed-target",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.3/0"
+        ],
+        "missing_facts": [
+          "duty lead",
+          "original ticket number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/1.3/0"
+        ],
+        "missing_facts": [
+          "duty lead",
+          "original ticket number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "My first response is overdue. Who should I call and what reference should I give?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "support-levels/1/1.3/0"
+          ],
+          "facts": [
+            "duty lead",
+            "original ticket number"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.0003571119159460068
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "support-levels/1/2.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "P2 tickets run around the clock, including holidays. P3 tickets count only weekdays from 08:00 to 18:00 in the requesting office's time zone. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/2.2/0"
+        ],
+        "missing_facts": [
+          "holidays",
+          "08:00",
+          "18:00",
+          "requesting office"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "support-hours",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/2.2/0"
+        ],
+        "missing_facts": [
+          "holidays",
+          "08:00",
+          "18:00",
+          "requesting office"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "support-levels/1/2.2/0"
+        ],
+        "missing_facts": [
+          "holidays",
+          "08:00",
+          "18:00",
+          "requesting office"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Do P2 tickets run on holidays? Give the weekday hours and time zone used for P3.",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "support-levels/1/2.2/0"
+          ],
+          "facts": [
+            "holidays",
+            "08:00",
+            "18:00",
+            "requesting office"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9990506768226624
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "release-safety/1/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "When customer transactions are failing, the on-call engineer may begin a rollback without a second approval, and the incident commander must be notified immediately. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/2.1/0"
+        ],
+        "missing_facts": [
+          "on-call engineer",
+          "incident commander",
+          "immediately"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "rollback-authority",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/2.1/0"
+        ],
+        "missing_facts": [
+          "on-call engineer",
+          "incident commander",
+          "immediately"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/2.1/0"
+        ],
+        "missing_facts": [
+          "on-call engineer",
+          "incident commander",
+          "immediately"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Payments are failing during a release. Who may start a rollback without a second approval? Who must be notified immediately?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "release-safety/1/2.1/0"
+          ],
+          "facts": [
+            "on-call engineer",
+            "incident commander",
+            "immediately"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9992849230766296
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "release-safety/1/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "An urgent fix outside the window requires the incident commander's approval and an active incident number. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.1/1"
+        ],
+        "missing_facts": [
+          "incident commander",
+          "active incident number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "urgent-release",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.1/1"
+        ],
+        "missing_facts": [
+          "incident commander",
+          "active incident number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.1/1"
+        ],
+        "missing_facts": [
+          "incident commander",
+          "active incident number"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What approval and incident details do I need for an urgent fix outside the release window?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "release-safety/1/1.1/1"
+          ],
+          "facts": [
+            "incident commander",
+            "active incident number"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9994879961013794
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": null,
+      "id": "urgent-release-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "How many minutes can an urgent fix run outside the release window after approval?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.9296122193336487
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "release-safety/1/1.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "The operator attaches the build digest, test report and rollback command to the release ticket before deployment. [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.3/0"
+        ],
+        "missing_facts": [
+          "build digest",
+          "test report",
+          "rollback command"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "release-artifacts",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.3/0"
+        ],
+        "missing_facts": [
+          "build digest",
+          "test report",
+          "rollback command"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "release-safety/1/1.3/0"
+        ],
+        "missing_facts": [
+          "build digest",
+          "test report",
+          "rollback command"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Which three items does the operator attach to the release ticket before deployment?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "release-safety/1/1.3/0"
+          ],
+          "facts": [
+            "build digest",
+            "test report",
+            "rollback command"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9990150928497314
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "purchase-approvals/1/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term, and submit a renewal at least 21 days before the auto-renewal date. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "purchase-approvals/1/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term. Submit a renewal at least 21 days before the auto-renewal date. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "renewal-value",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "purchase-approvals/1/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term. Submit a renewal at least 21 days before the auto-renewal date. [1]"
+      },
+      "offline": {
+        "cited": [
+          "purchase-approvals/1/2.1/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For a subscription, use the larger of twelve months of charges or the full non-cancellable term. Submit a renewal at least 21 days before the auto-renewal date. [1]"
+      },
+      "persona": "manager",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What amount do we use for a subscription and how far ahead of auto-renewal should I submit it?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "purchase-approvals/1/2.1/0"
+          ],
+          "facts": [
+            "larger",
+            "twelve months",
+            "full non-cancellable term",
+            "21 days"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9977753758430481
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": null,
+      "id": "renewal-value-absent",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "manager",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "How many days after a subscription auto-renewal can I cancel without paying a penalty?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.9948101043701172
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "purchase-approvals/1/1.2/1",
+          "purchase-approvals/1/2.3/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Dividing an order to stay inside a lower approval band is prohibited. [1] Approval emails, competing quotes, and receipts must be kept together for 7 years after the end of the financial year. [2]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.2/1",
+          "purchase-approvals/1/2.3/0"
+        ],
+        "missing_facts": [
+          "lower approval band",
+          "prohibited",
+          "7 years",
+          "end of the financial year"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "order-splitting",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.2/1",
+          "purchase-approvals/1/2.3/0"
+        ],
+        "missing_facts": [
+          "lower approval band",
+          "prohibited",
+          "7 years",
+          "end of the financial year"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.2/1",
+          "purchase-approvals/1/2.3/0"
+        ],
+        "missing_facts": [
+          "lower approval band",
+          "prohibited",
+          "7 years",
+          "end of the financial year"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "manager",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "Can I split an order to stay in a lower approval band? How long do I have to retain the competing quotes and receipts?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "purchase-approvals/1/1.2/1"
+          ],
+          "facts": [
+            "lower approval band",
+            "prohibited"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 2,
+            "keyword": 1,
+            "offline": 2,
+            "vector": 2
+          }
+        },
+        {
+          "any_of": [
+            "purchase-approvals/1/2.3/0"
+          ],
+          "facts": [
+            "7 years",
+            "end of the financial year"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 2,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.8020090460777283
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "purchase-approvals/1/1.1/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Purchase total: Up to USD 1,000 | Approver: Team lead | Evidence needed: Single quote [1]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.1/1"
+        ],
+        "missing_facts": [
+          "Up to USD 1,000",
+          "Team lead",
+          "Single quote"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "small-order",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.1/1"
+        ],
+        "missing_facts": [
+          "Up to USD 1,000",
+          "Team lead",
+          "Single quote"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "purchase-approvals/1/1.1/1"
+        ],
+        "missing_facts": [
+          "Up to USD 1,000",
+          "Team lead",
+          "Single quote"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "manager",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "The total order including tax and delivery is exactly USD 1,000. Who approves it and what evidence is needed?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "purchase-approvals/1/1.1/1"
+          ],
+          "facts": [
+            "Up to USD 1,000",
+            "Team lead",
+            "Single quote"
+          ],
+          "neighbor": {
+            "bounds": [
+              46.0,
+              352.0,
+              514.0,
+              384.0
+            ],
+            "content": "Purchase total: Over USD 1,000 to USD 5,000 | Approver: Department head | Evidence needed: Two quotes",
+            "dense_score": null,
+            "document": {
+              "code": "FIN-302",
+              "department": "finance",
+              "effective_from": "2025-07-01",
+              "family": "purchase-approvals",
+              "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+              "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+              "min_role": "manager",
+              "page_count": 2,
+              "source_type": "pdf",
+              "status": "active",
+              "title": "Purchase Approvals",
+              "version": 1
+            },
+            "fts_score": null,
+            "heading": "Approval matrix",
+            "kind": "table_row",
+            "ordinal": 2,
+            "page": 1,
+            "passage_id": "65e658ef-1c6c-56cc-adeb-81e0cd8eec04",
+            "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
+            "section_path": "1.1"
+          },
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 2,
+            "keyword": 1,
+            "offline": 2,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.7010768055915833
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": null,
+      "id": "small-order-restricted",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "The total order including tax and delivery is exactly USD 1,000. Who approves it and what evidence is needed?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        3.4649485314730555e-05
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "review-playbook/1/1.1/1",
+          "review-playbook/1/1.2/0"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Remove client names and personal health details from the evidence packet. [1] Record their sign-off in the Linden register before releasing the rating, and ensure the second reviewer belongs to another reporting line. [2]"
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [
+          "review-playbook/1/1.1/1",
+          "review-playbook/1/1.2/0"
+        ],
+        "missing_facts": [
+          "client names",
+          "personal health details",
+          "another reporting line",
+          "Linden register"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "review-signoff",
+      "keyword_complete": true,
+      "local": {
+        "cited": [],
+        "missing_evidence": [
+          "review-playbook/1/1.1/1",
+          "review-playbook/1/1.2/0"
+        ],
+        "missing_facts": [
+          "client names",
+          "personal health details",
+          "another reporting line",
+          "Linden register"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [
+          "review-playbook/1/1.1/1",
+          "review-playbook/1/1.2/0"
+        ],
+        "missing_facts": [
+          "client names",
+          "personal health details",
+          "another reporting line",
+          "Linden register"
+        ],
+        "outcome": "declined",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "manager",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What must I remove from the evidence packet? Where must I record sign-off and which reporting line should the second reviewer come from?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "review-playbook/1/1.1/1"
+          ],
+          "facts": [
+            "client names",
+            "personal health details"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 2,
+            "hybrid": 2,
+            "keyword": 4,
+            "offline": 2,
+            "vector": 1
+          }
+        },
+        {
+          "any_of": [
+            "review-playbook/1/1.2/0"
+          ],
+          "facts": [
+            "another reporting line",
+            "Linden register"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 2
+          }
+        }
+      ],
+      "scores": [
+        0.9760119318962097
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": null,
+      "id": "review-signoff-restricted",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What must I remove from the evidence packet? Where must I record sign-off and which reporting line should the second reviewer come from?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        7.658945833100006e-05
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "case-handling/1/1.1/3"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer [1]"
+      },
+      "extraction": {
+        "cited": [
+          "case-handling/1/1.1/3"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "lost-evidence",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "case-handling/1/1.1/3"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer [1]"
+      },
+      "offline": {
+        "cited": [
+          "case-handling/1/1.1/3"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Escalation category: Lost evidence | Deadline: 30 minutes | Destination: Duty officer [1]"
+      },
+      "persona": "hr_security",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What is the escalation deadline and destination for lost evidence?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "case-handling/1/1.1/3"
+          ],
+          "facts": [
+            "Lost evidence",
+            "30 minutes",
+            "Duty officer"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.9992289543151855
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": null,
+      "id": "lost-evidence-restricted",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "manager",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "What is the escalation deadline and destination for lost evidence?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        5.322332799551077e-05
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [
+          "case-handling/1/1.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "If the duty officer is named in the report, the sealed record is sent directly to the independent review lead. [1]"
+      },
+      "extraction": {
+        "cited": [
+          "case-handling/1/1.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "If the duty officer is named in the report, send the sealed record directly to the independent review lead. [1]"
+      },
+      "gate": "ready",
+      "generated": true,
+      "hybrid_complete": true,
+      "id": "officer-conflict",
+      "keyword_complete": true,
+      "local": {
+        "cited": [
+          "case-handling/1/1.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "If the duty officer is named in the report, send the sealed record directly to the independent review lead. [1]"
+      },
+      "offline": {
+        "cited": [
+          "case-handling/1/1.2/1"
+        ],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "If the duty officer is named in the report, send the sealed record directly to the independent review lead. [1]"
+      },
+      "persona": "hr_security",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "The duty officer is named in the report. Who receives the sealed record instead?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [
+        {
+          "any_of": [
+            "case-handling/1/1.2/1"
+          ],
+          "facts": [
+            "independent review lead"
+          ],
+          "neighbor": null,
+          "section_ranks": {
+            "fusion": 1,
+            "hybrid": 1,
+            "keyword": 1,
+            "offline": 1,
+            "vector": 1
+          }
+        }
+      ],
+      "scores": [
+        0.99898761510849
+      ]
+    },
+    {
+      "assisted": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "extraction": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "gate": "weak",
+      "generated": false,
+      "hybrid_complete": null,
+      "id": "officer-conflict-restricted",
+      "keyword_complete": null,
+      "local": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "offline": {
+        "cited": [],
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "refused",
+        "text": "I couldn't find sufficient evidence in the policies available to you."
+      },
+      "persona": "employee",
+      "request": {
+        "omit_earlier_evidence": false,
+        "question": "The duty officer is named in the report. Who receives the sealed record instead?",
+        "scope": {
+          "family": null,
+          "mode": "current"
+        }
+      },
+      "requires": [],
+      "scores": [
+        0.005585068836808205
+      ]
+    }
+  ],
+  "run_id": "0185e967e3b3d298a83c99f4dc03899d7c5b91d084cb316287df9d8fd759ddff",
+  "threshold": 0.05,
+  "usage": {
+    "duration_ms_median": 863.585,
+    "duration_ms_p95": 2024.01,
+    "first_ms_median": 653.5899999999999,
+    "prior_failures": 3,
+    "responses": 36,
+    "tokens": 40995
+  }
+}

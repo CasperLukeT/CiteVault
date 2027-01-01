@@ -1,7 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { readPosition } from "./report-navigation";
+import { followUpPath, readPosition, readers } from "./report-navigation";
 
 describe("report links", () => {
+  it("keeps the original and follow-up selections separate on return", () => {
+    const sample = readPosition(null, "#results/jury-duty");
+    for (const reader of readers) {
+      const position = { id: "laptop-lock", reader };
+      const link = "#results/" + followUpPath(position);
+      const follow = readPosition(sample, link);
+      expect(follow).toMatchObject({
+        section: "transfer",
+        followUp: position,
+        sample: "jury-duty",
+        href: link,
+      });
+      const other = readPosition(follow, "#results/phone-ticket");
+      expect(readPosition(other, "#results/transfer")).toMatchObject({
+        section: "transfer",
+        followUp: position,
+        sample: "phone-ticket",
+      });
+    }
+  });
+  it("rejects malformed or unknown reader paths", () => {
+    for (const path of [
+      "x/other",
+      "x/local/extra",
+      "x%2Fz",
+      "__proto__",
+      "../offline",
+    ]) {
+      expect(readPosition(null, "#results/transfer/" + path)?.section).toBe(
+        "cases",
+      );
+    }
+  });
   it("only opens a report route", () => {
     expect(readPosition(null, "#results-other")).toBeNull();
     expect(readPosition(null, "#results")).toEqual({

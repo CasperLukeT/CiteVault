@@ -77,6 +77,14 @@ Three examples explain the trade-offs.
 
 The cases are synthetic and small. Free-form accuracy, production risk and business impact require further testing. [Study protocol and limitations](data/eval/README.md)
 
+## Does it work on new questions?
+
+**A laptop locks after five minutes. Does a phone?** The local reader quoted the laptop rule for both devices. With Gemini, it cited the rule for the laptop and declined the phone question. [Inspect both decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock).
+
+On the same retrieved passages, complete answers rose from **14/32 to 30/32** and correct refusals from **9/12 to 12/12**. Full-text and hybrid search both found all the required passages. A relevance threshold still blocked two supported answers. [See the misses, timing and controls](data/eval/transfer/README.md).
+
+We [published the questions and scoring code](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer) before measurement. These cases cover new facts in the same fictional handbook. Keep them separate from the regression set above.
+
 ## How the answer is built
 
 [![A worker publishes the policy in PostgreSQL. FastAPI scopes both searches to one role and snapshot. CiteVault compares the two rows before linking back to the PDF.](docs/architecture.svg)](docs/architecture.md)
@@ -132,7 +140,7 @@ make setup db seed
 make contracts lint test
 pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
 make replay e2e e2e-api e2e-imports
-make evaluate
+make evaluate transfer transfer-db
 ```
 
 The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.

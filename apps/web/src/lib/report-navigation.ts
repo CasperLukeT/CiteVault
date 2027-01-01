@@ -5,8 +5,22 @@ export const reportSections = [
   ["methods", "All methods"],
   ["budget", "Candidate budget"],
   ["answers", "Answers"],
+  ["transfer", "New questions"],
 ] as const;
 export type Section = (typeof reportSections)[number][0];
+export const readers = ["assisted", "local", "offline", "extraction"] as const;
+export interface FollowUpPosition {
+  id: string;
+  reader: (typeof readers)[number];
+}
+
+export function followUpPath({ id, reader }: FollowUpPosition) {
+  return (
+    "transfer/" +
+    encodeURIComponent(id) +
+    (reader === "assisted" ? "" : "/" + reader)
+  );
+}
 
 export function validCaseId(id: string) {
   return (
@@ -20,6 +34,7 @@ export interface ReportPosition {
   href: string;
   section: Section;
   sample: string;
+  followUp?: FollowUpPosition;
 }
 
 export function readPosition(
@@ -32,11 +47,21 @@ export function readPosition(
     return previous.visible ? previous : { ...previous, visible: true };
 
   const part = hash.slice("#results/".length);
-  const section = reportSections.find(([key]) => key === part)?.[0];
+  const [name, id, label, ...rest] = part.split("/");
+  const reader = readers.find((item) => item === (label ?? "assisted"));
+  const link =
+    name === "transfer" && id && validCaseId(id) && reader && rest.length === 0
+      ? { id, reader }
+      : undefined;
+  const section = link
+    ? "transfer"
+    : reportSections.find(([key]) => key === part)?.[0];
+  const followUp = link ?? previous?.followUp;
   return {
     visible: true,
     href: hash,
     section: section ?? "cases",
+    ...(followUp && { followUp }),
     sample: section
       ? (previous?.sample ?? "lost-laptop")
       : part || "lost-laptop",
@@ -55,8 +80,17 @@ export function openReport(href: string) {
   syncPosition();
 }
 
-export function showSection(section: Section, sample: string) {
-  const part = section === "cases" ? sample : section;
+export function showSection(
+  section: Section,
+  sample: string,
+  followUp?: FollowUpPosition,
+) {
+  const part =
+    section === "cases"
+      ? sample
+      : section === "transfer" && followUp
+        ? followUpPath(followUp)
+        : section;
   window.history.replaceState(window.history.state, "", "#results/" + part);
   syncPosition();
 }

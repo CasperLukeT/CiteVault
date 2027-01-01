@@ -52,6 +52,7 @@ def inputs() -> dict[str, bytes]:
     for name in ("pdfjs/LICENSE.txt", "pdfjs/pdf.worker.min.mjs"):
         expected[name] = (WEB / "public" / name).read_bytes()
     expected["study.json"] = (ROOT / "data/eval/study.json").read_bytes()
+    expected["follow-up.json"] = (ROOT / "data/eval/transfer/reader.json").read_bytes()
     for asset in TOUR_ASSETS:
         expected["watch/" + asset] = (ROOT / "docs/walkthrough" / asset).read_bytes()
     return expected

@@ -41,6 +41,7 @@ jobs:
         run: |
           uv run --frozen --project apps/api python data/seed/build_seed_pdfs.py
           uv run --frozen --directory apps/api python -m citevault.evaluation.release
+          make transfer
           make contracts
           git diff --exit-code -- README.md data/seed data/eval apps/web/src/lib/generated
       - name: Check types, policies and evidence
@@ -48,7 +49,7 @@ jobs:
       - name: Export a clean replay without model credentials
         run: make seed replay
       - name: Compare retrieval against recorded inputs and expected evidence
-        run: make eval-smoke
+        run: make eval-smoke transfer-db
       - name: Follow both rows using the local MCP client
         run: uv run --frozen --directory apps/api python ../../scripts/mcp_walkthrough.py
       - name: Check desktop and mobile

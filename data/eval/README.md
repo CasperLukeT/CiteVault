@@ -2,7 +2,7 @@
 
 The retrieval study tests an evidence question. For each answerable query, do all labeled passages reach the final context within a budget of four distinct policy sections?
 
-The [follow-up protocol](transfer/README.md) specifies 44 new cases before measurement. Twelve pairs test whether the reader can answer one question and decline a similar request when the evidence is absent or inaccessible. The original scores below remain a separate regression study.
+The [follow-up](transfer/README.md) tests 44 new cases specified before measurement. Twelve pairs test whether the reader can answer one question and decline a similar request when the evidence is absent or inaccessible. The original scores below remain a separate regression study.
 
 ## Inputs
 

@@ -32,6 +32,8 @@ def test_every_guide_links_to_existing_files_and_sections() -> None:
 def test_published_case_links_exist_in_both_studies() -> None:
     data = json.loads((ROOT / "data/eval/study.json").read_bytes())
     common = {case["id"] for case in data["cases"]} & {answer["id"] for answer in data["answers"]}
+    follow = json.loads((ROOT / "data/eval/transfer/reader.json").read_bytes())
+    supported = {row["id"] for row in follow["rows"] if row["requires"]}
     routes = {
         link
         for guide in GUIDES
@@ -42,5 +44,17 @@ def test_published_case_links_exist_in_both_studies() -> None:
     assert {PAGE + "#" + section for section in sections} <= routes
     for route in routes:
         fragment = urlsplit(route).fragment
+        if fragment == "results/transfer":
+            continue
+        if fragment.startswith("results/transfer/"):
+            case, _, reader = fragment.removeprefix("results/transfer/").partition("/")
+            assert case in supported and reader in {
+                "",
+                "local",
+                "offline",
+                "extraction",
+                "assisted",
+            }, route
+            continue
         if fragment not in sections:
             assert fragment.startswith("results/") and fragment.partition("/")[2] in common, route

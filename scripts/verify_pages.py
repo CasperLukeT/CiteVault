@@ -43,6 +43,7 @@ def verify(commit: str, root: Path) -> None:
         f"demo/{e.document_id}.{e.source_type.suffix}": digest(source(e)) for e in editions()
     }
     originals["study.json"] = digest((root / "data/eval/study.json").read_bytes())
+    originals["follow-up.json"] = digest((root / "data/eval/transfer/reader.json").read_bytes())
     for asset in TOUR_ASSETS:
         originals["watch/" + asset] = digest((root / "docs/walkthrough" / asset).read_bytes())
     files = [

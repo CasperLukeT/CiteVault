@@ -1,4 +1,58 @@
-# Do the checks transfer to new questions?
+# When a citation answers the wrong question
+
+Company laptops lock after **five minutes**. The handbook says nothing about a phone timeout. The local reader quoted the laptop rule for both devices. With the same passages and Gemini, CiteVault answered the laptop question and declined the phone question.
+
+[Compare the decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock) · [Inspect a missed answer](https://casperluket.github.io/CiteVault/#results/transfer/office-overlap) · [Check the registration](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer)
+
+## First measurement
+
+Run [`0185e967e3b3`](results.json) · [Search orders](../../fixtures/transfer/search.json) · [Model outputs](../../fixtures/transfer/generations.json)
+
+| Reader | Complete | Correct refusals | Missing-rule pairs | Access pairs | All pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Offline | 14/32 | 9/12 | 4/8 | 2/4 | 6/12 |
+| First match | 14/32 | 9/12 | 4/8 | 2/4 | 6/12 |
+| Hybrid + local checks | 14/32 | 9/12 | 4/8 | 2/4 | 6/12 |
+| Hybrid + Gemini + checks | 30/32 | 12/12 | 8/8 | 4/4 | 12/12 |
+
+A pair earns one point only if the reader answers the supported question completely and declines its counterpart.
+
+| Search | All evidence | Recall@5 | MRR | nDCG@5 | Mean characters |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full text | 32/32 | 1.000 | 0.979 | 0.983 | 914 |
+| Vector | 32/32 | 1.000 | 1.000 | 1.000 | 925 |
+| Fusion | 32/32 | 1.000 | 1.000 | 1.000 | 949 |
+| Full text + reranker | 32/32 | 1.000 | 0.984 | 0.988 | 916 |
+| Fusion + reranker | 32/32 | 1.000 | 0.984 | 0.988 | 945 |
+
+Both changes below use the same answerable questions. Differences and 95% bootstrap intervals are in percentage points.
+
+| Comparison | Wins | Losses | Ties | Change | Interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Evidence with reranked fusion vs full text | 0 | 0 | 32 | +0.0 | +0.0 to +0.0 |
+| Complete answers with Gemini vs local checks on hybrid results | 16 | 0 | 16 | +50.0 | +31.2 to +68.8 |
+
+The 36 saved completions used 40,995 tokens. Median time to first text was 0.65 s. Generation took 0.86 s at p50 and 2.02 s at p95. These timings exclude incomplete requests, pacing, retrieval and playback.
+
+### What changed
+
+- **Generation made the difference here.** The three local controls produced identical final texts and citations in all 44 cases. The assisted path completed 16 more answers and corrected three unsupported answers. Besides the phone, the local reader confused an employee's notice period with an approval deadline and treated home renovation as moving house. All three misleading extracts cited real passages. The additional policy rules from the first study did not activate on these cases.
+- **More search machinery did not improve coverage.** With full sections, all five searches reached the ceiling. The zero-width interval reflects identical outcomes in this sample. It cannot establish equivalence elsewhere. For an [order of exactly USD 1,000](https://casperluket.github.io/CiteVault/#results/transfer/small-order), fusion ranked the approval *section* first. The reranker moved the introduction above it. Both methods favored the row for orders over USD 1,000. Including the adjacent row supplied the correct rule for an order exactly at the boundary. Open **Required evidence** to compare the rows.
+- **The same risk appears in leave allowances.** On the [six-year service question](https://casperluket.github.io/CiteVault/#results/transfer/long-service), the reranker preferred the row for two to under five years. Reading that row alone could suggest 23 days of leave. The answer cited the neighboring row granting 26 days at five years or more.
+- **Two answers stopped before generation.** The correct passage ranked first in each edition. For [meeting hours](https://casperluket.github.io/CiteVault/#results/transfer/office-overlap), the highest scores were 0.01008 and 0.00620. For an [overdue response](https://casperluket.github.io/CiteVault/#results/transfer/missed-target), the best score was 0.00036. All were below the 0.05 gate. On the unsupported phone question, the laptop passage scored 0.99923. A score measures relevance, not whether the policy actually covers the request.
+- **A pass is limited.** The assisted reader cited 36 passages across its 30 complete answers, with no citations outside the expected sets. A phrase match cannot establish every claim. No independent human adjudication or business impact measurement took place.
+
+### Cost and reproducibility
+
+The run used 40 new question embeddings in two batches. Of 44 searches, eight did not trigger generation. The 36 successful `gemini-3.5-flash-lite` completions required **41 generation attempts**. Three HTTP 503 responses are in the saved entries for `supplier-drive`, `moving-leave` and `urgent-release`. Two more stopped the capture after 15 completions, before `unused-expenses`. The interrupted process wrote no entry for those failures, so `usage.prior_failures` counts only the three attached to completed records. The run resumed from the first missing prompt. Token totals cover successful completions only.
+
+- `make transfer` replays the [original inputs](../../fixtures/transfer/) and checks every output against [results.json](results.json) without provider credentials, PostgreSQL or a model download.
+- `make transfer-db` uses the local model and isolated study database after `make setup db`. It reports differences in SQL ranks, contexts, required evidence, gates and prompts. It never replaces measured data or sends a prompt to a provider.
+- `uv run --frozen --directory apps/api python -m citevault.evaluation.transfer.scorecard` prints the tables. The [web data](reader.json) also includes source coordinates for the missed answers. CI checks the tables and the web data against this run.
+
+## Original protocol
+
+The [registration](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer) predates measurement. The protocol below is retained for comparison.
 
 A rental car limit is evidence for a rental car. Does it also establish a separate insurance limit? One decision is useful only if the reader can trust the system to decline the other.
 

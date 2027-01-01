@@ -192,7 +192,8 @@
   font-weight: 600;
   letter-spacing: -0.025em;
 }
-.sample-answer .study-ref {
+.sample-answer .study-ref,
+.follow-answer .study-ref {
   display: inline-block;
   background: #dcebe1;
   color: #164e3b;
@@ -279,21 +280,5 @@
   }
   .arm-score {
     grid-template-columns: 1fr 48px 58px;
-  }
-}
-@media (max-width: 500px) {
-  .study-zone .study-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 12px;
-  }
-  .study-zone .study-tabs button {
-    font-size: 13px;
-    padding: 10px 0;
-    min-height: 40px;
-  }
-  .study-zone .study-tabs button[aria-pressed="true"] {
-    background: #edf3ec;
-    border-radius: 5px 5px 0 0;
   }
 }

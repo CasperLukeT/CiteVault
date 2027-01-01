@@ -25,6 +25,12 @@ An [exact key](../../apps/api/src/citevault/rag/prompts.py) covers the original 
 
 [rewrite/](rewrite/) keeps the separate retry arm, including its own question vectors. The second answer key includes the revised search text. The initial query, role, scope and ordered sources are still required. See the [experiment protocol](../eval/README.md#answer-experiment).
 
+## New questions
+
+The [follow-up](../eval/transfer/README.md) keeps its inputs in [transfer/](transfer/). There are 40 distinct query vectors, 44 role-scoped searches and 36 completed answers. The word and vector lists in `search.json` are ordered by PostgreSQL. The two score maps cover the local reranker's input with and without vectors. Both use the same document index as the original reader.
+
+The default reader never loads these files. A repeat of a follow-up question through the local API still exercises the unrecorded path. Use `make transfer` for the separate experiment with exact inputs and `make transfer-db` to compare the saved orders to a fresh search without contacting Gemini.
+
 ## Private developer mode
 
 All commands in the main README work without a key. Keep the public demo free of provider credentials. Use only a local development environment, a fictional corpus, synthetic questions and a provider project whose terms and quotas you have reviewed. Check the [Gemini API terms](https://aistudio.google.com/docs/terms) for applicable restrictions, including regional rules for client applications. Free-tier input can be reviewed or used for product improvement. Keep sensitive data out.

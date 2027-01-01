@@ -19,11 +19,15 @@ interface Proof {
   open: (e: Evidence) => void;
 }
 
-function ResultText({
+export function ResultText({
   score,
   study,
   open,
-}: Proof & { score: Sample["answer"] }) {
+}: {
+  study: Pick<Study, "citations">;
+  open: Proof["open"];
+  score: Sample["answer"];
+}) {
   const success = score.outcome === "complete" || score.outcome === "refused";
   return (
     <>

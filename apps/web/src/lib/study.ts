@@ -133,6 +133,35 @@ export function methodKey(key: string, expand: boolean) {
   return expand ? key.replace(/_rank$/, "") + "_parent" : key;
 }
 
+export function checkCitations(
+  citations: Study["citations"],
+  scores: readonly Sample["answer"][],
+) {
+  for (const score of scores) {
+    const ids = new Set(
+      Array.from(score.text.matchAll(/\[(\d+)\]/g), (m) => Number(m[1])),
+    );
+    if (
+      ids.size !== score.cited.length ||
+      score.cited.some((key, i) => {
+        const source = citations[key];
+        return (
+          !ids.has(i + 1) ||
+          !source ||
+          key !==
+            [
+              source.document.family,
+              source.document.version,
+              source.section_path,
+              source.ordinal,
+            ].join("/")
+        );
+      })
+    )
+      throw new Error("Missing or mismatched answer citation.");
+  }
+}
+
 export function parseStudy(payload: unknown): Study {
   const data = study.parse(payload);
   const keys = new Set(data.cases.map((item) => item.id));
@@ -153,29 +182,7 @@ export function parseStudy(payload: unknown): Study {
     ]),
     ...data.summary.retry.trials.map((t) => t.result),
   ];
-  for (const score of scores) {
-    const ids = new Set(
-      Array.from(score.text.matchAll(/\[(\d+)\]/g), (m) => Number(m[1])),
-    );
-    if (
-      ids.size !== score.cited.length ||
-      score.cited.some((key, i) => {
-        const source = data.citations[key];
-        return (
-          !ids.has(i + 1) ||
-          !source ||
-          key !==
-            [
-              source.document.family,
-              source.document.version,
-              source.section_path,
-              source.ordinal,
-            ].join("/")
-        );
-      })
-    )
-      throw new Error("Missing or mismatched answer citation.");
-  }
+  checkCitations(data.citations, scores);
   const { summary, cases } = data;
   if (
     summary.total !== cases.length ||

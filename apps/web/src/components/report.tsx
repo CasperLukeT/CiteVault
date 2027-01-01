@@ -14,13 +14,11 @@ import {
   ChevronDown,
   Check,
   ChevronRight,
-  FileText,
-  Link2,
   Search,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { people, replay, type Evidence } from "@/lib/policy";
-import { focusTrigger } from "@/lib/dialog";
+import { people, type Evidence } from "@/lib/policy";
+import { CopyCaseLink, SourceProof } from "./report-proof";
 import {
   closeReport,
   reportSections,
@@ -39,6 +37,7 @@ import {
 import { Brand } from "./brand";
 import { Inspector } from "./inspector";
 import { AnswerStudy, SampleAnswer } from "./answer-study";
+import { FollowUpStudy } from "./follow-up";
 import "./report.css";
 
 const repo = "https://github.com/CasperLukeT/CiteVault";
@@ -65,10 +64,12 @@ function StudyLead({
   summary,
   explore,
   answers,
+  follow,
 }: {
   summary: Summary;
   explore: (id: string) => void;
   answers: () => void;
+  follow: () => void;
 }) {
   const keyword = summary.methods.fts;
   const full = summary.methods.fts_parent;
@@ -144,6 +145,9 @@ function StudyLead({
           {summary.generation.policy_evidence.totals.complete} on the same saved
           responses.
         </p>
+        <button className="follow-jump" onClick={follow}>
+          See how it handled 44 new cases <ArrowRight size={15} />
+        </button>
       </div>
     </section>
   );
@@ -224,107 +228,6 @@ function Outcome({
   );
 }
 
-function SourceProof({
-  evidence,
-  open,
-}: {
-  evidence: Evidence;
-  open: (e: Evidence) => void;
-}) {
-  const {
-    document: doc,
-    page,
-    heading,
-    section_path,
-    content,
-  } = evidence.source;
-  const suffix = doc.source_type === "pdf" ? ".pdf" : ".md";
-  const href =
-    repo +
-    "/blob/main/data/seed/docs/" +
-    doc.family +
-    "-v" +
-    doc.version +
-    suffix;
-  const inner = (
-    <>
-      <FileText size={17} />
-      <span>
-        <strong>
-          {doc.title} v{doc.version} · {heading}
-        </strong>
-        <span>
-          {doc.source_type === "pdf" ? "p. " + page + " · " : ""}§{" "}
-          {section_path} · {content}
-        </span>
-      </span>
-      <ArrowUpRight size={16} />
-    </>
-  );
-  return replay ? (
-    <button
-      className="proof"
-      aria-haspopup="dialog"
-      onClick={focusTrigger(() => open(evidence))}
-    >
-      {inner}
-    </button>
-  ) : (
-    <a className="proof" href={href} target="_blank" rel="noopener noreferrer">
-      {inner}
-    </a>
-  );
-}
-
-function CopyCaseLink({ id }: { id: string }) {
-  const [state, setState] = useState<"ready" | "copied" | "manual">("ready");
-  const input = useRef<HTMLInputElement>(null);
-  // The study is public. Do not copy any query string, persona or local server address.
-  const url =
-    "https://casperluket.github.io/CiteVault/#results/" +
-    encodeURIComponent(id);
-  useEffect(() => {
-    if (state === "manual") {
-      input.current?.focus();
-      input.current?.select();
-    }
-    if (state !== "copied") return;
-    const timer = window.setTimeout(() => setState("ready"), 2400);
-    return () => window.clearTimeout(timer);
-  }, [state]);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setState("copied");
-    } catch {
-      setState("manual");
-    }
-  }
-  return state === "manual" ? (
-    <label className="case-url">
-      Copy public link
-      <input
-        ref={input}
-        value={url}
-        readOnly
-        onFocus={(event) => event.target.select()}
-      />
-    </label>
-  ) : (
-    <button className="jump-outcome" onClick={copy} aria-live="polite">
-      {state === "copied" ? (
-        <>
-          <Check size={14} /> Link copied
-        </>
-      ) : (
-        <>
-          <Link2 size={14} /> Copy case link
-        </>
-      )}
-    </button>
-  );
-}
-
 function CaseDetail({
   study,
   item,
@@ -363,7 +266,7 @@ function CaseDetail({
         >
           Jump to the answer <ChevronDown size={14} />
         </button>
-        <CopyCaseLink id={item.id} />
+        <CopyCaseLink target={item.id} />
       </div>
       <div className="case-controls">
         <strong>First match by method</strong>
@@ -735,7 +638,7 @@ function Results({ study, position }: ReportProps & { study: Study }) {
     study.cases[0];
 
   function switchTab(next: Section, id = current?.id ?? "lost-laptop") {
-    showSection(next, id);
+    showSection(next, id, position.followUp);
     // In-report controls place the reader at the panel or the selected detail.
     visited.current = location.hash;
   }
@@ -744,7 +647,9 @@ function Results({ study, position }: ReportProps & { study: Study }) {
   }
   function showPanel(next: Section) {
     switchTab(next);
-    panel.current?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() =>
+      panel.current?.scrollIntoView({ block: "start" }),
+    );
   }
   function explore(id: string) {
     setGeneration((n) => n + 1);
@@ -774,16 +679,29 @@ function Results({ study, position }: ReportProps & { study: Study }) {
         summary={summary}
         explore={explore}
         answers={() => showPanel("answers")}
+        follow={() => showPanel("transfer")}
       />
       <div className="study-zone" ref={panel}>
         <nav className="study-tabs" aria-label="Report sections">
           {reportSections.map(([key, title]) => (
             <button
               key={key}
+              aria-label={title}
               aria-pressed={section === key}
               onClick={() => showPanel(key)}
             >
-              {title}
+              <span>{title}</span>
+              <span className="short-tab" aria-hidden="true">
+                {
+                  {
+                    cases: "Case",
+                    methods: "Methods",
+                    budget: "Budget",
+                    answers: "Answers",
+                    transfer: "New questions",
+                  }[key]
+                }
+              </span>
             </button>
           ))}
         </nav>
@@ -822,28 +740,45 @@ function Results({ study, position }: ReportProps & { study: Study }) {
         <div hidden={section !== "answers"}>
           <AnswerStudy summary={summary} explore={explore} />
         </div>
+        {section === "transfer" && (
+          <div className="follow-panel">
+            <FollowUpStudy
+              position={position.followUp}
+              select={(target) => {
+                showSection("transfer", sample, target);
+                visited.current = location.hash;
+              }}
+              open={(match) => {
+                setProof(match);
+                viewer.current?.showModal();
+              }}
+            />
+          </div>
+        )}
       </div>
-      <footer className="study-notes">
-        <div>
-          <h2>Scope & limits</h2>
-          <p>
-            {summary.families} fictional policies · {summary.editions} editions
-            · {summary.passages} passages. All examples here are public,
-            including tests for restricted roles. We observed{" "}
-            {summary.forbidden_seen} unauthorized retrievals in{" "}
-            {summary.access_cases} access scenarios. These checks cover
-            retrieval only.
-          </p>
-        </div>
-        <div>
-          <a href={code + "/README.md"}>
-            <BookOpen size={16} /> Study protocol <ArrowUpRight size={14} />
-          </a>
-          <a href={code + "/retrieval_report.json"}>
-            Raw results <ArrowUpRight size={14} />
-          </a>
-        </div>
-      </footer>
+      {section !== "transfer" && (
+        <footer className="study-notes">
+          <div>
+            <h2>Scope & limits</h2>
+            <p>
+              {summary.families} fictional policies · {summary.editions}{" "}
+              editions · {summary.passages} passages. All examples here are
+              public, including tests for restricted roles. We observed{" "}
+              {summary.forbidden_seen} unauthorized retrievals in{" "}
+              {summary.access_cases} access scenarios. These checks cover
+              retrieval only.
+            </p>
+          </div>
+          <div>
+            <a href={code + "/README.md"}>
+              <BookOpen size={16} /> Study protocol <ArrowUpRight size={14} />
+            </a>
+            <a href={code + "/retrieval_report.json"}>
+              Raw results <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </footer>
+      )}
       <dialog
         ref={viewer}
         className="source-modal"
