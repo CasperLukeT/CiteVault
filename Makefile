@@ -75,12 +75,18 @@ mcp:
 mcp-example: models study
 	$(API) python ../../scripts/mcp_walkthrough.py
 
-.PHONY: traces verify-public
+.PHONY: traces verify-public transfer-plan transfer
 traces:
 	$(API) python -m citevault.traces
 
 verify-public:
 	$(API) python ../../scripts/verify_pages.py
+
+transfer-plan:
+	$(API) python -m citevault.evaluation.transfer --plan
+
+transfer:
+	$(API) python -m citevault.evaluation.transfer
 
 demo: setup db replay
 	$(API) python ../../scripts/preview.py

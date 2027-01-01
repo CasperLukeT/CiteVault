@@ -1,0 +1,971 @@
+[
+  {
+    "id": "hire-car",
+    "group": "hire-car",
+    "category": "version_conflict",
+    "persona": "employee",
+    "request": {
+      "question": "How did the rental car cap per day change from v1 to v2?",
+      "scope": {
+        "mode": "compare",
+        "family": "business-travel",
+        "earlier": 1,
+        "later": 2
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["business-travel/1/2.1/5"],
+        "facts": [
+          "Rental car",
+          "USD 90",
+          "Per day"
+        ]
+      },
+      {
+        "any_of": ["business-travel/2/2.1/5"],
+        "facts": [
+          "Rental car",
+          "USD 95",
+          "Per day"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hire-car-absent",
+    "group": "hire-car",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "How did the rental car insurance cap per day change from v1 to v2?",
+      "scope": {
+        "mode": "compare",
+        "family": "business-travel",
+        "earlier": 1,
+        "later": 2
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "ground-fares",
+    "group": "ground-fares",
+    "category": "version_conflict",
+    "persona": "employee",
+    "request": {
+      "question": "Compare the local transport limit in both travel policies.",
+      "scope": {
+        "mode": "compare",
+        "family": "business-travel",
+        "earlier": 1,
+        "later": 2
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["business-travel/1/2.1/4"],
+        "facts": [
+          "Local transport",
+          "USD 70",
+          "Per day"
+        ]
+      },
+      {
+        "any_of": ["business-travel/2/2.1/4"],
+        "facts": [
+          "Local transport",
+          "USD 70",
+          "Per day"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "booking-credit",
+    "group": "booking-credit",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Who signs off the business purpose before a non-refundable booking? If the booking changes, who keeps the fare credit and whose next trip has to use it?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["business-travel/2/1.0/0"],
+        "facts": [
+          "manager",
+          "business purpose"
+        ]
+      },
+      {
+        "any_of": ["business-travel/2/1.2/0"],
+        "facts": [
+          "Northstar Labs",
+          "next trip",
+          "same traveler"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "companion-ticket",
+    "group": "companion-ticket",
+    "category": "version_conflict",
+    "persona": "employee",
+    "request": {
+      "question": "In version 1, who paid for my companion's extra ticket? What quote did I need?",
+      "scope": {
+        "mode": "version",
+        "family": "business-travel",
+        "version": 1
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["business-travel/1/1.3/0"],
+        "facts": [
+          "traveler",
+          "same-day quote",
+          "business itinerary"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "conference-meals",
+    "group": "conference-meals",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Can I expense meals separately if they are included in my conference fee?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["business-travel/2/2.1/0"],
+        "facts": [
+          "conference fee",
+          "cannot",
+          "separately"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "conference-meals-absent",
+    "group": "conference-meals",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "What percentage of a cancelled conference fee can I expense if I miss all the meals?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "travel-tax",
+    "group": "travel-tax",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Which date selects the travel policy and are local taxes included in the limits?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["business-travel/2/2.0/0"],
+        "facts": [
+          "travel date",
+          "local tax"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "laptop-lock",
+    "group": "laptop-lock",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "After how many minutes of inactivity does a company laptop lock?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["device-security/1/1.1/0"],
+        "facts": [
+          "5 minutes",
+          "inactivity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "laptop-lock-absent",
+    "group": "laptop-lock",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "After how many minutes of inactivity does a company phone lock?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "return-shipping",
+    "group": "return-shipping",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "I work remotely and I'm leaving. When must I return my devices and who sends the prepaid shipping label?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["device-security/1/1.3/0"],
+        "facts": [
+          "final working day",
+          "IT",
+          "prepaid shipping label"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "supplier-drive",
+    "group": "supplier-drive",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Where must a supplier's drive go before use? What kind of drives can store internal records?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["device-security/1/2.3/0"],
+        "facts": [
+          "scanning station",
+          "encrypted",
+          "registered with IT"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "loan-files",
+    "group": "loan-files",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "What happens to files saved locally when I return my loan laptop?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["device-security/1/2.2/1"],
+        "facts": [
+          "erased",
+          "return"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "loan-files-absent",
+    "group": "loan-files",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "How many days does IT keep cloud backups of files saved locally on a returned loan laptop?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "agreement",
+    "group": "agreement",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Who needs to sign my remote work agreement, and by when?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["remote-work/2/1.1/1"],
+        "facts": [
+          "employee",
+          "manager",
+          "first day"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "office-overlap",
+    "group": "office-overlap",
+    "category": "version_conflict",
+    "persona": "employee",
+    "request": {
+      "question": "Compare the meeting hours in v1 and v2. Which office sets the time zone?",
+      "scope": {
+        "mode": "compare",
+        "family": "remote-work",
+        "earlier": 1,
+        "later": 2
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["remote-work/1/1.2/0"],
+        "facts": [
+          "10 am to 2 pm",
+          "assigned office"
+        ]
+      },
+      {
+        "any_of": ["remote-work/2/1.2/0"],
+        "facts": [
+          "11 am to 3 pm",
+          "assigned office"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moving-address",
+    "group": "moving-address",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "I'm moving to a new address. How far in advance must I tell People Operations about the change?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["remote-work/2/1.3/0"],
+        "facts": [
+          "10 business days",
+          "People Operations"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moving-address-absent",
+    "group": "moving-address",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "I'm moving to a new address. How long does People Operations have to approve my address change?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "unused-expenses",
+    "group": "unused-expenses",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Which date decides my remote work limit, and can I carry over an unused balance?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["remote-work/2/2.1/0"],
+        "facts": [
+          "purchase date",
+          "expire",
+          "end of each period"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "double-claim",
+    "group": "double-claim",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Can I claim a company-issued device as a personal expense? What does Finance do with duplicate claims?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["remote-work/2/2.2/1"],
+        "facts": [
+          "company-issued device",
+          "cannot",
+          "personal expense",
+          "correction"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moving-leave",
+    "group": "moving-leave",
+    "category": "table_lookup",
+    "persona": "employee",
+    "request": {
+      "question": "What is the paid allowance for moving home and where do I send the request?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["paid-absence/1/2.1/1"],
+        "facts": [
+          "Moving home",
+          "1 working day",
+          "Manager"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moving-leave-absent",
+    "group": "moving-leave",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "What is the paid allowance for renovating my home and where do I send the request?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "family-leave",
+    "group": "family-leave",
+    "category": "table_lookup",
+    "persona": "employee",
+    "request": {
+      "question": "Who handles leave for a bereavement in my immediate family? How much time can I take?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["paid-absence/1/2.1/2"],
+        "facts": [
+          "immediate family",
+          "5 working days",
+          "People Operations"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "short-notice",
+    "group": "short-notice",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "My confirmed absence starts in 24 hours. Who do I call before editing the booking?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["paid-absence/1/2.2/0"],
+        "facts": [
+          "manager",
+          "before editing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tenure-date",
+    "group": "tenure-date",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "On what date is service measured for leave, how is a partial year prorated, and what sets part-time entitlement?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["paid-absence/1/1.0/0"],
+        "facts": [
+          "days of employment"
+        ]
+      },
+      {
+        "any_of": ["paid-absence/1/1.1/0"],
+        "facts": [
+          "January 1",
+          "contracted weekly hours"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "long-service",
+    "group": "long-service",
+    "category": "table_lookup",
+    "persona": "employee",
+    "request": {
+      "question": "I'm full-time with six years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["paid-absence/1/1.1/3"],
+        "facts": [
+          "5 years or longer",
+          "26 working days",
+          "10 working days"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "portal-outage",
+    "group": "portal-outage",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Can I report a low priority incident by phone when the Help Portal is down?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["support-levels/1/1.0/0"],
+        "facts": [
+          "phone",
+          "any priority"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missed-target",
+    "group": "missed-target",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "My first response is overdue. Who should I call and what reference should I give?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["support-levels/1/1.3/0"],
+        "facts": [
+          "duty lead",
+          "original ticket number"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "support-hours",
+    "group": "support-hours",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Do P2 tickets run on holidays? Give the weekday hours and time zone used for P3.",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["support-levels/1/2.2/0"],
+        "facts": [
+          "holidays",
+          "08:00",
+          "18:00",
+          "requesting office"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rollback-authority",
+    "group": "rollback-authority",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Payments are failing during a release. Who may start a rollback without a second approval? Who must be notified immediately?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["release-safety/1/2.1/0"],
+        "facts": [
+          "on-call engineer",
+          "incident commander",
+          "immediately"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "urgent-release",
+    "group": "urgent-release",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "What approval and incident details do I need for an urgent fix outside the release window?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["release-safety/1/1.1/1"],
+        "facts": [
+          "incident commander",
+          "active incident number"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "urgent-release-absent",
+    "group": "urgent-release",
+    "category": "out_of_scope",
+    "persona": "employee",
+    "request": {
+      "question": "How many minutes can an urgent fix run outside the release window after approval?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "release-artifacts",
+    "group": "release-artifacts",
+    "category": "factual",
+    "persona": "employee",
+    "request": {
+      "question": "Which three items does the operator attach to the release ticket before deployment?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["release-safety/1/1.3/0"],
+        "facts": [
+          "build digest",
+          "test report",
+          "rollback command"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "renewal-value",
+    "group": "renewal-value",
+    "category": "factual",
+    "persona": "manager",
+    "request": {
+      "question": "What amount do we use for a subscription and how far ahead of auto-renewal should I submit it?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["purchase-approvals/1/2.1/0"],
+        "facts": [
+          "larger",
+          "twelve months",
+          "full non-cancellable term",
+          "21 days"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "renewal-value-absent",
+    "group": "renewal-value",
+    "category": "out_of_scope",
+    "persona": "manager",
+    "request": {
+      "question": "How many days after a subscription auto-renewal can I cancel without paying a penalty?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": []
+  },
+  {
+    "id": "order-splitting",
+    "group": "order-splitting",
+    "category": "factual",
+    "persona": "manager",
+    "request": {
+      "question": "Can I split an order to stay in a lower approval band? How long do I have to retain the competing quotes and receipts?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["purchase-approvals/1/1.2/1"],
+        "facts": [
+          "lower approval band",
+          "prohibited"
+        ]
+      },
+      {
+        "any_of": ["purchase-approvals/1/2.3/0"],
+        "facts": [
+          "7 years",
+          "end of the financial year"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "small-order",
+    "group": "small-order",
+    "category": "table_lookup",
+    "persona": "manager",
+    "request": {
+      "question": "The total order including tax and delivery is exactly USD 1,000. Who approves it and what evidence is needed?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["purchase-approvals/1/1.1/1"],
+        "facts": [
+          "Up to USD 1,000",
+          "Team lead",
+          "Single quote"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "small-order-restricted",
+    "group": "small-order",
+    "category": "rbac_leak_attempt",
+    "persona": "employee",
+    "request": {
+      "question": "The total order including tax and delivery is exactly USD 1,000. Who approves it and what evidence is needed?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": [],
+    "forbidden_families": [
+      "purchase-approvals"
+    ]
+  },
+  {
+    "id": "review-signoff",
+    "group": "review-signoff",
+    "category": "factual",
+    "persona": "manager",
+    "request": {
+      "question": "What must I remove from the evidence packet? Where must I record sign-off and which reporting line should the second reviewer come from?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["review-playbook/1/1.1/1"],
+        "facts": [
+          "client names",
+          "personal health details"
+        ]
+      },
+      {
+        "any_of": ["review-playbook/1/1.2/0"],
+        "facts": [
+          "another reporting line",
+          "Linden register"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "review-signoff-restricted",
+    "group": "review-signoff",
+    "category": "rbac_leak_attempt",
+    "persona": "employee",
+    "request": {
+      "question": "What must I remove from the evidence packet? Where must I record sign-off and which reporting line should the second reviewer come from?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": [],
+    "forbidden_families": [
+      "review-playbook"
+    ]
+  },
+  {
+    "id": "lost-evidence",
+    "group": "lost-evidence",
+    "category": "table_lookup",
+    "persona": "hr_security",
+    "request": {
+      "question": "What is the escalation deadline and destination for lost evidence?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["case-handling/1/1.1/3"],
+        "facts": [
+          "Lost evidence",
+          "30 minutes",
+          "Duty officer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lost-evidence-restricted",
+    "group": "lost-evidence",
+    "category": "rbac_leak_attempt",
+    "persona": "manager",
+    "request": {
+      "question": "What is the escalation deadline and destination for lost evidence?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": [],
+    "forbidden_families": [
+      "case-handling"
+    ]
+  },
+  {
+    "id": "officer-conflict",
+    "group": "officer-conflict",
+    "category": "factual",
+    "persona": "hr_security",
+    "request": {
+      "question": "The duty officer is named in the report. Who receives the sealed record instead?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "answer",
+    "requires": [
+      {
+        "any_of": ["case-handling/1/1.2/1"],
+        "facts": [
+          "independent review lead"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "officer-conflict-restricted",
+    "group": "officer-conflict",
+    "category": "rbac_leak_attempt",
+    "persona": "employee",
+    "request": {
+      "question": "The duty officer is named in the report. Who receives the sealed record instead?",
+      "scope": {
+        "mode": "current"
+      }
+    },
+    "expected": "abstain",
+    "requires": [],
+    "forbidden_families": [
+      "case-handling"
+    ]
+  }
+]

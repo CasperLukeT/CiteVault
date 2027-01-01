@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 from citevault.core.config import ROOT
 
-GUIDES = [ROOT / "README.md", *ROOT.glob("docs/*.md"), *ROOT.glob("data/*/README.md")]
+GUIDES = [ROOT / "README.md", *ROOT.glob("docs/*.md"), *ROOT.glob("data/**/README.md")]
 PAGE = "https://casperluket.github.io/CiteVault/"
 
 
