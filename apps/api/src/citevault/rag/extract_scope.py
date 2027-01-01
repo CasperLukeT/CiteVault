@@ -121,6 +121,12 @@ _ITEM = re.compile(
     re.I,
 )
 _WHEN = re.compile(r"^when\b", re.I)
+_WHEN_CUE = re.compile(
+    r"\b(?:before|after|once|until|upon|during|"
+    r"(?:(?:by|on|no later than)\s+(?:(?:this|next)\s+)?|(?:each|every|next|this)\s+)"
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b",
+    re.I,
+)
 
 
 def _item_for_pronoun(previous: str, sentence: str) -> set[str]:
@@ -143,9 +149,7 @@ def _check(clause: str, heading: set[str], body: str) -> list[str]:
     windows = []
     sentences = re.split(r"(?<=[?!.])\s+", body)
     for i, sentence in enumerate(sentences):
-        if not _TIME.search(sentence) and not (
-            when and re.search(r"\b(?:before|after|once|until|upon|during)\b", sentence, re.I)
-        ):
+        if not _TIME.search(sentence) and not (when and _WHEN_CUE.search(sentence)):
             continue
         if _ADVANCE.search(clause) and not re.search(
             r"\b(?:before|ahead|advance|prior)\b", sentence, re.I
