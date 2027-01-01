@@ -2,11 +2,23 @@
 
 import re
 from collections.abc import Iterable
+from datetime import date
 
 from citevault.domain.policy import DocumentStatus
 from citevault.domain.search import Compare, Current, Document, Question, Specific
 
 EDITION = re.compile(r"\b(?:v|version|edition)\s*(\d+)\b", re.I)
+_MONTH = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?"
+    r"|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?"
+)
+_CALENDAR = re.compile(
+    r"\b(?:[0-9]{4}[-/.][0-9]{1,2}[-/.][0-9]{1,2}|[0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4}"
+    rf"|{_MONTH}\s+[0-9]{{1,2}}(?:st|nd|rd|th)?,?\s+[0-9]{{4}}"
+    rf"|[0-9]{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH},?\s+[0-9]{{4}}"
+    rf"|(?:as of|in|during|before|after|since|from|until|on)\s+(?:{_MONTH}\s+)?(?:19|20|21)[0-9]{{2}})\b",
+    re.I,
+)
 # Restrict relative words to policy subjects. A previous receipt or a change
 # window is not a request for an older edition or a version comparison.
 _SUBJECT = (
@@ -34,6 +46,22 @@ _CHANGE = re.compile(
 )
 
 
+def edition_on(
+    documents: Iterable[Document], family: str, day: date, *, today: date
+) -> Document | None:
+    """Resolve visible history by effective day, breaking same-day ties by version."""
+    if day > today:
+        return None
+    eligible = (
+        doc
+        for doc in documents
+        if doc.family == family
+        and doc.status in (DocumentStatus.ACTIVE, DocumentStatus.SUPERSEDED)
+        and doc.effective_from <= day
+    )
+    return max(eligible, key=lambda doc: (doc.effective_from, doc.version), default=None)
+
+
 def needs_status(request: Question) -> bool:
     return not isinstance(request.scope, Current) and bool(
         _HISTORY.search(request.question) or _PRESENT.search(request.question)
@@ -43,6 +71,11 @@ def needs_status(request: Question) -> bool:
 def scope_conflict(request: Question, documents: Iterable[Document] = ()) -> str | None:
     """Check the wording first, then the state of the explicitly chosen editions when available."""
     text = request.question
+    if _CALENDAR.search(text):
+        return (
+            "Choose a policy and day in Search by date, then ask about the rule without the date. "
+            "A date in the question can refer to a purchase, a deadline or an edition."
+        )
     editions = {int(value) for value in EDITION.findall(text)}
     if not editions.issubset(request.versions):
         return "The question mentions an edition outside the selected scope. Choose the edition or comparison first."

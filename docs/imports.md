@@ -14,7 +14,8 @@ From the cloned repository, run [`make up`](../README.md#run-locally). This star
 2. Select the file. Set the title to **Equipment returns**, code to **IT-861**, department to **IT**, audience to **Managers and HR**, and effective date to March 1, 2026. Select **Submit for import**.
 3. When the job shows **Published**, open the file and confirm the Friday deadline. In the file on disk change Friday to Monday.
 4. Choose **New version** for Equipment returns. The audience is inherited. Select the edited file, set April 1, 2026 and submit. The earlier edition should read **Superseded**.
-5. Switch to **Manager**, select **Equipment returns · v2 (current)** and ask “When should I return borrowed monitors?” Check the Monday highlight. Switch to **Employee** and check the library and scope selector.
+5. Switch to **Manager**, select **Equipment returns · v2 (current)** and ask “When should I return borrowed monitors?” Check the Monday highlight.
+6. Choose **By date**, select **IT-861** and check March 31, 2026. Ask the same question about v1. The deadline was Friday. Switch to **Employee** and check that this policy is absent from the library, edition picker and date search.
 
 ```markdown
 # Equipment returns

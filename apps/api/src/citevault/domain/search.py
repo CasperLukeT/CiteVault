@@ -1,9 +1,10 @@
+import re
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from citevault.domain.evidence import Bounds, PassageKind
 from citevault.domain.policy import Department, DocumentStatus, Persona, SourceType
@@ -55,6 +56,17 @@ class Specific(Contract):
     mode: Literal["version"] = "version"
     family: FamilyKey
     version: Version
+    effective_on: date | None = Field(default=None, exclude_if=lambda day: day is None)
+
+    @field_validator("effective_on", mode="before")
+    @classmethod
+    def calendar_day(cls, value: object) -> object:
+        # A timestamp cannot pick the reader's intended business day unambiguously.
+        if value is None or type(value) is date:
+            return value
+        if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            return value
+        raise ValueError("Use a calendar date in YYYY-MM-DD format")
 
 
 class Compare(Contract):

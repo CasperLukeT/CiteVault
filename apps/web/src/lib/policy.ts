@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { editionOn, historyFor } from "./policy-date";
 import { verifyFigures } from "./figures";
 import { validateRule } from "./policy-rules";
 import {
@@ -223,7 +224,12 @@ function scopeKey(payload: RequestPayload): string {
     case "compare":
       return [scope.mode, scope.family, scope.earlier, scope.later].join("/");
     case "version":
-      return [scope.mode, scope.family, scope.version].join("/");
+      return [
+        scope.mode,
+        scope.family,
+        scope.version,
+        scope.effective_on ?? "",
+      ].join("/");
     default:
       return "current/" + (scope?.family ?? "");
   }
@@ -245,6 +251,17 @@ function validateTrace(
   )
     throw new Error("Unexpected search scope.");
   const documents = new Map(library.documents.map((doc) => [doc.id, doc]));
+  if (
+    scope?.mode === "version" &&
+    scope.effective_on &&
+    trace.ranking.some((r) => r.passages.length)
+  ) {
+    const period = editionOn(
+      historyFor(library.documents, scope.family),
+      scope.effective_on,
+    );
+    if (period?.doc.version !== scope.version) throw new LibraryChanged();
+  }
   const context = new Map<string, Evidence["source"]>();
   for (const [index, branch] of trace.ranking.entries()) {
     const omitted = index === 0 && request.omit_earlier_evidence;

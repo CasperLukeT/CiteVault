@@ -22,7 +22,7 @@ const gates = {
   blocked:
     "The question included an instruction that could interfere with checking policy evidence.",
   conflict:
-    "The selected editions do not match the question. No answer was generated.",
+    "Check the selected editions and any dates in the question. No answer was generated.",
   too_long: "The evidence exceeded the input budget.",
 };
 

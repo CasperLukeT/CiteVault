@@ -18,6 +18,26 @@ If a document stays in the queue, check the worker status. Its heartbeat expires
 
 The [configuration check](../scripts/check_stack.py) inspects the resolved settings without printing credentials. Avoid sharing raw Compose configuration, container inspection output or `.env` in issue reports.
 
+## Check a policy on a specific day
+
+In the local workspace, choose **By date** below the answer, select **HR-104** and enter December 31, 2025. Choose **Use v1 for search**. The next question stays on that edition and day until you change the scope or clear the date. External processing is off when you change the selection.
+
+For an API check, use a local demo session. Read `GET /api/v1/documents?include_superseded=true` for the available editions. Send the following body to `POST /api/v1/query` or `POST /api/v1/query/stream`.
+
+```json
+{
+  "question": "What was my monthly remote-work allowance?",
+  "scope": {
+    "mode": "version",
+    "family": "remote-work",
+    "version": 1,
+    "effective_on": "2025-12-31"
+  }
+}
+```
+
+Expect USD 500 per month, page 2. Change only the day to `2026-01-01`. The response abstains with no citations, and the stream reports `conflict`. Change the version to 2 as well and the result becomes USD 300. Omitting `effective_on` requests an edition by number alone. Use a calendar date, without a time or offset.
+
 ## Investigate a search
 
 In a [local workspace](../README.md), open **Retrieval X-Ray** after a query and copy the trace ID at the bottom. The JSON and stream endpoints also return `X-CiteVault-Trace-Id`. Static replays carry no operational ID.

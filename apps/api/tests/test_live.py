@@ -1,21 +1,19 @@
 """Exercise the external-processing boundary without making requests to the model provider."""
 
 import json
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
+from fake_model import CURRENT, FakeModel
 from httpx import ASGITransport, AsyncClient
 from isolated import ImportDatabase
 
 from citevault.adapters.db.diagnostics import summary
-from citevault.adapters.llm.gemini import ProviderUnavailable
 from citevault.application.query import local_models
 from citevault.core.config import AppSettings, GeminiSettings
-from citevault.domain.embedding import EmbeddingInput, Vector
-from citevault.domain.generation import Delta, Prompt, Usage
 from citevault.domain.search import Question
 from citevault.export import scenarios
 from citevault.main import create_app
@@ -24,50 +22,6 @@ from citevault.seed import seed
 
 CONSENT = {"X-CiteVault-External-Processing": "allow"}
 LIVE = "query/stream?live=true"
-CURRENT = next(s.request for s in scenarios() if s.slug == "current")
-
-
-class FakeModel:
-    def __init__(self) -> None:
-        self.inputs: list[EmbeddingInput] = []
-        self.prompts: list[Prompt] = []
-        self.status: int | None = None
-        self.rewrite = CURRENT.question
-
-    async def embed(self, batch: Sequence[EmbeddingInput]) -> list[Vector]:
-        self.inputs.extend(batch)
-        if self.status:
-            raise ProviderUnavailable(self.status)
-        return await local_models().fixtures.embed(batch)
-
-    async def generate(self, prompt: Prompt) -> AsyncIterator[Delta]:
-        self.prompts.append(prompt)
-        payload = json.loads(prompt.payload)
-        if "sources" not in payload:
-            data = json.dumps({"question": self.rewrite})
-        else:
-            source = next(s for s in payload["sources"] if "Maximum: USD 300" in s["text"])
-            data = json.dumps(
-                {
-                    "decision": "answer",
-                    "claims": [
-                        {
-                            "quote": source["text"],
-                            "statement": source["text"],
-                            "source": source["id"],
-                        }
-                    ],
-                }
-            )
-        yield Delta("", ready=True)
-        for i in range(0, len(data), 17):
-            yield Delta(data[i : i + 17])
-        yield Delta(
-            "",
-            model_version=prompt.model,
-            usage=Usage(total_tokens=30, input_tokens=20, output_tokens=10),
-            stop="STOP",
-        )
 
 
 @pytest.fixture
@@ -291,6 +245,43 @@ def test_rewrite_cannot_change_edition_numbers_or_inject_instructions(new: str) 
         }
     )
     assert revised(original, json.dumps({"question": new})) is None
+
+
+@pytest.mark.integration
+async def test_date_conflicts_use_neither_an_embedding_nor_a_live_credit(
+    web: tuple[AsyncClient, FakeModel],
+) -> None:
+    client, model = web
+    valid = {"mode": "version", "family": "remote-work", "version": 2, "effective_on": "2026-01-01"}
+    conflicts: list[dict[str, str | int]] = [
+        {"version": 1},
+        {"effective_on": "2025-12-31"},
+        {"effective_on": "9999-12-31"},
+        {"family": "case-handling", "version": 1},
+        {"family": "not-listed", "version": 1},
+    ]
+    for bad in conflicts:
+        body = {
+            "scope": {**valid, **bad},
+            "question": "What was the monthly remote-work allowance?",
+        }
+        local = await client.post("query", json=body)
+        stream = await client.post(LIVE, json=body, headers=CONSENT)
+        assert local.status_code == stream.status_code == 200
+        trace, review, done = [
+            json.loads(line[6:]) for line in stream.text.splitlines() if line.startswith("data: ")
+        ]
+        assert not trace["trace"]["ranking"][0]["passages"] and done["type"] == "done"
+        assert review["review"]["gate"] == "conflict" and review["result"] == local.json()
+        assert not review["result"]["evidence"]
+    assert not model.inputs and not model.prompts
+    for _ in range(2):
+        response = await client.post(
+            LIVE, json={"scope": valid, "question": CURRENT.question}, headers=CONSENT
+        )
+        assert response.is_success and '"type":"verification"' in response.text
+        assert json.loads(model.prompts[-1].payload)["scope"] == valid
+    assert len(model.inputs) == len(model.prompts) == 2
 
 
 @pytest.mark.integration

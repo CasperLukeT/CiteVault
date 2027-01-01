@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
+  CalendarDays,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -15,9 +16,12 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { focusTrigger } from "@/lib/dialog";
 import { MarkdownSource } from "./markdown-source";
+import { PolicyCalendar } from "./policy-calendar";
 import { TableRow } from "./table-row";
 import {
+  displayDate,
   effectiveDate,
   fileUrl,
   type Evidence,
@@ -35,6 +39,7 @@ const PdfPage = dynamic(() => import("./pdf-page"), {
 
 export interface Selection {
   doc: Policy;
+  effectiveOn?: string;
   match?: Pick<Evidence, "source" | "excerpt"> & {
     purpose?:
       | "Related passage"
@@ -112,6 +117,7 @@ export function Inspector({
   onExpand,
   history,
 }: Props) {
+  const [byDate, setByDate] = useState(false);
   if (!selection) {
     return (
       <section className="inspector empty">
@@ -121,7 +127,7 @@ export function Inspector({
       </section>
     );
   }
-  const { doc, match } = selection;
+  const { doc, match, effectiveOn } = selection;
   const original =
     doc.source_type === "markdown"
       ? "Open original Markdown"
@@ -155,9 +161,27 @@ export function Inspector({
           </h2>
           <div>
             {doc.code} <span>·</span>{" "}
-            <time dateTime={doc.effective_from}>
-              Effective {effectiveDate(doc)}
-            </time>
+            {history ? (
+              <button
+                className="source-calendar"
+                type="button"
+                onClick={focusTrigger(() => setByDate(true))}
+                aria-haspopup="dialog"
+                title="Find the edition for another day"
+              >
+                <CalendarDays size={13} aria-hidden />
+                <time dateTime={effectiveOn ?? doc.effective_from}>
+                  {effectiveOn
+                    ? "In force " + displayDate(effectiveOn)
+                    : "Effective " + effectiveDate(doc)}
+                </time>
+                <span className="sr-only"> · Find another day</span>
+              </button>
+            ) : (
+              <time dateTime={doc.effective_from}>
+                Effective {effectiveDate(doc)}
+              </time>
+            )}
           </div>
         </div>
         {history && canSwitch && (
@@ -183,6 +207,25 @@ export function Inspector({
           </button>
         )}
       </header>
+      {byDate && history && (
+        <PolicyCalendar
+          documents={history.documents}
+          initialFamily={doc.family}
+          initialDay={effectiveOn ?? doc.effective_from}
+          mode="view"
+          close={() => setByDate(false)}
+          choose={(target, day) => {
+            const evidence = history.evidence.find(
+              (e) => e.source.document.id === target.id,
+            );
+            history.show({
+              doc: target,
+              effectiveOn: day,
+              ...(evidence ? { match: evidence } : {}),
+            });
+          }}
+        />
+      )}
       <SourcePages
         key={match?.source.passage_id ?? doc.id}
         selection={selection}

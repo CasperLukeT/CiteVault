@@ -151,7 +151,7 @@ dialog.quick-find {
 .quick-footer span {
   gap: 5px;
 }
-.quick-footer span:first-child {
+.quick-footer .calendar-launch {
   margin-right: auto;
 }
 .quick-footer svg:first-child:not(:last-of-type) {
@@ -190,7 +190,12 @@ dialog.quick-find {
     display: none;
   }
   .quick-launch span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 @media (max-width: 760px) {
@@ -234,7 +239,7 @@ dialog.quick-find {
   .quick-inner {
     max-height: 98dvh;
   }
-  .quick-footer {
+  .quick-footer span {
     display: none;
   }
   .quick-empty {

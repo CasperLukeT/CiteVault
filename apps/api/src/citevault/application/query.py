@@ -15,6 +15,7 @@ from citevault.adapters.llm.flashrank import LocalReranker
 from citevault.adapters.llm.recordings import Recordings
 from citevault.adapters.llm.windows import WindowReranker
 from citevault.application.assistance import assistance
+from citevault.application.edition_check import catalog_conflict
 from citevault.application.generation import IncompleteGeneration, complete
 from citevault.application.retrieval import retrieve
 from citevault.domain.assistance import Gate, Review
@@ -70,6 +71,40 @@ class RewriteFixtures:
     historical_baseline: bool = False
 
 
+def empty_trace(
+    persona: Persona,
+    request: Question,
+    *,
+    embedded_live: bool = False,
+    rewrite: RewriteInfo | None = None,
+) -> SearchTrace:
+    return SearchTrace(
+        persona=persona,
+        embedding="live" if embedded_live else "unavailable",
+        limit=CANDIDATES,
+        sections_per_search=SECTION_BUDGET // len(request.versions),
+        ranking=tuple(
+            EditionSearch(version=v, omitted=i == 0 and request.omit_earlier_evidence, passages=())
+            for i, v in enumerate(request.versions)
+        ),
+        rewrite=rewrite,
+    )
+
+
+def stopped(gate: Gate, message: str) -> VerificationEvent:
+    return VerificationEvent(
+        result=Answer(status="abstained", answer=message, evidence=()),
+        review=Review(
+            gate=gate,
+            signals=(),
+            submitted_sources=(),
+            response=None,
+            verification=None,
+            answer_origin="refusal",
+        ),
+    )
+
+
 async def events(
     engine: AsyncEngine,
     persona: Persona,
@@ -79,48 +114,33 @@ async def events(
     live: LiveProvider | None = None,
     rewrites: RewriteFixtures | None = None,
 ) -> AsyncGenerator[Event]:
-    blocked = mentions_instructions(request.question) or scope_conflict(request)
-    models = None if blocked else await asyncio.to_thread(local_models)
-    if models is None or not models.reranker.supports(request.question):
-        trace = SearchTrace(
-            persona=persona,
-            embedding="unavailable",
-            limit=CANDIDATES,
-            sections_per_search=SECTION_BUDGET // len(request.versions),
-            ranking=tuple(
-                EditionSearch(
-                    version=v, omitted=i == 0 and request.omit_earlier_evidence, passages=()
-                )
-                for i, v in enumerate(request.versions)
-            ),
-        )
+    if mentions_instructions(request.question) or scope_conflict(request):
+        trace = empty_trace(persona, request)
         yield TraceEvent(trace=trace)
-        if models is None:
-            extraction = answer_from(request, [[] for _ in request.versions])
-            async for message in assistance(request, trace, extraction, None, None):
-                yield message
-        else:
-            yield VerificationEvent(
-                result=Answer(
-                    status="abstained",
-                    answer="Please shorten the question so I can check it against the policy. "
-                    "Keep the main subject and the condition you need to verify.",
-                    evidence=(),
-                ),
-                review=Review(
-                    gate=Gate.TOO_LONG,
-                    signals=(),
-                    submitted_sources=(),
-                    response=None,
-                    verification=None,
-                    answer_origin="refusal",
-                ),
-            )
+        extraction = answer_from(request, [[] for _ in request.versions])
+        async for message in assistance(request, trace, extraction, None, None):
+            yield message
+        yield DoneEvent()
+        return
+    models = await asyncio.to_thread(local_models)
+    if not models.reranker.supports(request.question):
+        yield TraceEvent(trace=empty_trace(persona, request))
+        yield stopped(
+            Gate.TOO_LONG,
+            "Please shorten the question so I can check it against the policy. "
+            "Keep the main subject and the condition you need to verify.",
+        )
+        yield DoneEvent()
+        return
+    if reason := await catalog_conflict(engine, persona, request):
+        yield TraceEvent(trace=empty_trace(persona, request))
+        yield stopped(Gate.CONFLICT, reason)
         yield DoneEvent()
         return
     original = request
     policy_checks = not (rewrites and rewrites.historical_baseline)
     rewrite: RewriteInfo | None = None
+    conflict: str | None = None
     for attempt in range(2):
         yield StepEvent(node="retrieve", status="started")
         start = perf_counter()
@@ -141,6 +161,11 @@ async def events(
         start = perf_counter()
         ranked = await asyncio.to_thread(rank_editions, request, branches, models.reranker)
         yield StepEvent(node="rerank", status="completed", latency_ms=elapsed(start))
+        # A same-day correction can arrive even after the read transaction closes.
+        # Revalidate after the last asynchronous step before releasing any passages.
+        conflict = await catalog_conflict(engine, persona, original)
+        if conflict:
+            break
         trace = SearchTrace(
             persona=persona,
             embedding="live" if live else "recorded" if vector is not None else "unavailable",
@@ -173,14 +198,25 @@ async def events(
             original, trace, response.text, response.info("live" if live else "recorded")
         )
         yield StepEvent(node="rewrite", status="completed", latency_ms=elapsed(start))
-        if rewrite.search_text and not models.reranker.supports(rewrite.search_text):
+        # A declined rewrite would otherwise release the original result unchecked.
+        conflict = await catalog_conflict(engine, persona, original)
+        if conflict or (rewrite.search_text and not models.reranker.supports(rewrite.search_text)):
             rewrite = rewrite.model_copy(update={"used": False, "search_text": None})
+        if conflict:
+            break
         if not rewrite.search_text:
             trace = trace.model_copy(update={"rewrite": rewrite})
             break
         # Both editions are retrieved again in a single new read-only snapshot.
         # Only the search text changes. No old passages survive a retry.
         request = original.model_copy(update={"question": rewrite.search_text})
+    if conflict:
+        yield TraceEvent(
+            trace=empty_trace(persona, original, embedded_live=live is not None, rewrite=rewrite)
+        )
+        yield stopped(Gate.CONFLICT, conflict)
+        yield DoneEvent()
+        return
     yield TraceEvent(trace=trace)
     async with aclosing(
         assistance(original, trace, extraction, records, live, policy_checks=policy_checks)

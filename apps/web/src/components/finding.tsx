@@ -77,7 +77,10 @@ export function Finding({
       <button className="figure" onClick={focusTrigger(() => onFocus(entry))}>
         <span className="figure-label">
           v{source.document.version} ·{" "}
-          {source.document.effective_from.slice(0, 4)}
+          {item.request.scope?.mode === "version" &&
+          item.request.scope.effective_on
+            ? "From " + effectiveDate(source.document)
+            : source.document.effective_from.slice(0, 4)}
         </span>
         <span className="dollars">
           {money(amount.value, amount.currency)}

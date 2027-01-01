@@ -21,6 +21,26 @@ if (
     await page.getByLabel("Purchase price").fill("313.12");
     await expect(page.getByText("$13.12 over the cap")).toBeVisible();
 
+    // A second employee view has both a completed dated answer and an open picker.
+    const reading = await page.context().newPage();
+    await reading.goto("./");
+    const byDate = reading.getByRole("button", { name: "Search by date" });
+    const picker = reading.getByRole("dialog", { name: "Search by date" });
+    const entry = reading.getByLabel("Ask about a policy");
+    const original = "What was my monthly remote-work allowance?";
+    const result = reading.getByRole("region", { name: "Policy answer" });
+    await byDate.click();
+    await picker.getByLabel("Policy for this date").selectOption("remote-work");
+    await picker.getByLabel("Day to check").fill("2026-03-01");
+    await picker.getByRole("button", { name: "Use v2 for search" }).click();
+    await entry.fill(original);
+    await entry.press("Enter");
+    await expect(result).toContainText("USD 300");
+    await byDate.click();
+    await expect(picker.getByRole("status")).toContainText(
+      "Current since Jan 1, 2026",
+    );
+
     // The request fixture has a cookie jar separate from the employee tab.
     const api = "./api/v1/";
     const session = await request.post(api + "demo/session", {
@@ -64,6 +84,39 @@ if (
       .toBe("succeeded");
 
     await page.clock.fastForward(61000);
+    await expect(picker.getByRole("status")).toContainText(
+      "This policy changed",
+    );
+    await expect(
+      picker.getByRole("button", { name: "Use edition for search" }),
+    ).toBeDisabled();
+    await reading.keyboard.press("Escape");
+    await expect(result).toContainText("Check the selected editions");
+    await expect(result).not.toContainText("USD 300");
+    await expect(
+      reading.getByText("This edition no longer covers the selected day.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await entry.fill(original);
+    await expect(
+      reading.getByRole("button", { name: "Search", exact: true }),
+    ).toBeDisabled();
+    await byDate.click();
+    await expect(picker.getByRole("status")).toContainText(
+      "Current since Mar 1, 2026",
+    );
+    await picker.getByRole("button", { name: "Feb 28, 2026" }).click();
+    await expect(picker.getByRole("status")).toContainText(
+      "Replaced by v3 on Mar 1, 2026",
+    );
+    await picker.getByRole("button", { name: "Use v2 for search" }).click();
+    await entry.press("Enter");
+    await expect(result).toContainText("USD 300");
+    await expect(reading.locator(".calendar-selected")).toContainText(
+      "v2 on Feb 28, 2026",
+    );
+    await reading.close();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByLabel("Demo persona")).toHaveValue("employee");
     await expect(

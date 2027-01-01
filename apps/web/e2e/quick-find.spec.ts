@@ -1,6 +1,28 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("quick find has a name when the tablet header shows only an icon", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("./");
+  await expect(page.getByText("Amounts verified")).toBeVisible();
+  const launch = page.getByRole("button", { name: "Quick find", exact: true });
+  for (const width of [760, 761, 768, 900, 901]) {
+    await page.setViewportSize({ width, height: 1024 });
+    await expect(launch).toHaveCount(1);
+    await expect(launch).toBeInViewport();
+  }
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await launch.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Quick find" });
+  await expect(
+    dialog.getByRole("button", { name: "Search by date" }),
+  ).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(launch).toBeFocused();
+});
+
 test(
   "find the cited PDF with the keyboard and preserve the original question",
   { tag: "@compat" },

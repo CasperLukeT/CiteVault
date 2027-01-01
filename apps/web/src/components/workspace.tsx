@@ -43,6 +43,7 @@ import {
   findScenario,
   openLibrary,
   departments,
+  displayDate,
   refreshLibrary,
   people,
   replay,
@@ -273,6 +274,7 @@ export function Workspace() {
         <div className="mast-actions">
           <button
             className="quick-launch"
+            title={"Quick find (" + keys + ")"}
             aria-keyshortcuts="Control+k Meta+k"
             aria-haspopup="dialog"
             disabled={!menu}
@@ -589,6 +591,17 @@ function Workbench({
   const primary = answer.data?.result.evidence.at(-1);
   const related = answer.data && relatedExtract(answer.data);
   const gate = answer.data?.review?.gate;
+  const dateScope =
+    active.request.scope?.mode === "version" &&
+    active.request.scope.effective_on
+      ? active.request.scope
+      : undefined;
+  const datedPolicy =
+    dateScope &&
+    library.documents.find(
+      (doc) =>
+        doc.family === dateScope.family && doc.version === dateScope.version,
+    );
   const liveResult =
     answer.data?.trace.embedding === "live" ||
     answer.data?.review?.response?.mode === "live";
@@ -647,7 +660,11 @@ function Workbench({
         const match = answer.data?.result.evidence.find(
           (e) => e.source.document.id === to.item.id,
         );
-        view(match ? { doc: to.item, match } : { doc: to.item });
+        view({
+          doc: to.item,
+          ...(match ? { match } : {}),
+          ...(to.effectiveOn ? { effectiveOn: to.effectiveOn } : {}),
+        });
         break;
       }
       case "question":
@@ -707,6 +724,7 @@ function Workbench({
       {finding && (
         <QuickFind
           library={library}
+          family={focused?.doc.family}
           close={() => setFinding(false)}
           select={navigate}
         />
@@ -769,18 +787,36 @@ function Workbench({
           <h1>
             {active.request.question.replaceAll("remote-work", "remote‑work")}
           </h1>
+          {dateScope?.effective_on &&
+            datedPolicy &&
+            gate !== "conflict" &&
+            answer.data && (
+              <p className="calendar-selected">
+                <CalendarRange size={16} />{" "}
+                <span>
+                  {datedPolicy.title} · v{datedPolicy.version} on{" "}
+                  <time dateTime={dateScope.effective_on}>
+                    {displayDate(dateScope.effective_on)}
+                  </time>
+                </span>
+              </p>
+            )}
           {active.external && externalCatalog !== catalog && (
             <p className="snapshot-note" role="status">
               The library changed. This answer uses the editions available at
               the time of your question.
             </p>
           )}
-          {latest && answer.data && (
+          {latest && answer.data && gate !== "conflict" && (
             <div className="snapshot-note older-edition" role="status">
               <span>
-                {active.request.scope?.mode === "compare"
-                  ? "Both editions have been superseded."
-                  : "This edition has been superseded."}
+                {dateScope
+                  ? "The current edition took effect on " +
+                    displayDate(latest.effective_from) +
+                    "."
+                  : active.request.scope?.mode === "compare"
+                    ? "Both editions have been superseded."
+                    : "This edition has been superseded."}
               </span>
               <button onClick={focusTrigger(() => view({ doc: latest }))}>
                 Open current v{latest.version} <ArrowRight size={14} />
@@ -895,6 +931,7 @@ function Workbench({
         </div>
         {!replay && (
           <SearchForm
+            family={active.request.scope?.family ?? focused?.doc.family}
             recover={
               correction || related ? active.request.question : undefined
             }
@@ -922,7 +959,11 @@ function Workbench({
         ref={viewer}
         className="source-modal"
         aria-label="Document viewer"
-        onClose={() => setFull(false)}
+        onClose={(event) => {
+          // A nested date picker can close while the document remains open.
+          if (event.target === event.currentTarget && !event.currentTarget.open)
+            setFull(false);
+        }}
       >
         {full && inspector}
       </dialog>

@@ -1,10 +1,12 @@
 import type { Policy, RequestPayload } from "./policy";
+import { editionOn, historyFor } from "./policy-date";
 
 type Scope = NonNullable<RequestPayload["scope"]>;
 
 export interface ScopeSelection {
   key: string;
   endId?: string;
+  effectiveOn?: string;
 }
 
 interface ScopeOption extends ScopeSelection {
@@ -65,6 +67,23 @@ export function resolveScope(
 ) {
   const option = options.find((opt) => opt.key === selection.key);
   const scope = option?.scope;
+  if (selection.effectiveOn !== undefined) {
+    if (!option || scope?.mode !== "version")
+      return { target: undefined, ends: [] };
+    const period = editionOn(
+      historyFor(documents, scope.family),
+      selection.effectiveOn,
+    );
+    if (period?.doc.id !== selection.key)
+      return { target: undefined, ends: [] };
+    return {
+      target: {
+        ...option,
+        scope: { ...scope, effective_on: selection.effectiveOn },
+      },
+      ends: [],
+    };
+  }
   if (!option || scope?.mode !== "compare") return { target: option, ends: [] };
   const ends = documents
     .filter((doc) => doc.family === scope.family && doc.version > scope.earlier)

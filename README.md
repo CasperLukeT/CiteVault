@@ -21,7 +21,7 @@ Try **Filing deadlines** for a different decision. Both paragraphs scored too lo
 
 GitHub Pages replays a fixed set of PostgreSQL searches and recorded Gemini responses. Visitors need no key. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
 
-Use **Quick find** (Ctrl+K or ⌘K) to open a policy by code, such as **HR-104**. Switch versions inside the viewer to check whether the answer cites that edition. On wide screens, drag a divider or focus it and use the arrow keys. Press Enter to reset it.
+**Only know the date?** Open **Quick find** (Ctrl+K or ⌘K), type **HR-104** and choose **Search by date**. Select **Dec 31, 2025** and open v1. Click the underlined date in the viewer to try **Jan 1, 2026**. Each edition opens at its own cited row.
 
 [Answer quality](https://casperluket.github.io/CiteVault/#results/answers) · [Engineering decisions](docs/architecture.md) · [Full HD walkthrough with English captions (MP4)](https://casperluket.github.io/CiteVault/watch/walkthrough.mp4)
 
@@ -134,6 +134,8 @@ Run `make verify-local` to [check access, both PDF files and the missing-source 
 For the commands below, add Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24.24 and pnpm 11.25. Stop the packaged workspace first. Run `make demo` for the [static replay](http://127.0.0.1:4173/). Press Ctrl+C to stop the preview.
 
 For development against PostgreSQL, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open the [workspace](http://127.0.0.1:3000/) or the [API docs](http://127.0.0.1:8000/docs). Run `make worker` in another terminal for imports. [Private developer mode](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request to an external model.
+
+Try “What was my monthly remote-work allowance on December 31, 2025?” in the local workspace. Choose **By date**, confirm **HR-104** and the day, then review and submit the question. The [edition check](docs/architecture.md#014--check-which-edition-the-question-requires) blocks a stale or inaccessible version before returning any passages.
 
 Run `make mcp-example` to follow both reimbursement rows into their complete policy sections via an [MCP client](docs/mcp.md). The server role is fixed at startup. [Access tests](apps/api/tests/test_access_boundaries.py) follow two restricted facts through SQL, the model inputs, the API, streamed claims and both tools.
 

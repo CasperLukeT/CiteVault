@@ -986,6 +986,10 @@ export type SourcesEvent = {
  * Specific
  */
 export type Specific = {
+    /**
+     * Effective On
+     */
+    effective_on?: string | null;
     family: FamilyKey;
     /**
      * Mode

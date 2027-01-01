@@ -26,6 +26,7 @@ from citevault.api.consent import Capabilities, is_local, require_opt_in
 from citevault.api.diagnostics import RequestWindow, StreamRequest, admit_live, observe, record
 from citevault.api.stream import safe_stream
 from citevault.api.uploads import UPLOAD_CONTRACT, Intake, register_contract
+from citevault.application.edition_check import catalog_conflict
 from citevault.application.query import LiveProvider, events, inspect_query, local_models
 from citevault.core.config import AppSettings, AuditSettings, GeminiSettings, IntakeSettings
 from citevault.domain.diagnostics import QueryTrace
@@ -34,7 +35,7 @@ from citevault.domain.ingestion import ImportStatus
 from citevault.domain.policy import Department, Persona, SourceType
 from citevault.domain.search import Answer, Document, Question
 from citevault.evaluation.summary import AnswerCase, StudySummary, latest, published_answers
-from citevault.rag.edition_scope import needs_status, scope_conflict
+from citevault.rag.edition_scope import scope_conflict
 from citevault.rag.guardrails import mentions_instructions
 
 
@@ -91,13 +92,7 @@ def create_app(
         # The warmed, local tokenizer can decline before the daily live slot is reserved.
         if not local_models().reranker.supports(payload.question):
             return False
-        if not needs_status(payload):
-            return True
-        # Reject a known conflict before spending a live slot or sending the question.
-        # The answer and generation gates check the actual retrieval snapshot again.
-        async with read_scope(engine, role, history=True) as conn:
-            visible = await documents(conn, payload.scope.family)
-        return scope_conflict(payload, visible) is None
+        return await catalog_conflict(engine, role, payload, before_live=True) is None
 
     async def begin_stream(
         request: Request, response: Response, payload: Question, role: persona, live: bool = False

@@ -3,6 +3,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  CalendarDays,
   ChartNoAxesCombined,
   CornerDownLeft,
   FileText,
@@ -21,7 +22,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import { people, type Recording } from "@/lib/policy";
+import { focusTrigger } from "@/lib/dialog";
 import { searchShortcuts, shortcuts, type Destination } from "@/lib/quick-find";
+import { PolicyCalendar } from "./policy-calendar";
 import "./quick-find.css";
 
 const categories = {
@@ -33,16 +36,18 @@ const categories = {
 
 interface Props {
   library: Recording;
+  family: string | undefined;
   close: () => void;
   select: (to: Destination) => void;
 }
 
-export function QuickFind({ library, close, select }: Props) {
+export function QuickFind({ library, family, close, select }: Props) {
   const panel = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
+  const [byDate, setByDate] = useState(false);
   const actions = useMemo(
     () => shortcuts(library.documents, library.persona),
     [library.documents, library.persona],
@@ -180,7 +185,14 @@ export function QuickFind({ library, close, select }: Props) {
           </div>
         )}
         <div className="quick-footer">
-          <span>Current and past editions</span>
+          <button
+            type="button"
+            className="calendar-launch"
+            aria-haspopup="dialog"
+            onClick={focusTrigger(() => setByDate(true))}
+          >
+            <CalendarDays size={15} /> Search by date
+          </button>
           <span>
             <ArrowUp size={13} />
             <ArrowDown size={13} /> Move
@@ -191,6 +203,19 @@ export function QuickFind({ library, close, select }: Props) {
           <span>Esc · Close</span>
         </div>
       </div>
+      {byDate && (
+        <PolicyCalendar
+          documents={library.documents}
+          initialFamily={
+            active?.to.kind === "document" ? active.to.item.family : family
+          }
+          mode="view"
+          close={() => setByDate(false)}
+          choose={(item, effectiveOn) =>
+            activate({ kind: "document", item, effectiveOn })
+          }
+        />
+      )}
     </dialog>
   );
 }

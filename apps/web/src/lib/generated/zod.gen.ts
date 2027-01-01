@@ -704,6 +704,7 @@ export const zSearchTrace = z.object({
  * Specific
  */
 export const zSpecific = z.object({
+    effective_on: z.iso.date().nullish(),
     family: zFamilyKey,
     mode: z.literal('version').optional().default('version'),
     version: zVersion

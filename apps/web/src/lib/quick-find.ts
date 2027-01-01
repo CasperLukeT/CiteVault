@@ -10,7 +10,7 @@ import { zPersona } from "./generated/zod.gen";
 
 export type Destination =
   | { kind: "question"; item: Scenario }
-  | { kind: "document"; item: Policy }
+  | { kind: "document"; item: Policy; effectiveOn?: string }
   | { kind: "role"; item: Persona }
   | { kind: "report"; item: string };
 
