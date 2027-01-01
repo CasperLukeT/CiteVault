@@ -42,10 +42,15 @@ describe("new questions", () => {
   });
   it("separates the later wording check from the original measurement", () => {
     const items = examples(report);
-    expect(totals(items, "updated")).toEqual({
+    expect(totals(items, "wording")).toEqual({
       complete: 9,
       refused: 12,
       pairs: 6,
+    });
+    expect(totals(items, "updated")).toEqual({
+      complete: 11,
+      refused: 12,
+      pairs: 7,
     });
     expect(items.filter(({ item }) => item.extract_gap)).toHaveLength(5);
     expect(

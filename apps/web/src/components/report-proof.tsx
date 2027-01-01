@@ -12,7 +12,7 @@ import {
 const repo = "https://github.com/CasperLukeT/CiteVault";
 
 export type BenchmarkSource = Evidence & {
-  purpose?: "Required evidence" | "Leading passage";
+  purpose?: "Required evidence" | "Leading passage" | "Example row";
 };
 
 export function SourceProof({

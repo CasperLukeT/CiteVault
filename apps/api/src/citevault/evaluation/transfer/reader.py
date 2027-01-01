@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 
 from citevault.domain.search import PassageMatch
 from citevault.evaluation.corpus import sources
-from citevault.evaluation.dataset import Case, Requirement, section_of
+from citevault.evaluation.dataset import Case, Requirement, key_for, section_of
 from citevault.evaluation.metrics import Observation
 from citevault.evaluation.transfer.archive import Archive, read_search
 from citevault.evaluation.transfer.evaluate import Results, examine
@@ -23,6 +23,7 @@ from citevault.evaluation.transfer.scorecard import decisions
 from citevault.evaluation.transfer.search import replay
 from citevault.export import write_json
 from citevault.rag.guardrails import MIN_SCORE, best
+from citevault.rag.interval_evidence import select_interval
 from citevault.rag.prompts import digest, prepare
 
 READER = DIRECTORY / "reader.json"
@@ -54,6 +55,7 @@ async def presentation(
     citations = set()
     rows = []
     updated = {}
+    wording = {}
     for case, row, raw in zip(bank, report.rows, searches.rows, strict=True):
         if row.id != case.id:
             raise ValueError("The study rows must follow the registered order")
@@ -66,18 +68,42 @@ async def presentation(
         # arms and the first measurement's identifier stay untouched.
         current, review = await examine(case, views.offline, None)
         updated[row.id] = current
+        strict, _ = await examine(case, views.offline, None, reader="wording")
+        wording[row.id] = strict
         gap = review.extract_gap
+        table = None
+        used = labels(case)
         if gap:
             if (
                 current.outcome not in {"declined", "refused"}
                 or current.cited
+                or strict != current
                 or not any(library[k].passage_id == gap.passage_id for k in row.offline.cited)
                 or any(word not in case.request.question for word in gap.terms)
             ):
                 raise ValueError(f"{row.id}: inconsistent withheld quote")
-        elif current != row.offline:
+        elif point := review.table_lookup:
+            [context] = views.offline.context
+            match = select_interval(point, context)
+            if (
+                not match
+                or point.literal not in case.request.question
+                or strict != row.offline
+                or current.cited
+                != tuple(key_for(p) for p in (match.row, match.instruction, match.scope))
+            ):
+                raise ValueError(f"{row.id}: inconsistent table check")
+            keys = [
+                key_for(p)
+                for p in sorted(context, key=lambda p: p.ordinal)
+                if p.section_id == match.row.section_id and p.kind == "table_row"
+            ]
+            if not set(keys).issubset(row.methods["offline"].context_rows):
+                raise ValueError(f"{row.id}: table includes an unselected source")
+            table = {"point": point.model_dump(mode="json"), "rows": keys}
+            used.update(keys)
+        elif current != row.offline or strict != current:
             raise ValueError(f"{row.id}: unexplained change in the offline answer")
-        used = labels(case)
         for method, answer in [
             ("offline", row.offline),
             ("offline", current),
@@ -104,6 +130,7 @@ async def presentation(
                 "hybrid_complete": row.methods["hybrid"].complete,
                 "offline": row.offline.model_dump(mode="json"),
                 "updated": current.model_dump(mode="json"),
+                **({"table": table} if table else {}),
                 "extract_gap": gap.model_dump(mode="json") if gap else None,
                 "extraction": row.extraction.model_dump(mode="json"),
                 "local": row.local.model_dump(mode="json"),
@@ -113,8 +140,12 @@ async def presentation(
     return {
         "run_id": report.run_id,
         "update_id": digest(
-            [report.run_id, [(r["id"], r["updated"], r["extract_gap"]) for r in rows]]
+            [
+                report.run_id,
+                [(r["id"], r["updated"], r["extract_gap"], r.get("table")) for r in rows],
+            ]
         ),
+        "wording_check": score(bank, wording).model_dump(mode="json"),
         "offline_check": score(bank, updated).model_dump(mode="json"),
         "threshold": MIN_SCORE,
         "usage": report.usage.model_dump(mode="json"),
@@ -139,6 +170,7 @@ def main() -> None:
         write_json(READER, content)
     print(f"Offline recheck {content['update_id']} (post-study)")
     print(decisions("First offline reader", report.offline))
+    print(decisions("Wording check", Outcomes.model_validate(content["wording_check"])))
     print(decisions("Updated offline reader", Outcomes.model_validate(content["offline_check"])))
 
 

@@ -104,6 +104,9 @@ test(
       "9/32",
       "12/12",
       "6/12",
+      "11/32",
+      "12/12",
+      "7/12",
     ]);
     await expect(no.locator(".follow-answer").first()).toContainText(
       "Correct refusal",

@@ -45,7 +45,8 @@ export interface Selection {
       | "Related passage"
       | "Search match"
       | "Required evidence"
-      | "Leading passage";
+      | "Leading passage"
+      | "Example row";
   };
 }
 

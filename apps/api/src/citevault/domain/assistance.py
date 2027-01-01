@@ -40,6 +40,19 @@ class EvidenceRule(StrEnum):
     UNSUPPORTED_PERIOD = "unsupported_period"
     UNMATCHED_DETAILS = "unmatched_details"
     MATCHED_DEADLINES = "matched_deadlines"
+    TABLE_INTERVAL = "table_interval"
+    UNCONFIRMED_INTERVAL = "unconfirmed_interval"
+
+
+type TableKind = Literal["purchase", "service"]
+
+
+class TableLookup(Contract):
+    """The literal in the question, normalized to USD cents or completed years."""
+
+    kind: TableKind
+    units: int = Field(ge=0, le=99_999_999_999_999)
+    literal: str = Field(min_length=1, max_length=40)
 
 
 class ExtractGap(Contract):
@@ -59,3 +72,4 @@ class Review(Contract):
     answer_origin: Literal["calculation", "extraction", "model", "refusal"]
     evidence_rule: EvidenceRule | None = None
     extract_gap: ExtractGap | None = None
+    table_lookup: TableLookup | None = Field(default=None, exclude_if=lambda value: value is None)

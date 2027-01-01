@@ -1,8 +1,13 @@
 import type { EvidenceRule } from "./generated/types.gen";
 import type { Answer, RequestPayload } from "./policy";
 import type { Inspection } from "./stream";
+import { checkTable } from "./table-intervals";
 
 export const ruleNotes = {
+  table_interval:
+    "The reader checked every range in the table for gaps or overlaps. The first citation gives the matching row. The next two give the instructions and the conditions for using it.",
+  unconfirmed_interval:
+    "The reader needs a single value and a complete table with its conditions before it can choose a row.",
   lodging:
     "The question specifies both a place and a type of stay. A short list of equivalent terms links it to one nightly cap. Other expenses and eligibility need separate evidence.",
   allowance_period:
@@ -89,9 +94,14 @@ export function validateRule(inspection: Inspection, request: RequestPayload) {
     throw new Error("The local check does not match the cited evidence.");
   };
   if (review?.extract_gap && rule !== "unmatched_details") invalid();
+  if (review?.table_lookup && rule !== "table_interval") invalid();
   if (!rule) return;
   const [one, two] = result.evidence;
-  if (rule === "unsupported_period" || rule === "unmatched_details") {
+  if (
+    rule === "unsupported_period" ||
+    rule === "unmatched_details" ||
+    rule === "unconfirmed_interval"
+  ) {
     if (
       review.answer_origin !== "refusal" ||
       result.evidence.length ||
@@ -132,6 +142,35 @@ export function validateRule(inspection: Inspection, request: RequestPayload) {
     return;
   }
   if (request.scope?.mode === "compare") invalid();
+  if (rule === "table_interval") {
+    const point = review.table_lookup;
+    if (
+      !point ||
+      !one ||
+      review.response ||
+      result.status !== "linked" ||
+      review.signals.length
+    )
+      return invalid();
+    const rows = inspection.trace.ranking.flatMap((branch) =>
+      branch.passages
+        .filter(
+          ({ selected, source }) =>
+            selected &&
+            source.kind === "table_row" &&
+            source.section_id === one.source.section_id,
+        )
+        .map(({ source }) => source),
+    );
+    checkTable(
+      request.question,
+      point,
+      rows,
+      result.evidence.map((e) => e.source),
+      result.answer,
+    );
+    return;
+  }
   if (rule === "lodging") {
     if (
       !one?.amount ||

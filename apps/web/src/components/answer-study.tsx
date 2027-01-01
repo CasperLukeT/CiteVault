@@ -325,8 +325,8 @@ export function AnswerStudy({
             These are regression results on fictional policies. We added the
             expense check and fixed shared citations after seeing failures. The
             same saved outputs were scored again. This comparison predates the
-            stricter wording check. Open New questions and choose Offline to see
-            what the later change cost.
+            wording and table checks. Open New questions and choose Offline to
+            see which answers they gained and lost.
           </p>
         </div>
         <div>

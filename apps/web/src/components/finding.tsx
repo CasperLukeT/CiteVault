@@ -103,7 +103,8 @@ export function Finding({
           ) : (
             <CircleDashed size={15} />
           )}
-          {correction ?? labels[status]}
+          {correction ??
+            (rule === "table_interval" ? "Range matched" : labels[status])}
         </span>
         {evidence.length > 0 && (
           <span className="count">
@@ -189,12 +190,41 @@ export function Finding({
           ) : before &&
             !before.amount &&
             before.source.kind === "table_row" &&
-            (evidence.length === 1 || rule === "allowance_period") ? (
+            (evidence.length === 1 ||
+              rule === "allowance_period" ||
+              rule === "table_interval") ? (
             <>
+              {rule === "table_interval" && (
+                <p className="verdict">
+                  {result.answer.split(before.source.content)[0]?.trim()}
+                </p>
+              )}
               <TableRow
                 className="key-values"
                 content={before.source.content}
+                reference={
+                  rule === "table_interval" && (
+                    <button
+                      aria-label="Show matching row [1]"
+                      onClick={focusTrigger(() => onFocus(before))}
+                    >
+                      [1]
+                    </button>
+                  )
+                }
               />
+              {rule === "table_interval" &&
+                evidence.slice(1).map((entry) => (
+                  <p className="verdict allowance-condition" key={entry.index}>
+                    {entry.source.content}{" "}
+                    <button
+                      aria-label={"Show condition " + entry.index}
+                      onClick={focusTrigger(() => onFocus(entry))}
+                    >
+                      [{entry.index}]
+                    </button>
+                  </p>
+                ))}
               {rule === "allowance_period" && after && (
                 <p className="verdict allowance-condition">
                   {result.answer

@@ -15,6 +15,7 @@ from citevault.rag.evidence import (
     expense_matches,
 )
 from citevault.rag.guardrails import mentions_instructions
+from citevault.rag.interval_evidence import supports_row
 
 _VALUE = re.compile(
     r"(?<!\w)(?:USD |EUR |GBP |[$£€])?\d+(?:[.,:]\d+)*(?:%|\b)"
@@ -30,7 +31,9 @@ def unsafe_excerpt(text: str) -> bool:
     return mentions_instructions(text) or _UNSAFE.search(text) is not None
 
 
-def issue(claim: Claim, hit: PassageMatch, question: str | None) -> Issue | None:
+def issue(
+    claim: Claim, hit: PassageMatch, question: str | None, sources: Sequence[PassageMatch]
+) -> Issue | None:
     if (
         mentions_instructions(hit.content)
         or unsafe_excerpt(claim.statement)
@@ -49,6 +52,8 @@ def issue(claim: Claim, hit: PassageMatch, question: str | None) -> Issue | None
             return Issue.TABLE_MISMATCH
         if question is not None and amount_in(hit) and not expense_matches(question, hit):
             return Issue.CATEGORY_MISMATCH
+        if question is not None and not supports_row(question, hit, sources):
+            return Issue.INTERVAL_MISMATCH
         return None
     facts = {value.casefold() for value in _VALUE.findall(claim.quote)}
     if any(value.casefold() not in facts for value in _VALUE.findall(claim.statement)):
@@ -68,7 +73,7 @@ def _check(
             dropped.append(Rejection(item=i, reason=Issue.INVALID_REFERENCE))
             continue
         hit = sources[claim.source - 1]
-        problem = issue(claim, hit, request.question if check_category else None)
+        problem = issue(claim, hit, request.question if check_category else None, sources)
         if draft.decision == "abstain":
             problem = Issue.INCONSISTENT_DECISION
         if any(

@@ -69,7 +69,7 @@ This is a synthetic regression set. The category check and shared citation handl
 
 <!-- retrieval-study:end -->
 
-These tables preserve the original comparison. A [later wording check](data/eval/README.md#later-wording-check) left all assisted answers unchanged. On the same hybrid results without generation, complete answers dropped from 13/30 to 8/30. The next study shows why we kept the more cautious fallback.
+These tables preserve the original comparison. [Two later checks](data/eval/README.md#later-wording-check) left the assisted results unchanged. On the same hybrid searches without generation, a stricter wording check took complete answers from 13/30 to 8/30. Reading table ranges recovered two, bringing the count to 10/30.
 
 Three examples explain the trade-offs.
 
@@ -87,7 +87,9 @@ On the same retrieved passages, complete answers rose from **14/32 to 30/32** an
 
 We [published the questions and scoring code](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer) before measurement. These cases cover new facts in the same fictional handbook. Keep them separate from the regression set above.
 
-**What changed offline?** After seeing the results, we added a wording check. On the same keyword results it caught [all three unsupported answers](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated). It also withheld five correct ones, leaving **9/32 complete and 12/12 correct refusals**. [See a rule split over two sentences](https://casperluket.github.io/CiteVault/#results/transfer/loan-files/updated). The local reader lets you inspect the related passage and edit the question.
+**What changed offline?** After seeing the results, we added a wording check. On the same keyword results it caught [all three unsupported answers](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated). It also withheld five correct answers, leaving 9/32 complete. [See a rule split over two sentences](https://casperluket.github.io/CiteVault/#results/transfer/loan-files/updated). The local reader lets you inspect the related passage and edit the question.
+
+**Who approves a $1,000 order?** Both search methods put the wrong row above the right one. Reading the entire table and its two conditions recovered this answer and a leave allowance, bringing the offline result to **11/32 complete and 12/12 correct refusals**. [Try one cent more](https://casperluket.github.io/CiteVault/#results/transfer/small-order/updated), [compare four and five years](https://casperluket.github.io/CiteVault/#results/transfer/long-service/updated) or [inspect the boundary tests](data/eval/intervals/README.md).
 
 ## How the answer is built
 
@@ -148,7 +150,7 @@ make setup db seed
 make contracts lint test
 pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
 make replay e2e e2e-api e2e-imports
-make evaluate transfer transfer-db
+make evaluate transfer transfer-db interval-study
 ```
 
 The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.

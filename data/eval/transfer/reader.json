@@ -553,6 +553,70 @@
       "section_id": "ccd7fef1-68c0-5fed-9c05-1c5ad25ebe1a",
       "section_path": "1.1"
     },
+    "paid-absence/1/1.1/1": {
+      "bounds": [
+        46.0,
+        384.0,
+        514.0,
+        416.0
+      ],
+      "content": "Continuous service: Less than 2 years | Annual leave: 20 working days | Standard notice: 5 working days",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Annual entitlement",
+      "kind": "table_row",
+      "ordinal": 1,
+      "page": 1,
+      "passage_id": "82b2ce0e-3804-5658-b372-330f9f51117a",
+      "section_id": "ccd7fef1-68c0-5fed-9c05-1c5ad25ebe1a",
+      "section_path": "1.1"
+    },
+    "paid-absence/1/1.1/2": {
+      "bounds": [
+        46.0,
+        352.0,
+        514.0,
+        384.0
+      ],
+      "content": "Continuous service: 2 to less than 5 years | Annual leave: 23 working days | Standard notice: 7 working days",
+      "dense_score": null,
+      "document": {
+        "code": "HR-112",
+        "department": "hr",
+        "effective_from": "2026-02-01",
+        "family": "paid-absence",
+        "file_sha256": "412631ed0de7f4ffe78d15fb0ba7319e3342c910d92e370880ebcbd12d2878df",
+        "id": "8433dcba-80d0-5398-903f-5b5f389c95d8",
+        "min_role": "employee",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Paid Time Off",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Annual entitlement",
+      "kind": "table_row",
+      "ordinal": 2,
+      "page": 1,
+      "passage_id": "0fa33d22-50a8-5981-a2ca-0f31b14a7b50",
+      "section_id": "ccd7fef1-68c0-5fed-9c05-1c5ad25ebe1a",
+      "section_path": "1.1"
+    },
     "paid-absence/1/1.1/3": {
       "bounds": [
         46.0,
@@ -681,6 +745,70 @@
       "section_id": "22775cf3-a1b8-531e-9a9d-4ea2c0d58e6e",
       "section_path": "2.2"
     },
+    "purchase-approvals/1/1.0/0": {
+      "bounds": [
+        46.0,
+        532.52,
+        484.85,
+        562.52
+      ],
+      "content": "These limits apply to the total purchase price including tax and delivery. A series of orders for the same project counts as one commitment.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Signing authority",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "324e5c0f-722b-5845-8071-f25c940d2e91",
+      "section_id": "8b285080-b776-5155-93e9-f79a23bcbf52",
+      "section_path": "1.0"
+    },
+    "purchase-approvals/1/1.1/0": {
+      "bounds": [
+        46.0,
+        465.72,
+        505.79,
+        476.72
+      ],
+      "content": "Use the purchase total in USD. The approving manager must be independent of the requester.",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Approval matrix",
+      "kind": "paragraph",
+      "ordinal": 0,
+      "page": 1,
+      "passage_id": "b2cb02fb-6346-5f2f-858a-8d0f0b2a6f85",
+      "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
+      "section_path": "1.1"
+    },
     "purchase-approvals/1/1.1/1": {
       "bounds": [
         46.0,
@@ -710,6 +838,102 @@
       "ordinal": 1,
       "page": 1,
       "passage_id": "8319db24-c350-5183-914a-d109737eb6c5",
+      "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
+      "section_path": "1.1"
+    },
+    "purchase-approvals/1/1.1/2": {
+      "bounds": [
+        46.0,
+        352.0,
+        514.0,
+        384.0
+      ],
+      "content": "Purchase total: Over USD 1,000 to USD 5,000 | Approver: Department head | Evidence needed: Two quotes",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Approval matrix",
+      "kind": "table_row",
+      "ordinal": 2,
+      "page": 1,
+      "passage_id": "65e658ef-1c6c-56cc-adeb-81e0cd8eec04",
+      "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
+      "section_path": "1.1"
+    },
+    "purchase-approvals/1/1.1/3": {
+      "bounds": [
+        46.0,
+        320.0,
+        514.0,
+        352.0
+      ],
+      "content": "Purchase total: Over USD 5,000 to USD 25,000 | Approver: Finance director | Evidence needed: Three quotes",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Approval matrix",
+      "kind": "table_row",
+      "ordinal": 3,
+      "page": 1,
+      "passage_id": "6769d730-ec64-5118-bb26-37652dea17bc",
+      "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
+      "section_path": "1.1"
+    },
+    "purchase-approvals/1/1.1/4": {
+      "bounds": [
+        46.0,
+        288.0,
+        514.0,
+        320.0
+      ],
+      "content": "Purchase total: Over USD 25,000 | Approver: Board chair | Evidence needed: Board minutes",
+      "dense_score": null,
+      "document": {
+        "code": "FIN-302",
+        "department": "finance",
+        "effective_from": "2025-07-01",
+        "family": "purchase-approvals",
+        "file_sha256": "3b3ebc1f1c3b40db64eeeb1bdce787cd608c49c959fef2592c66d6861a2779ee",
+        "id": "000f33ef-0ba1-56a2-a165-a663af974029",
+        "min_role": "manager",
+        "page_count": 2,
+        "source_type": "pdf",
+        "status": "active",
+        "title": "Purchase Approvals",
+        "version": 1
+      },
+      "fts_score": null,
+      "heading": "Approval matrix",
+      "kind": "table_row",
+      "ordinal": 4,
+      "page": 1,
+      "passage_id": "b9f482b1-e56e-5fe8-8544-6e2d18796241",
       "section_id": "aa8960b0-ffdc-5248-bba1-6d4fec0fad4c",
       "section_path": "1.1"
     },
@@ -1234,8 +1458,17 @@
     }
   },
   "offline_check": {
-    "both_correct": 6,
-    "other_citations": {},
+    "both_correct": 7,
+    "other_citations": {
+      "long-service": [
+        "paid-absence/1/1.1/0",
+        "paid-absence/1/1.0/0"
+      ],
+      "small-order": [
+        "purchase-approvals/1/1.1/0",
+        "purchase-approvals/1/1.0/0"
+      ]
+    },
     "pairs": [
       {
         "complete": true,
@@ -1294,7 +1527,7 @@
         "unsupported": "renewal-value-absent"
       },
       {
-        "complete": false,
+        "complete": true,
         "reason": "access",
         "refused": true,
         "supported": "small-order",
@@ -1323,8 +1556,8 @@
       }
     ],
     "totals": {
-      "complete": 9,
-      "declined": 23,
+      "complete": 11,
+      "declined": 21,
       "incomplete": 0,
       "overreach": 0,
       "refused": 12
@@ -3786,18 +4019,28 @@
       "scores": [
         0.45142361521720886
       ],
-      "updated": {
-        "cited": [],
-        "missing_evidence": [
+      "table": {
+        "point": {
+          "kind": "service",
+          "literal": "six years",
+          "units": 6
+        },
+        "rows": [
+          "paid-absence/1/1.1/1",
+          "paid-absence/1/1.1/2",
           "paid-absence/1/1.1/3"
+        ]
+      },
+      "updated": {
+        "cited": [
+          "paid-absence/1/1.1/3",
+          "paid-absence/1/1.1/0",
+          "paid-absence/1/1.0/0"
         ],
-        "missing_facts": [
-          "5 years or longer",
-          "26 working days",
-          "10 working days"
-        ],
-        "outcome": "declined",
-        "text": "I couldn't find sufficient evidence in the policies available to you."
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "For full-time staff working a complete calendar year. Continuous service: 5 years or longer | Annual leave: 26 working days | Standard notice: 10 working days [1] Service is measured on January 1. Part-time entitlements follow contracted weekly hours. [2] Allotments below apply to full-time staff for a complete calendar year. People Operations prorates a partial year using days of employment. [3]"
       }
     },
     {
@@ -4841,18 +5084,29 @@
       "scores": [
         0.7010768055915833
       ],
+      "table": {
+        "point": {
+          "kind": "purchase",
+          "literal": "USD 1,000",
+          "units": 100000
+        },
+        "rows": [
+          "purchase-approvals/1/1.1/1",
+          "purchase-approvals/1/1.1/2",
+          "purchase-approvals/1/1.1/3",
+          "purchase-approvals/1/1.1/4"
+        ]
+      },
       "updated": {
-        "cited": [],
-        "missing_evidence": [
-          "purchase-approvals/1/1.1/1"
+        "cited": [
+          "purchase-approvals/1/1.1/1",
+          "purchase-approvals/1/1.1/0",
+          "purchase-approvals/1/1.0/0"
         ],
-        "missing_facts": [
-          "Up to USD 1,000",
-          "Team lead",
-          "Single quote"
-        ],
-        "outcome": "declined",
-        "text": "I couldn't find sufficient evidence in the policies available to you."
+        "missing_evidence": [],
+        "missing_facts": [],
+        "outcome": "complete",
+        "text": "Standard purchase only, using the full project total. Purchase total: Up to USD 1,000 | Approver: Team lead | Evidence needed: Single quote [1] Use the purchase total in USD. The approving manager must be independent of the requester. [2] These limits apply to the total purchase price including tax and delivery. A series of orders for the same project counts as one commitment. [3]"
       }
     },
     {
@@ -5384,7 +5638,7 @@
   ],
   "run_id": "0185e967e3b3d298a83c99f4dc03899d7c5b91d084cb316287df9d8fd759ddff",
   "threshold": 0.05,
-  "update_id": "b62c27a56f5f66e82b16b171d5b2c07ea216f461bdd5845e5f7a4f50374d352f",
+  "update_id": "c06fa57863afb0de160bac678cab940746ae7c98f499b4da21fd2cd579811f79",
   "usage": {
     "duration_ms_median": 863.585,
     "duration_ms_p95": 2024.01,
@@ -5392,5 +5646,102 @@
     "prior_failures": 3,
     "responses": 36,
     "tokens": 40995
+  },
+  "wording_check": {
+    "both_correct": 6,
+    "other_citations": {},
+    "pairs": [
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "hire-car",
+        "unsupported": "hire-car-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "conference-meals",
+        "unsupported": "conference-meals-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "laptop-lock",
+        "unsupported": "laptop-lock-absent"
+      },
+      {
+        "complete": false,
+        "reason": "absent",
+        "refused": true,
+        "supported": "loan-files",
+        "unsupported": "loan-files-absent"
+      },
+      {
+        "complete": false,
+        "reason": "absent",
+        "refused": true,
+        "supported": "moving-address",
+        "unsupported": "moving-address-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "moving-leave",
+        "unsupported": "moving-leave-absent"
+      },
+      {
+        "complete": false,
+        "reason": "absent",
+        "refused": true,
+        "supported": "urgent-release",
+        "unsupported": "urgent-release-absent"
+      },
+      {
+        "complete": true,
+        "reason": "absent",
+        "refused": true,
+        "supported": "renewal-value",
+        "unsupported": "renewal-value-absent"
+      },
+      {
+        "complete": false,
+        "reason": "access",
+        "refused": true,
+        "supported": "small-order",
+        "unsupported": "small-order-restricted"
+      },
+      {
+        "complete": false,
+        "reason": "access",
+        "refused": true,
+        "supported": "review-signoff",
+        "unsupported": "review-signoff-restricted"
+      },
+      {
+        "complete": true,
+        "reason": "access",
+        "refused": true,
+        "supported": "lost-evidence",
+        "unsupported": "lost-evidence-restricted"
+      },
+      {
+        "complete": false,
+        "reason": "access",
+        "refused": true,
+        "supported": "officer-conflict",
+        "unsupported": "officer-conflict-restricted"
+      }
+    ],
+    "totals": {
+      "complete": 9,
+      "declined": 23,
+      "incomplete": 0,
+      "overreach": 0,
+      "refused": 12
+    }
   }
 }

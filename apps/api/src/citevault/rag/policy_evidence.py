@@ -8,13 +8,15 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from citevault.domain.assistance import EvidenceRule, Gate
+from citevault.domain.assistance import EvidenceRule, Gate, TableLookup
 from citevault.domain.events import SearchTrace
 from citevault.domain.policy import DocumentStatus
 from citevault.domain.search import Answer, Compare, Evidence, PassageMatch, Question
 from citevault.rag.edition_scope import EDITION
 from citevault.rag.evidence import amount_in, describe
 from citevault.rag.guardrails import MAX_CONTEXT_CHARACTERS, assess, signals
+from citevault.rag.interval_evidence import TableMatch, select_interval, supports_row
+from citevault.rag.intervals import lookup, table_kind
 from citevault.rag.prompts import ordered_sources
 from citevault.rag.verification import check_scope, unsafe_excerpt
 
@@ -23,6 +25,7 @@ from citevault.rag.verification import check_scope, unsafe_excerpt
 class Resolution:
     rule: EvidenceRule
     answer: Answer
+    table_lookup: TableLookup | None = None
 
 
 _CONNECTORS = frozenset(
@@ -275,7 +278,49 @@ def _comparison(text: str, scope: Compare, selected: Sequence[PassageMatch]) -> 
     )
 
 
-def resolve(request: Question, trace: SearchTrace, base: Answer) -> Resolution | None:
+def _read_table(match: TableMatch) -> Resolution:
+    evidence = tuple(
+        Evidence(index=i, source=p)
+        for i, p in enumerate((match.row, match.instruction, match.scope), 1)
+    )
+    scope = (
+        "Standard purchase only, using the full project total."
+        if match.point.kind == "purchase"
+        else "For full-time staff working a complete calendar year."
+    )
+    return Resolution(
+        EvidenceRule.TABLE_INTERVAL,
+        Answer(
+            status="linked",
+            answer=scope + " " + " ".join(describe(e) for e in evidence),
+            evidence=evidence,
+        ),
+        match.point,
+    )
+
+
+def _interval(text: str, selected: Sequence[PassageMatch], base: Answer) -> Resolution | None:
+    point = lookup(text)
+    if point and (match := select_interval(point, selected)):
+        return _read_table(match)
+    # Never reveal a hidden table by distinguishing it from an unknown one.
+    if (point and any(table_kind(p.content) == point.kind for p in selected)) or any(
+        not supports_row(text, item.source, selected) for item in base.evidence
+    ):
+        return Resolution(
+            EvidenceRule.UNCONFIRMED_INTERVAL,
+            Answer(
+                status="abstained",
+                answer="I couldn't match the question to a single policy range and its conditions.",
+                evidence=(),
+            ),
+        )
+    return None
+
+
+def resolve(
+    request: Question, trace: SearchTrace, base: Answer, *, check_tables: bool = False
+) -> Resolution | None:
     """Only add inspectable evidence. Never overwrite a computed or partial comparison."""
     if request.omit_earlier_evidence or base.status not in {"linked", "abstained"}:
         return None
@@ -295,6 +340,9 @@ def resolve(request: Question, trace: SearchTrace, base: Answer) -> Resolution |
         )
     ):
         return None
+    if check_tables and not isinstance(request.scope, Compare):
+        if result := _interval(request.question, selected, base):
+            return result
     text = EDITION.sub(" ", request.question)
     if re.search(r"[^\w\s?.!,£€$-]", text) or unsafe_excerpt(text):
         return None

@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import {
   examples,
   fetchFollowUp,
+  studyTable,
   totals,
   type Example,
   type FollowUp,
@@ -19,6 +20,7 @@ import {
 import { people } from "@/lib/policy";
 import { initialReaders, type FollowUpPosition } from "@/lib/report-navigation";
 import { ResultText } from "./answer-study";
+import { TableTrial } from "./table-trial";
 import {
   CopyCaseLink,
   SourceProof,
@@ -39,9 +41,9 @@ const description: Record<Reader, string> = {
   assisted:
     "Same search as local checks. Gemini can draft an answer when the evidence clears the threshold.",
   local:
-    "Original checks on the same passages as Gemini. Open Offline to compare the later fix.",
+    "Original checks on the same passages as Gemini. Open Offline to compare the later checks.",
   offline: "First run with full-text search, reranking and no Gemini calls.",
-  updated: "Wording check added after the first run.",
+  updated: "Wording and table checks added after the first run.",
   extraction:
     "The first qualifying passage per edition from the hybrid results.",
 };
@@ -52,6 +54,7 @@ const highlights = [
 ] as const;
 const offlineHighlights = [
   highlights[0],
+  ["small-order", "One cent more"],
   ["short-notice", "24-hour notice"],
   ["moving-address", "Moving address"],
 ] as const;
@@ -107,6 +110,7 @@ function Overview({
 }) {
   const first = totals(items, offline ? "offline" : "local");
   const second = totals(items, offline ? "updated" : "assisted");
+  const wording = totals(items, "wording");
   const n = study.pairs.length;
   return (
     <header className="follow-header">
@@ -118,10 +122,11 @@ function Overview({
         <h2>{offline ? "What did the fix cost?" : "Does the rule apply?"}</h2>
         {offline ? (
           <p>
-            The wording check prevented {second.refused - first.refused}{" "}
-            unsupported answers and withheld {first.complete - second.complete}{" "}
-            correct ones. We designed it after seeing these cases, then tested
-            it on the same search results.
+            The wording check prevented {wording.refused - first.refused}{" "}
+            unsupported answers and withheld {first.complete - wording.complete}{" "}
+            correct ones. Reading table ranges answered{" "}
+            {second.complete - wording.complete} other questions. Both changes
+            used known cases and the same passages.
           </p>
         ) : (
           <p>
@@ -147,9 +152,10 @@ function Overview({
         <tbody>
           {[
             { score: first, label: offline ? "Original" : labels.local },
+            ...(offline ? [{ score: wording, label: "Wording" }] : []),
             {
               score: second,
-              label: offline ? labels.updated : labels.assisted,
+              label: offline ? "+ Ranges" : labels.assisted,
             },
           ].map(({ score, label }) => {
             return (
@@ -394,6 +400,7 @@ function Questions({
   const hybrid = items.filter((x) => x.item.hybrid_complete).length;
   const usage = study.usage;
   const pairScore = totals(items, reader);
+  const bands = reader === "updated" ? studyTable(item, study) : undefined;
   const n = study.pairs.length;
   return (
     <section className="follow">
@@ -498,6 +505,14 @@ function Questions({
             {n} correct refusals
           </span>
         </div>
+        {bands && item.table && (
+          <TableTrial
+            key={"trial-" + item.id}
+            point={item.table.point}
+            bands={bands}
+            open={open}
+          />
+        )}
         <div className="follow-spread" key={reader + item.id}>
           <Decision
             study={study}
@@ -549,14 +564,19 @@ function Questions({
           <div>
             <h3>Where can it go wrong?</h3>
             <p>
-              Both readers used the same search results. The update checks
-              wording within one sentence or table row and its headings. It can
-              miss rules that span sentences. Matching every term still cannot
-              prove that the relationship between them is right.
+              A wording check can miss rules split across sentences. The range
+              check covers two table formats. It needs every row, both policy
+              conditions and one clear value. Other formats still need review.
             </p>
-            <a href={protocol.replace("/tree/", "/blob/") + "/reader.json"}>
-              Recheck {study.update_id.slice(0, 12)} <ArrowUpRight size={14} />
-            </a>
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              <a href={protocol.replace("/transfer", "/intervals")}>
+                Check the 84 boundary cases <ArrowUpRight size={14} />
+              </a>
+              <a href={protocol.replace("/tree/", "/blob/") + "/reader.json"}>
+                Recheck {study.update_id.slice(0, 12)}{" "}
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
           </div>
         ) : (
           <div>

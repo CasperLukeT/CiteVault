@@ -65,9 +65,15 @@ We designed the [wording check](../../../apps/api/src/citevault/rag/extract_scop
 | Reader | Complete | Correct refusals | Missing-rule pairs | Access pairs | All pairs |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | First offline reader | 14/32 | 9/12 | 4/8 | 2/4 | 6/12 |
-| Updated offline reader | 9/32 | 12/12 | 5/8 | 1/4 | 6/12 |
+| Wording check | 9/32 | 12/12 | 5/8 | 1/4 | 6/12 |
+| Updated offline reader | 11/32 | 12/12 | 5/8 | 2/4 | 7/12 |
 
-Eight decisions changed. The other 36 kept the same text and citations. The check prevented three misleading answers while losing five that passed the original rubric. People now have to inspect more sources. We have no measured cost for either type of mistake.
+The wording check prevented three misleading answers while losing five that passed the original rubric. A subsequent [table check](../../../apps/api/src/citevault/rag/interval_evidence.py) answered two questions the original reader had declined. The other 34 kept the same text and citations across all three versions. We have no measured cost for either type of mistake.
+
+- [Exactly USD 1,000](https://casperluket.github.io/CiteVault/#results/transfer/small-order/updated) belongs to the first band. The next one starts one cent later. The manager gets the row and both conditions. The employee still gets no evidence.
+- [Six completed years](https://casperluket.github.io/CiteVault/#results/transfer/long-service/updated) reaches the last row. The annual allowance assumes a full-time employee working a full year. January 1 is the service measurement date.
+
+These are known questions that informed the two checks. The application reads thresholds from the selected rows. The earlier recordings, relevance scores and scoring labels have not changed. A [separate boundary test](../intervals/README.md) varies the totals, years and exceptions. The interactive examples let you change a value without changing the saved question, result or score.
 
 The [first revision](https://github.com/CasperLukeT/CiteVault/blob/60a14cff82dc1d141c99bc10ef6e50ff51d67982/data/eval/transfer/reader.json) scored 10/32 and 12/12 with seven correct pairs. Testing [long imports](../passages/README.md) exposed another way to join unrelated rules. Requiring a match within a sentence cost one additional answer here. Both revisions use the original search results.
 

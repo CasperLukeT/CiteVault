@@ -627,6 +627,10 @@ h1 {
 .allowance-condition {
   margin-top: 12px;
 }
+.key-values button {
+  margin-left: 5px;
+}
+.key-values button,
 .deadline-pair button,
 .allowance-condition button {
   min-width: 28px;
@@ -636,6 +640,7 @@ h1 {
   color: var(--deep);
   background: #e4eee6;
 }
+.key-values button:hover,
 .deadline-pair button:hover,
 .allowance-condition button:hover {
   text-decoration: underline;

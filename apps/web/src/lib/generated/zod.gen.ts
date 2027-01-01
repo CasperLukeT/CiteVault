@@ -104,7 +104,9 @@ export const zEvidenceRule = z.enum([
     'allowance_period',
     'unsupported_period',
     'unmatched_details',
-    'matched_deadlines'
+    'matched_deadlines',
+    'table_interval',
+    'unconfirmed_interval'
 ]);
 
 /**
@@ -168,6 +170,7 @@ export const zIssue = z.enum([
     'invalid_reference',
     'quote_mismatch',
     'table_mismatch',
+    'interval_mismatch',
     'category_mismatch',
     'untrusted_content',
     'unsupported_value',
@@ -376,6 +379,19 @@ export const zSummary = z.object({
     mrr: z.number(),
     ndcg_at_5: z.number(),
     recall_at_5: z.number()
+});
+
+export const zTableKind = z.enum(['purchase', 'service']);
+
+/**
+ * TableLookup
+ *
+ * The literal in the question, normalized to USD cents or completed years.
+ */
+export const zTableLookup = z.object({
+    kind: zTableKind,
+    literal: z.string().min(1).max(40),
+    units: z.int().gte(0).lte(99999999999999)
 });
 
 /**
@@ -759,6 +775,7 @@ export const zReview = z.object({
     response: zRunInfo.nullable(),
     signals: z.array(zSignal),
     submitted_sources: z.array(z.uuid()),
+    table_lookup: zTableLookup.nullish(),
     verification: zVerification.nullable()
 });
 

@@ -3,6 +3,7 @@
 from collections.abc import AsyncGenerator
 from contextlib import aclosing
 from time import perf_counter
+from typing import Literal
 
 from pydantic import ValidationError
 
@@ -68,12 +69,18 @@ def select_result(
 
 
 def with_policy_evidence(
-    request: Question, trace: SearchTrace, decision: VerificationEvent
+    request: Question,
+    trace: SearchTrace,
+    decision: VerificationEvent,
+    *,
+    check_tables: bool = False,
 ) -> VerificationEvent:
     review = decision.review
     if review is None or review.gate not in {Gate.READY, Gate.WEAK}:
         return decision
-    resolution = resolve(request, trace, decision.result)
+    resolution = resolve(
+        request, trace, decision.result, check_tables=check_tables and not review.response
+    )
     if resolution is None:
         if unsupported_allowance(request.question, decision.result):
             return VerificationEvent(
@@ -95,7 +102,13 @@ def with_policy_evidence(
     return VerificationEvent(
         result=resolution.answer,
         review=review.model_copy(
-            update={"answer_origin": "extraction", "evidence_rule": resolution.rule}
+            update={
+                "answer_origin": "refusal"
+                if resolution.answer.status == "abstained"
+                else "extraction",
+                "evidence_rule": resolution.rule,
+                "table_lookup": resolution.table_lookup,
+            }
         ),
     )
 
@@ -167,6 +180,9 @@ def focus_long_quote(
     )
 
 
+type OfflineReader = Literal["original", "wording", "current"]
+
+
 async def assistance(
     request: Question,
     trace: SearchTrace,
@@ -175,7 +191,7 @@ async def assistance(
     model: Generator | None,
     *,
     policy_checks: bool = True,
-    check_wording: bool = True,
+    reader: OfflineReader = "current",
 ) -> AsyncGenerator[Event]:
     job = prepare(request, trace)
     run = None
@@ -222,8 +238,10 @@ async def assistance(
         checks = verify(request, draft, job.sources)
     decision = select_result(extraction, job, run, checks)
     if policy_checks:
-        decision = with_policy_evidence(request, trace, decision)
-        if check_wording:
+        # Study replays can isolate the two post-study checks. API callers
+        # always receive the current reader and cannot select a past revision.
+        decision = with_policy_evidence(request, trace, decision, check_tables=reader == "current")
+        if reader != "original":
             decision = check_extract(request, decision)
             decision = focus_long_quote(request, trace, decision)
     yield StepEvent(

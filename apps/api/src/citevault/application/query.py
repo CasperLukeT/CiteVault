@@ -177,8 +177,8 @@ async def events(
         extraction = answer_from(original, [e.context for e in ranked])
         if attempt or not (live or rewrites) or not eligible(original, trace, extraction):
             break
-        if policy_checks and resolve(original, trace, extraction):
-            # A local rule already has both sources. A rewrite would replace them.
+        if policy_checks and resolve(original, trace, extraction, check_tables=True):
+            # A local rule already checked the sources. A rewrite would replace them.
             break
 
         yield StepEvent(node="rewrite", status="started")

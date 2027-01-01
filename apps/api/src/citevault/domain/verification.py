@@ -8,6 +8,7 @@ class Issue(StrEnum):
     INVALID_REFERENCE = "invalid_reference"
     QUOTE_MISMATCH = "quote_mismatch"
     TABLE_MISMATCH = "table_mismatch"
+    INTERVAL_MISMATCH = "interval_mismatch"
     CATEGORY_MISMATCH = "category_mismatch"
     UNTRUSTED_CONTENT = "untrusted_content"
     UNSUPPORTED_VALUE = "unsupported_value"

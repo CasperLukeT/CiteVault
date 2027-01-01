@@ -116,7 +116,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
     }
   });
 
-  test("open every new answer citation and find the three missed passages", async ({
+  test("open all follow-up citations, missed passages and interactive table rows", async ({
     page,
   }) => {
     test.setTimeout(110000);
@@ -144,7 +144,16 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         ),
       );
     const study = z
-      .object({ citations: z.record(z.string(), zPassageMatch) })
+      .object({
+        citations: z.record(z.string(), zPassageMatch),
+        rows: z.array(
+          z.object({
+            id: z.string(),
+            updated: zAnswerScore,
+            table: z.object({ rows: z.array(z.string()) }).optional(),
+          }),
+        ),
+      })
       .parse(
         JSON.parse(
           readFileSync("../../data/eval/transfer/reader.json", "utf8"),
@@ -159,6 +168,26 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
     const report = page.getByRole("dialog", { name: "Evaluation results" });
     const proof = page.getByRole("dialog", { name: "Benchmark source" });
     const checked = new Set<string>();
+    async function checkLink(
+      link: Locator,
+      key: string | undefined,
+      label: string,
+    ) {
+      const entry = key ? study.citations[key] : undefined;
+      if (!key || !entry) throw new Error("Unresolved follow-up source");
+      await link.click();
+      await checkPassage(proof, entry, label);
+      if (
+        entry.bounds &&
+        ["paid-absence", "purchase-approvals"].includes(entry.document.family)
+      ) {
+        await expectPageBox(proof.getByTestId("highlight"), entry.bounds);
+      }
+      await page.keyboard.press("Escape");
+      await expect(proof).toHaveCount(0);
+      await expect(link).toBeFocused();
+      checked.add(key);
+    }
     await page.goto("./#results/transfer");
     const picker = report.getByLabel("Choose a topic");
     await expect(picker.locator("option")).toHaveCount(positive.length);
@@ -198,22 +227,45 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
           : answer.locator("button.study-ref");
         await expect(links).toHaveCount(keys.length);
         for (const [index, key] of keys.entries()) {
-          const entry = key ? study.citations[key] : undefined;
-          if (!key || !entry) throw new Error("Unresolved follow-up source");
-          const link = links.nth(index);
-          await link.click();
-          await checkPassage(
-            proof,
-            entry,
+          await checkLink(
+            links.nth(index),
+            key,
             missing ? "Required evidence" : "Cited passage",
           );
-          await page.keyboard.press("Escape");
-          await expect(proof).toHaveCount(0);
-          await expect(link).toBeFocused();
           await expect(picker).toHaveValue(item.id);
-          checked.add(key);
         }
       });
+    }
+    await report.getByRole("button", { name: "Offline", exact: true }).click();
+    for (const [id, values] of [
+      ["small-order", ["1000", "1000.01", "5000.01", "25000.01"]],
+      ["long-service", ["0", "2", "5"]],
+    ] as const) {
+      const item = study.rows.find((row) => row.id === id);
+      if (!item?.table) throw new Error("Missing range example");
+      await picker.selectOption(id);
+      const links = report
+        .getByRole("region", { name: "Supported question" })
+        .locator("button.study-ref");
+      await expect(links).toHaveCount(3);
+      for (const [i, key] of citedKeys(item.updated).entries()) {
+        await checkLink(links.nth(i), key, "Cited passage");
+      }
+      const trial = report.getByRole("region", {
+        name: "Explore a policy range",
+      });
+      const input = trial.getByRole("textbox");
+      expect(item.table.rows).toHaveLength(values.length);
+      for (const [i, value] of values.entries()) {
+        await input.fill(value);
+        await checkLink(
+          trial.getByRole("button", { name: "Open row" }),
+          item.table.rows[i],
+          "Example row",
+        );
+        await expect(input).toHaveValue(value);
+        await expect(picker).toHaveValue(id);
+      }
     }
     expect(checked).toEqual(new Set(Object.keys(study.citations)));
   });

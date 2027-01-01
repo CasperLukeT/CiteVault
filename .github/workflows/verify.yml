@@ -51,7 +51,7 @@ jobs:
       - name: Export a clean replay without model credentials
         run: make seed replay
       - name: Compare retrieval against recorded inputs and expected evidence
-        run: make eval-smoke transfer-db
+        run: make eval-smoke transfer-db interval-study
       - name: Follow both rows using the local MCP client
         run: uv run --frozen --directory apps/api python ../../scripts/mcp_walkthrough.py
       - name: Check desktop and mobile

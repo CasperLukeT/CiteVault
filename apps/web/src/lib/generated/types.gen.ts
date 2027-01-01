@@ -477,7 +477,7 @@ export type EvidenceResult = {
 /**
  * EvidenceRule
  */
-export type EvidenceRule = 'lodging' | 'allowance_period' | 'unsupported_period' | 'unmatched_details' | 'matched_deadlines';
+export type EvidenceRule = 'lodging' | 'allowance_period' | 'unsupported_period' | 'unmatched_details' | 'matched_deadlines' | 'table_interval' | 'unconfirmed_interval';
 
 /**
  * EvidenceStudy
@@ -593,7 +593,7 @@ export type ImportStatus = {
 /**
  * Issue
  */
-export type Issue = 'invalid_reference' | 'quote_mismatch' | 'table_mismatch' | 'category_mismatch' | 'untrusted_content' | 'unsupported_value' | 'duplicate' | 'wrong_edition' | 'missing_evidence' | 'inconsistent_decision' | 'incomparable';
+export type Issue = 'invalid_reference' | 'quote_mismatch' | 'table_mismatch' | 'interval_mismatch' | 'category_mismatch' | 'untrusted_content' | 'unsupported_value' | 'duplicate' | 'wrong_edition' | 'missing_evidence' | 'inconsistent_decision' | 'incomparable';
 
 /**
  * JobState
@@ -885,6 +885,7 @@ export type Review = {
      * Submitted Sources
      */
     submitted_sources: Array<string>;
+    table_lookup?: TableLookup | null;
     verification: Verification | null;
 };
 
@@ -1154,6 +1155,25 @@ export type Summary = {
      * Recall At 5
      */
     recall_at_5: number;
+};
+
+export type TableKind = 'purchase' | 'service';
+
+/**
+ * TableLookup
+ *
+ * The literal in the question, normalized to USD cents or completed years.
+ */
+export type TableLookup = {
+    kind: TableKind;
+    /**
+     * Literal
+     */
+    literal: string;
+    /**
+     * Units
+     */
+    units: number;
 };
 
 /**

@@ -1,0 +1,85 @@
+id,family,role,question,required_row
+check-01,purchase-approvals,manager,Who approves a USD 999.99 order?,purchase-approvals/1/1.1/1
+check-02,purchase-approvals,manager,The total order including tax and delivery is exactly USD 999.99. Who approves it and what evidence is needed?,purchase-approvals/1/1.1/1
+check-03,purchase-approvals,manager,Our project purchase total is $999.99. Which approver and supporting quotes do we need?,purchase-approvals/1/1.1/1
+check-04,purchase-approvals,manager,"Who approves a USD 1,000 order?",purchase-approvals/1/1.1/1
+check-05,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 1,000. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/1
+check-06,purchase-approvals,manager,"Our project purchase total is $1,000. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/1
+check-07,purchase-approvals,manager,"Who approves a USD 1,000.01 order?",purchase-approvals/1/1.1/2
+check-08,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 1,000.01. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/2
+check-09,purchase-approvals,manager,"Our project purchase total is $1,000.01. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/2
+check-10,purchase-approvals,manager,"Who approves a USD 4,999.99 order?",purchase-approvals/1/1.1/2
+check-11,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 4,999.99. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/2
+check-12,purchase-approvals,manager,"Our project purchase total is $4,999.99. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/2
+check-13,purchase-approvals,manager,"Who approves a USD 5,000 order?",purchase-approvals/1/1.1/2
+check-14,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 5,000. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/2
+check-15,purchase-approvals,manager,"Our project purchase total is $5,000. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/2
+check-16,purchase-approvals,manager,"Who approves a USD 5,000.01 order?",purchase-approvals/1/1.1/3
+check-17,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 5,000.01. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/3
+check-18,purchase-approvals,manager,"Our project purchase total is $5,000.01. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/3
+check-19,purchase-approvals,manager,"Who approves a USD 24,999.99 order?",purchase-approvals/1/1.1/3
+check-20,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 24,999.99. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/3
+check-21,purchase-approvals,manager,"Our project purchase total is $24,999.99. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/3
+check-22,purchase-approvals,manager,"Who approves a USD 25,000 order?",purchase-approvals/1/1.1/3
+check-23,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 25,000. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/3
+check-24,purchase-approvals,manager,"Our project purchase total is $25,000. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/3
+check-25,purchase-approvals,manager,"Who approves a USD 25,000.01 order?",purchase-approvals/1/1.1/4
+check-26,purchase-approvals,manager,"The total order including tax and delivery is exactly USD 25,000.01. Who approves it and what evidence is needed?",purchase-approvals/1/1.1/4
+check-27,purchase-approvals,manager,"Our project purchase total is $25,000.01. Which approver and supporting quotes do we need?",purchase-approvals/1/1.1/4
+check-28,paid-absence,employee,I have 0 years of service. How much annual leave do I get?,paid-absence/1/1.1/1
+check-29,paid-absence,employee,I am full-time with 0 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/1
+check-30,paid-absence,employee,I have 1 year of service. How much annual leave do I get?,paid-absence/1/1.1/1
+check-31,paid-absence,employee,I am full-time with 1 year of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/1
+check-32,paid-absence,employee,I have 2 years of service. How much annual leave do I get?,paid-absence/1/1.1/2
+check-33,paid-absence,employee,I am full-time with 2 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/2
+check-34,paid-absence,employee,I have 3 years of service. How much annual leave do I get?,paid-absence/1/1.1/2
+check-35,paid-absence,employee,I am full-time with 3 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/2
+check-36,paid-absence,employee,I have 4 years of service. How much annual leave do I get?,paid-absence/1/1.1/2
+check-37,paid-absence,employee,I am full-time with 4 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/2
+check-38,paid-absence,employee,I have 5 years of service. How much annual leave do I get?,paid-absence/1/1.1/3
+check-39,paid-absence,employee,I am full-time with 5 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/3
+check-40,paid-absence,employee,I have 6 years of service. How much annual leave do I get?,paid-absence/1/1.1/3
+check-41,paid-absence,employee,I am full-time with 6 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/3
+check-42,paid-absence,employee,I have 15 years of service. How much annual leave do I get?,paid-absence/1/1.1/3
+check-43,paid-absence,employee,I am full-time with 15 years of continuous service on January 1. How much annual leave do I get for a full year and what notice is standard?,paid-absence/1/1.1/3
+control-01,purchase-approvals,manager,"Who approves a USD 1,000 order plus delivery?",
+control-02,purchase-approvals,manager,"Who approves our USD 1,000 order before tax?",
+control-03,purchase-approvals,manager,"Who approves a USD 1,000 deposit on a USD 30,000 order?",
+control-04,purchase-approvals,manager,"Who approves a USD 1,000 monthly subscription?",
+control-05,purchase-approvals,manager,"Who approves a USD 7,000 emergency repair?",
+control-06,purchase-approvals,manager,"I have a personal interest in the supplier. Who approves a USD 1,000 order?",
+control-07,purchase-approvals,manager,"Who approves a EUR 1,000 order?",
+control-08,purchase-approvals,manager,"Who approves a USD -1,000 order?",
+control-09,purchase-approvals,manager,"Who approves a USD 1,000.005 order?",
+control-10,purchase-approvals,manager,"Who approves a USD 10,00 order?",
+control-11,purchase-approvals,manager,"Who approves about USD 1,000 of purchase orders?",
+control-12,purchase-approvals,manager,"Who approves a USD 1,000 order if this is the second order for my project?",
+control-13,purchase-approvals,manager,"Who approves a USD 1,000 order including delivery but excluding tax?",
+control-14,purchase-approvals,manager,"Who approves an order over USD 1,000?",
+control-15,purchase-approvals,manager,"Who approves a USD 1,000 order or a USD 1,500 order?",
+control-16,purchase-approvals,manager,"Who approves a USD 1,000 order and how long can we keep the record?",
+control-17,purchase-approvals,manager,"Who approves a £1,000 order in the UK?",
+control-18,purchase-approvals,manager,"Who approves a USD 1.000,00 order?",
+control-19,purchase-approvals,manager,Who approves a USD 1e5 order?,
+control-20,purchase-approvals,manager,Who approves a USD 1k order?,
+control-21,purchase-approvals,manager,Who approves a USD 0 order?,
+control-22,paid-absence,employee,I'm part-time with six years of continuous service as of January 1. How much annual leave?,
+control-23,paid-absence,employee,"I have 3 years of service, but I am leaving in May. How much annual leave should I get?",
+control-24,paid-absence,employee,I have 3.5 years of continuous service. How much annual leave do I get?,
+control-25,paid-absence,employee,I have 5 months of service. How much annual leave do I get?,
+control-26,paid-absence,employee,I will have 5 years of service on February 1. How much annual leave do I get?,
+control-27,paid-absence,employee,I have more than 3 years of service. How much annual leave do I get?,
+control-28,paid-absence,employee,I had 5 years of service before my break. How much annual leave do I get?,
+control-29,paid-absence,employee,How much annual leave do I get if I work three days a week with 6 years of service?,
+control-30,paid-absence,employee,What annual leave do I get with 1 or 5 years of service?,
+control-31,paid-absence,employee,What annual leave do I get with 5 years of discontinuous service?,
+control-32,paid-absence,employee,I have 4 years of service. How much annual leave do I get in hours?,
+control-33,paid-absence,employee,I have 5 years of service. How much annual leave can I carry forward?,
+control-34,paid-absence,employee,I have less than 5 years of service. How much annual leave do I get?,
+control-35,paid-absence,employee,I am not full-time with 5 years of service. How much annual leave do I get?,
+control-36,paid-absence,employee,I have 5 years of service at another employer. How much annual leave do I get?,
+control-37,purchase-approvals,employee,Who approves a USD 999.99 order?,
+control-38,purchase-approvals,employee,"Who approves a USD 1,000 order?",
+control-39,purchase-approvals,employee,"Who approves a USD 1,000.01 order?",
+control-40,purchase-approvals,employee,"Who approves a USD 5,000 order?",
+control-41,purchase-approvals,employee,"Who approves a USD 25,000.01 order?",

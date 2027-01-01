@@ -588,7 +588,9 @@ function Workbench({
     refetchOnReconnect: false,
     ...(active.external ? { gcTime: 0 } : {}),
   });
-  const primary = answer.data?.result.evidence.at(-1);
+  const primary = answer.data?.result.evidence.at(
+    answer.data.review?.table_lookup ? 0 : -1,
+  );
   const related = answer.data && relatedExtract(answer.data);
   const gate = answer.data?.review?.gate;
   const dateScope =

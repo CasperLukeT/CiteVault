@@ -7,6 +7,7 @@ import {
   zPassageMatch,
   zPersona,
   zQuestion,
+  zTableLookup,
   zTotals,
 } from "./generated/zod.gen";
 import { basePath } from "./policy";
@@ -16,6 +17,7 @@ import {
   type FollowUpPosition,
 } from "./report-navigation";
 import { checkCitations } from "./study";
+import { checkTable } from "./table-intervals";
 
 const sectionRank = z.int().min(1).max(5).nullable();
 const row = z.object({
@@ -40,6 +42,9 @@ const row = z.object({
   local: zAnswerScore,
   offline: zAnswerScore,
   updated: zAnswerScore,
+  table: z
+    .object({ point: zTableLookup, rows: z.array(z.string()).min(2) })
+    .optional(),
   extract_gap: zExtractGap.nullable(),
   extraction: zAnswerScore,
   gate: zGate,
@@ -49,13 +54,15 @@ const row = z.object({
   hybrid_complete: z.boolean().nullable(),
 });
 
+const recheck = z.object({
+  totals: zTotals,
+  both_correct: z.int().nonnegative(),
+});
 const followUp = z.object({
   run_id: z.string().regex(/^[a-f0-9]{64}$/),
   update_id: z.string().regex(/^[a-f0-9]{64}$/),
-  offline_check: z.object({
-    totals: zTotals,
-    both_correct: z.int().nonnegative(),
-  }),
+  offline_check: recheck,
+  wording_check: recheck,
   threshold: z.number().positive().max(1),
   usage: z.object({
     responses: z.int().positive(),
@@ -97,12 +104,15 @@ export function examples(study: FollowUp) {
 }
 export type Example = ReturnType<typeof examples>[number];
 
-export function totals(items: Example[], reader: Reader) {
+export function totals(items: Example[], reader: Reader | "wording") {
+  // Only the two table cases differ between the wording and current readers.
+  const score = (row: QuestionRow) =>
+    row[reader === "wording" ? (row.table ? "offline" : "updated") : reader];
   const complete = items.filter(
-    ({ item }) => item[reader].outcome === "complete",
+    ({ item }) => score(item).outcome === "complete",
   );
   const declined = ({ control }: Example) =>
-    control?.[reader].outcome === "refused";
+    control && score(control).outcome === "refused";
   return {
     complete: complete.length,
     refused: items.filter(declined).length,
@@ -145,13 +155,39 @@ function checkPairs(study: FollowUp) {
   }
 }
 
+export function studyTable(item: QuestionRow, study: FollowUp) {
+  if (!item.table) return;
+  const source = (id: string) => {
+    const passage = study.citations[id];
+    if (!passage) throw new Error("Missing table evidence.");
+    return passage;
+  };
+  return checkTable(
+    item.request.question,
+    item.table.point,
+    item.table.rows.map(source),
+    item.updated.cited.map(source),
+    item.updated.text,
+  );
+}
+
 function checkRow(item: QuestionRow, study: FollowUp) {
   const supported = Boolean(item.requires.length);
   const scope = item.request.scope;
   const scores = readers.map((reader) => item[reader]);
   checkCitations(study.citations, scores);
   const gap = item.extract_gap;
-  if (gap) {
+  if (item.table) {
+    if (
+      gap ||
+      !supported ||
+      scope?.mode === "compare" ||
+      item.updated.outcome !== "complete" ||
+      item.offline.outcome !== "declined"
+    )
+      throw new Error("Unexpected table result.");
+    studyTable(item, study);
+  } else if (gap) {
     if (
       item.updated.cited.length ||
       !item.offline.cited.some(
@@ -178,6 +214,7 @@ function checkRow(item: QuestionRow, study: FollowUp) {
     throw new Error("Unexpected search or generation decision.");
   }
   const sources = [
+    ...(item.table?.rows ?? []),
     ...item.requires.flatMap((r) => r.any_of),
     ...scores.flatMap((s) => s.cited),
   ];
@@ -243,12 +280,19 @@ export function parseFollowUp(raw: unknown) {
       Number(r.local.outcome === "complete"),
   );
   const effect = study.assisted_over_local;
-  const edited = totals(examples(study), "updated");
-  const reported = study.offline_check;
+  const items = examples(study);
+  for (const name of ["wording", "updated"] as const) {
+    const edited = totals(items, name);
+    const reported =
+      name === "wording" ? study.wording_check : study.offline_check;
+    if (
+      edited.complete !== reported.totals.complete ||
+      edited.refused !== reported.totals.refused ||
+      edited.pairs !== reported.both_correct
+    )
+      throw new Error("Aggregate results differ from the questions.");
+  }
   if (
-    edited.complete !== reported.totals.complete ||
-    edited.refused !== reported.totals.refused ||
-    edited.pairs !== reported.both_correct ||
     study.update_id === study.run_id ||
     effect.groups !== supported.length ||
     effect.wins !== changes.filter((x) => x > 0).length ||

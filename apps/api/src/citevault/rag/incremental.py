@@ -52,7 +52,7 @@ class Preview:
         for row in rows[self.processed :]:
             if row.source in self.seen or row.source > len(self.sources):
                 continue
-            if issue(row, self.sources[row.source - 1], self.question) is None:
+            if issue(row, self.sources[row.source - 1], self.question, self.sources) is None:
                 visible.append(row)
                 self.seen.add(row.source)
         self.processed = len(rows)

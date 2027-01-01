@@ -1,9 +1,12 @@
+import type { ReactNode } from "react";
+
 interface Props {
   content: string;
   className: "key-values" | "passage-values";
+  reference?: ReactNode;
 }
 
-export function TableRow({ content, className }: Props) {
+export function TableRow({ content, className, reference }: Props) {
   const cells = content.split(" | ").map((cell) => {
     const index = cell.indexOf(": ");
     return { cell, index };
@@ -16,7 +19,10 @@ export function TableRow({ content, className }: Props) {
       {cells.map(({ cell, index }, position) => (
         <div key={position}>
           <dt>{cell.slice(0, index)}</dt>
-          <dd>{cell.slice(index + 2)}</dd>
+          <dd>
+            {cell.slice(index + 2)}
+            {position === 0 && reference}
+          </dd>
         </div>
       ))}
     </dl>

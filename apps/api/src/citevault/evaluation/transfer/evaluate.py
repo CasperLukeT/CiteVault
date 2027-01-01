@@ -6,7 +6,7 @@ from statistics import median
 import numpy as np
 
 from citevault.adapters.llm.recordings import Recordings
-from citevault.application.assistance import assistance
+from citevault.application.assistance import OfflineReader, assistance
 from citevault.domain.assistance import EvidenceRule, Gate, Review
 from citevault.domain.events import SourcesEvent, VerificationEvent
 from citevault.domain.search import Contract, PassageMatch
@@ -63,13 +63,13 @@ class Results(Contract):
 
 
 async def examine(
-    case: Case, path: SearchPath, records: Recordings | None, *, check_wording: bool = True
+    case: Case, path: SearchPath, records: Recordings | None, *, reader: OfflineReader = "current"
 ) -> tuple[AnswerScore, Review]:
     extraction = answer_from(case.request, path.context)
     selected = {p.passage_id for branch in path.context for p in branch}
     event = None
     async for part in assistance(
-        case.request, path.trace, extraction, records, None, check_wording=check_wording
+        case.request, path.trace, extraction, records, None, reader=reader
     ):
         if isinstance(part, SourcesEvent) and not set(part.passages).issubset(selected):
             raise ValueError(f"{case.id}: model input outside the retrieved context")
@@ -96,9 +96,9 @@ async def assess_case(
         if records.find(key, job.prompt) is None:
             raise ValueError(f"{case.id}: exact generation missing")
     # Freeze all three readers at registration. Recheck the new fallback separately.
-    offline, _ = await examine(case, views.offline, None, check_wording=False)
-    local, _ = await examine(case, views.hybrid, None, check_wording=False)
-    assisted, review = await examine(case, views.hybrid, records, check_wording=False)
+    offline, _ = await examine(case, views.offline, None, reader="original")
+    local, _ = await examine(case, views.hybrid, None, reader="original")
+    assisted, review = await examine(case, views.hybrid, records, reader="original")
     if (review.response is None) != (key is None):
         raise ValueError(f"{case.id}: generation coverage differs from application")
     return Row(

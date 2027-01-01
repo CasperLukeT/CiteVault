@@ -193,6 +193,17 @@ These are narrow English patterns with no access to the evaluation labels. Relev
 
 [Contrast tests](../apps/api/tests/test_policy_evidence.py) · [Keyword-only queries against PostgreSQL](../apps/api/tests/test_policy_paths.py) · [Generation boundary](../apps/api/tests/test_live.py) · [Answer experiment](../data/eval/README.md#controls)
 
+## 016 · Check the row against the question
+
+The top search result for an order of exactly USD 1,000 pointed to the band for orders **over** USD 1,000. A genuine citation can support the wrong decision. The [range check](../apps/api/src/citevault/rag/interval_evidence.py) works on the passages already selected for the reader, without fetching a missing row or consulting the test labels.
+
+1. [Recognize one value](../apps/api/src/citevault/rag/intervals.py) in a narrow English question. Purchase totals use integer cents. Continuous service uses completed years. Extra precision, alternative amounts and unsupported conditions prevent a lookup.
+2. Read every range from one table. Require consecutive row numbers, the same page and edition, bounds for each highlight, a known heading, the instruction above the table and the scope paragraph. Check that the ranges cover the domain exactly once. Internally, the first approval band ends just before 100,001 cents. The last leave band starts at five years.
+3. Check each proposed table row against the question before previewing it or accepting a final draft. A question naming a whole band can quote that exact label. An individual amount needs a matching interval. This check can reject a row. It does not force the model to supply a complete answer.
+4. With generation off, a successful lookup returns the matching row and both conditions as three separate citations. The [browser](../apps/web/src/lib/table-intervals.ts) reconstructs the inclusive endpoints and checks the value, answer and citations. In the public report, changing the example uses the stored rows locally. The original question and score stay fixed.
+
+The two supported layouts belong to the fictional handbook. Cutoffs and cell values come from the passages. The instruction and scope text must match reviewed wording. A missing row, changed clause or split table can therefore cost a valid answer. No calculation prorates leave or decides whether related purchases should be combined. See the [boundary study](../data/eval/intervals/README.md) and [tests with changed cutoffs](../apps/api/tests/test_intervals.py).
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.

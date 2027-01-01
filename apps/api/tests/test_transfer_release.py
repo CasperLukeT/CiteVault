@@ -23,8 +23,12 @@ async def test_transfer_readers_see_the_same_results_and_passages() -> None:
     public = json.loads(READER.read_bytes())
     assert public == await presentation(bank, report, library, searches)
     current = Outcomes.model_validate(public["offline_check"])
+    wording = Outcomes.model_validate(public["wording_check"])
     assert decisions("First offline reader", report.offline) in guide
+    assert decisions("Wording check", wording) in guide
     assert decisions("Updated offline reader", current) in guide
+    assert (wording.totals.complete, current.totals.complete) == (9, 11)
+    assert wording.totals.refused == current.totals.refused == 12
     assert public["update_id"] != report.run_id == public["run_id"]
     changes = Counter(
         (row["offline"]["outcome"], row["updated"]["outcome"])
@@ -32,6 +36,18 @@ async def test_transfer_readers_see_the_same_results_and_passages() -> None:
         if row["extract_gap"]
     )
     assert changes == {("overreach", "refused"): 3, ("complete", "declined"): 5}
+    tables = {r["id"]: r for r in public["rows"] if "table" in r}
+    assert set(tables) == {"small-order", "long-service"}
+    for key, units, count in (("small-order", 100_000, 4), ("long-service", 6, 3)):
+        sample = tables[key]
+        assert sample["table"]["point"]["units"] == units
+        assert len(sample["table"]["rows"]) == count
+        assert sample["offline"]["outcome"] == "declined"
+        assert sample["updated"]["outcome"] == "complete"
+        first_cited, instruction, scope = sample["updated"]["cited"]
+        assert first_cited in sample["table"]["rows"]
+        assert library[first_cited].section_id == library[instruction].section_id
+        assert library[scope].section_path == "1.0"
     assert [
         row["id"]
         for row in public["rows"]

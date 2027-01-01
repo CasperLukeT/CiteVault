@@ -62,7 +62,7 @@ def test_rebuild_study_from_recorded_calls_and_edition_keys(tmp_path: Path) -> N
     )
 
 
-async def test_wording_check_on_the_earlier_hybrid_contexts() -> None:
+async def test_offline_checks_on_the_earlier_hybrid_contexts() -> None:
     """Keep the original arms. Show the cost of the new fallback on the same passages."""
     report = Report.model_validate_json((EVAL / "retrieval_report.json").read_bytes())
     inputs = Scores.model_validate_json(PATH.read_bytes())
@@ -70,6 +70,8 @@ async def test_wording_check_on_the_earlier_hybrid_contexts() -> None:
     library = sources()
     records = Recordings.load()
     changed = set()
+    gains = set()
+    worded = []
     current = []
     for case, row in zip(cases("golden_dataset"), report.cases, strict=True):
         trace, context = rebuild(case, row, inputs.selected[case.id], library)
@@ -79,13 +81,19 @@ async def test_wording_check_on_the_earlier_hybrid_contexts() -> None:
         assert assisted == (
             original.policy_evidence.result if original.policy_evidence else original.answer
         )
-        previous, _ = await examine(case, path, None, check_wording=False)
+        previous, _ = await examine(case, path, None, reader="original")
         assert previous == original.local_only
-        now, review = await examine(case, path, None)
-        if now != previous:
+        strict, review = await examine(case, path, None, reader="wording")
+        if strict != previous:
             assert review.extract_gap
-            assert (previous.outcome, now.outcome) == ("complete", "declined")
+            assert (previous.outcome, strict.outcome) == ("complete", "declined")
             changed.add(case.id)
+        worded.append(strict)
+        now, review = await examine(case, path, None)
+        if now != strict:
+            assert review.table_lookup and not review.extract_gap
+            assert (strict.outcome, now.outcome) == ("declined", "complete")
+            gains.add(case.id)
         current.append(now)
     assert changed == {
         "canary-share",
@@ -94,8 +102,10 @@ async def test_wording_check_on_the_earlier_hybrid_contexts() -> None:
         "incomplete-packet",
         "supplier-approval",
     }
-    summary = totals(current)
-    assert (summary.complete, summary.refused, summary.overreach) == (8, 10, 0)
+    assert gains == {"band-director", "leave-band"}
+    for arm, expected in [(worded, 8), (current, 10)]:
+        summary = totals(arm)
+        assert (summary.complete, summary.refused, summary.overreach) == (expected, 10, 0)
 
 
 def test_claim_without_source_or_with_inflated_value_cannot_pass() -> None:
