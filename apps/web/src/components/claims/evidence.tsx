@@ -118,6 +118,7 @@ function trace(c: Calculation, input: Request) {
 
 type Props = {
   decision: Decision;
+  alternative: Decision | undefined;
   input: Request;
   close: () => void;
   omit: (file: string) => void;
@@ -127,7 +128,13 @@ export function distinct(sources: Source[]) {
     new Map(sources.map(({ book }) => [book.file, book])).values(),
   );
 }
-export function Evidence({ decision: c, input, close, omit }: Props) {
+export function Evidence({
+  decision: c,
+  alternative,
+  input,
+  close,
+  omit,
+}: Props) {
   const rows =
     "within" in c
       ? trace(c, input)
@@ -158,6 +165,29 @@ export function Evidence({ decision: c, input, close, omit }: Props) {
           Select any answer to open the highlighted passage in the original PDF.
         </p>
       </div>
+      {"within" in c &&
+        alternative &&
+        "within" in alternative &&
+        c.limit.source.book.file !== alternative.limit.source.book.file &&
+        c.limit.amount !== alternative.limit.amount && (
+          <aside className="cv-alternative">
+            <strong>
+              Why use {money(c.limit.amount)} instead of{" "}
+              {money(alternative.limit.amount)}?
+            </strong>
+            <p>
+              The {c.timing.basis} on {day(c.spending)} sets the base limit. The{" "}
+              <button
+                className="cv-inline"
+                aria-haspopup="dialog"
+                onClick={focusTrigger(() => open(alternative.limit.source))}
+              >
+                {money(alternative.limit.amount)} edition
+              </button>{" "}
+              took effect on {day(alternative.limit.source.book.from)}.
+            </p>
+          </aside>
+        )}
       <div className="cv-evidence-list">
         {rows.map(({ source, title, answer }) => (
           <button

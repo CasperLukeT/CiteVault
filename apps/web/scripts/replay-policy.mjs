@@ -67,6 +67,7 @@ if (process.env.CITEVAULT_REPLAY === "1") {
   for (const asset of [
     "cover.webp",
     "share.png",
+    "claim.png",
     "walkthrough.mp4",
     "walkthrough.webm",
   ]) {

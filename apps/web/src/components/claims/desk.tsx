@@ -41,12 +41,20 @@ import { Library } from "./library";
 import "./desk.css";
 import "./sheets.css";
 
-export const initialFile = {
+type FileState = {
+  input: Request;
+  tab: "year" | "course" | "custom";
+  omitted: string;
+  custom?: Request;
+  report: { different: boolean; selection: number | null };
+};
+
+export const initialFile: FileState = {
   input: crossYear,
   omitted: "",
-  tab: "year" as "year" | "course" | "custom",
+  tab: "year",
+  report: { different: false, selection: null },
 };
-type FileState = typeof initialFile;
 type Props = {
   file: FileState;
   setFile: (file: FileState) => void;
@@ -241,10 +249,16 @@ export function ClaimDesk({ file, setFile, view, resultsHref }: Props) {
     open(null);
   }
   function reset() {
-    setFile(initialFile);
+    setFile({ ...initialFile, report: file.report });
   }
   function save(request: Request) {
-    setFile({ input: request, tab: "custom", omitted: "" });
+    setFile({
+      ...file,
+      input: request,
+      custom: request,
+      tab: "custom",
+      omitted: "",
+    });
     close();
   }
   return (
@@ -260,6 +274,9 @@ export function ClaimDesk({ file, setFile, view, resultsHref }: Props) {
           >
             <Search size={17} />
             <span>Search PDFs</span>
+            <span aria-hidden="true" className="cv-file-count">
+              {library ? library.books.length + " PDFs" : "PDFs"}
+            </span>
           </a>
           <a className="open" href="#workspace">
             More questions <ArrowUpRight size={17} />
@@ -271,13 +288,18 @@ export function ClaimDesk({ file, setFile, view, resultsHref }: Props) {
       </header>
       <main className="cv-file">
         <nav className="cv-folders" aria-label="Example claims">
-          <button aria-pressed={tab === "year"} onClick={reset}>
+          <button
+            aria-pressed={tab === "year"}
+            onClick={() =>
+              setFile({ ...file, input: crossYear, tab: "year", omitted: "" })
+            }
+          >
             <CalendarDays /> Year-end
           </button>
           <button
             aria-pressed={tab === "course"}
             onClick={() =>
-              setFile({ input: standard, tab: "course", omitted: "" })
+              setFile({ ...file, input: standard, tab: "course", omitted: "" })
             }
           >
             <BookOpen /> Course
@@ -285,10 +307,23 @@ export function ClaimDesk({ file, setFile, view, resultsHref }: Props) {
           <a href="#receipt">
             <ReceiptText /> Quick check
           </a>
-          {tab === "custom" && (
-            <span>
-              <PencilLine /> Your claim
-            </span>
+          {file.custom && (
+            <button
+              aria-label="Your claim"
+              className="cv-personal-tab"
+              aria-pressed={tab === "custom"}
+              onClick={() =>
+                file.custom &&
+                setFile({
+                  ...file,
+                  input: file.custom,
+                  tab: "custom",
+                  omitted: "",
+                })
+              }
+            >
+              <PencilLine /> <span>Your claim</span>
+            </button>
           )}
         </nav>
         <div className="cv-stock">
@@ -356,6 +391,9 @@ export function ClaimDesk({ file, setFile, view, resultsHref }: Props) {
                   setFile({
                     ...file,
                     input: { ...input, signed: !input.signed },
+                    ...(tab === "custom" && {
+                      custom: { ...input, signed: !input.signed },
+                    }),
                   })
                 }
               >
@@ -412,19 +450,26 @@ export function ClaimDesk({ file, setFile, view, resultsHref }: Props) {
           input={input}
           decision={decision}
           close={close}
-          omit={(file) => {
-            setFile({ input, tab, omitted: file });
+          alternative={rules && assess(rules, input, "filing")}
+          omit={(name) => {
+            setFile({ ...file, omitted: name });
             close();
           }}
         />
       )}
       {view === "library" && library && (
-        <Library books={library.books} close={backToDesk} />
+        <Library
+          rules={library.rules}
+          books={library.books}
+          close={backToDesk}
+        />
       )}
       {view === "report" && library && (
         <ClaimReport
           rules={library.rules}
           resultsHref={resultsHref}
+          visit={file.report}
+          saveVisit={(report) => setFile({ ...file, report })}
           close={backToDesk}
           load={(request) => {
             save(request);

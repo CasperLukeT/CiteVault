@@ -204,6 +204,16 @@ The top search result for an order of exactly USD 1,000 pointed to the band for 
 
 The two supported layouts belong to the fictional handbook. Cutoffs and cell values come from the passages. The instruction and scope text must match reviewed wording. A missing row, changed clause or split table can therefore cost a valid answer. No calculation prorates leave or decides whether related purchases should be combined. See the [boundary study](../data/eval/intervals/README.md) and [tests with changed cutoffs](../apps/api/tests/test_intervals.py).
 
+## 017 · Separate policy lookup from expense arithmetic
+
+An employee can buy an item under one edition and file under another. Selecting one edition for the entire question silently changes the answer. The [claim desk](../data/claims/README.md) follows the buying guide, retrieves the date rule for that budget, then fetches each applicable clause. Money stays in integer cents. The approval threshold applies to the price before any deduction. An unknown item, conflicting match or missing instruction blocks the calculation.
+
+This collection is separate from the saved model comparisons. The public path can verify an employee expense under the supported clause format without a model call. The older approval matrix in the RAG workspace covers purchase commitments. It does not set the expense claim signature rules.
+
+[Library searches](../apps/web/src/lib/claims/archive.ts) rank paragraphs from all published editions. A recognized item and topic also link directly to the applicable budget in each issue. Open a file to check the actual text. The highlighted paragraph comes from a page in the indexed PDF. Missing or changed bytes disable the overlay.
+
+The [local reader](../apps/web/src/lib/claims/local-pdf.ts) accepts user-selected text PDFs in memory. It groups adjacent lines, ranks the passages and narrows a hit to the shortest run of matching lines before highlighting. It never submits file bytes, filenames or search terms to the API. Closing the reader drops its file references. Scans, unusual reading orders and tables with split text can require manual review.
+
 ## Trust boundaries
 
 - **Demo identity.** Anyone can select any demo persona. The API signs that choice in an HTTP-only cookie and ignores client-supplied role claims. An optional expected-persona header rejects stale tabs. A real deployment would need an identity provider and trusted role assignments.

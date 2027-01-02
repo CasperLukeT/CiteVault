@@ -1,5 +1,5 @@
 import { words } from "./archive";
-import type { Request } from "./assess";
+import { assess, type Request } from "./assess";
 import type { Rules } from "./rules";
 
 const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
@@ -13,14 +13,17 @@ function parseDate(date: string) {
   ].join("-");
 }
 
-function findItem(text: string, rules: Rules) {
+export function findItem(text: string, rules: Rules) {
   const note = " " + words(text) + " ";
   const found: { start: number; end: number; name: string }[] = [];
   for (const [name, products] of rules.names) {
-    const start = note.indexOf(" " + name + " ");
-    if (start === -1) continue;
-    for (const product of products)
-      found.push({ start, end: start + name.length, name: product.item });
+    const needle = " " + name + " ";
+    let start = note.indexOf(needle);
+    while (start >= 0) {
+      for (const product of products)
+        found.push({ start, end: start + name.length, name: product.item });
+      start = note.indexOf(needle, start + name.length);
+    }
   }
   const options = new Set(
     found
@@ -84,11 +87,12 @@ export function readNote(text: string, rules: Rules): Request {
   }
   result.issued =
     /\bcompany[- ]issued\b/i.test(text) && !/\b(no|not|never)\b/i.test(text);
+  const decision = assess(rules, result);
   result.signed =
-    /\bsigned\b/i.test(text) &&
+    "exception" in decision &&
     !/\b(no|not|never|without|unsigned)\b/i.test(text) &&
-    rules.facts.some(
-      (f) => f.kind === "exception" && words(text).includes(words(f.name)),
+    (" " + words(text) + " ").includes(
+      " signed " + words(decision.exception.name) + " ",
     );
   return result;
 }

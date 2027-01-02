@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useEffect, useRef } from "react";
 import {
   ArrowRight,
   ChartNoAxesColumn,
@@ -39,19 +39,30 @@ function summary(c: Decision | Result["expected"]) {
   );
 }
 
+type Visit = { selection: number | null; different: boolean };
+
 function Case({
+  expanded,
+  toggle,
   row,
   load,
   index,
 }: {
+  expanded: boolean;
+  toggle: () => void;
   row: Result;
   load: (request: Request) => void;
   index: number;
 }) {
   const { request, baseline, pass, expected, filing, policy } = row;
   return (
-    <details className="cv-case">
-      <summary>
+    <details className="cv-case" open={expanded}>
+      <summary
+        onClick={(event) => {
+          event.preventDefault();
+          toggle();
+        }}
+      >
         <span className="cv-small">{String(index + 1).padStart(2, "0")}</span>
         <b>{request.item}</b>
         <span className="cv-result" data-same={pass === baseline}>
@@ -91,11 +102,15 @@ function Case({
 }
 
 export function ClaimReport({
+  visit,
+  saveVisit,
   rules,
   resultsHref,
   close,
   load,
 }: {
+  visit: Visit;
+  saveVisit: (visit: Visit) => void;
   rules: Rules;
   resultsHref: string;
   close: () => void;
@@ -104,7 +119,21 @@ export function ClaimReport({
   const rows = useMemo(() => compare(rules), [rules]);
   const policy = rows.filter((r) => r.pass).length;
   const baseline = rows.filter((r) => r.baseline).length;
-  const [filter, show] = useState(false);
+  const filter = visit.different;
+  const list = useRef<HTMLDivElement>(null);
+  const initial = useRef(visit.selection);
+  function reveal() {
+    requestAnimationFrame(() => {
+      const entry = list.current?.querySelector<HTMLDivElement>(
+        ".cv-case[open] summary",
+      );
+      entry?.focus({ preventScroll: true });
+      entry?.scrollIntoView({ block: "start" });
+    });
+  }
+  useEffect(() => {
+    if (initial.current !== null) reveal();
+  }, []);
   return (
     <Sheet title="Claim checks" kind="checks" close={close}>
       <div className="cv-comparison">
@@ -149,11 +178,16 @@ export function ClaimReport({
         <button
           className="cv-btn"
           onClick={() => {
-            const sample = rows.find((row) => row.pass && !row.baseline);
-            if (sample) load(sample.request);
+            const selection = rows.findIndex(
+              (row) => row.pass && !row.baseline,
+            );
+            if (selection >= 0) {
+              saveVisit({ ...visit, selection });
+              reveal();
+            }
           }}
         >
-          Try a case that changed <ArrowRight size={16} />
+          See where the results differ <ArrowRight size={16} />
         </button>
         <a className="cv-inline" href={resultsHref} onClick={visitReport}>
           <ChartNoAxesColumn size={17} /> Earlier search & answer study{" "}
@@ -186,15 +220,27 @@ export function ClaimReport({
           <input
             type="checkbox"
             checked={filter}
-            onChange={() => show(!filter)}
+            onChange={() => saveVisit({ selection: null, different: !filter })}
           />
           Only differences
         </label>
       </div>
-      <div>
+      <div ref={list}>
         {rows.map((row, i) =>
           filter && row.baseline === row.pass ? null : (
-            <Case row={row} index={i} load={load} key={i} />
+            <Case
+              expanded={visit.selection === i}
+              toggle={() =>
+                saveVisit({
+                  ...visit,
+                  selection: visit.selection === i ? null : i,
+                })
+              }
+              row={row}
+              index={i}
+              load={load}
+              key={i}
+            />
           ),
         )}
       </div>

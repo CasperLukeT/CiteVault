@@ -773,3 +773,47 @@
     }
   }
 }
+
+.cv-desk.case-cover {
+  .cv-folders .cv-personal-tab[aria-pressed="false"] {
+    --t: #b4cfaa;
+  }
+  .cv-file-count {
+    display: none;
+  }
+  .cv-file:has(.cv-personal-tab) .cv-folders::after {
+    box-shadow: -2.2em 0 #c6ac7e;
+  }
+  @media (max-width: 850px) {
+    .cv-folders .cv-personal-tab {
+      flex: 0 0 3em;
+      margin-right: 0.32em;
+      padding-inline: 0.46em;
+      span {
+        display: none;
+      }
+    }
+    .cv-folders:has(.cv-personal-tab) > * {
+      padding-inline: 0.34em;
+      gap: 0.24em;
+    }
+  }
+  @media (min-width: 355px) and (max-width: 850px) {
+    .head nav {
+      gap: 10px;
+    }
+    .head .cv-search-link {
+      gap: 4px;
+      .cv-file-count {
+        display: inline;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+    }
+  }
+  @media (max-width: 380px) {
+    .cv-folders:has(.cv-personal-tab) > :not(.cv-personal-tab) svg {
+      display: none;
+    }
+  }
+}

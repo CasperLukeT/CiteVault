@@ -25,7 +25,7 @@ KEYS = (
     "CITEVAULT_GEMINI_API_KEY",
 )
 _PAGES = {"index.html", "watch/index.html", "404.html", "404/index.html", "_not-found/index.html"}
-TOUR_ASSETS = ("cover.webp", "share.png", "walkthrough.mp4", "walkthrough.webm")
+TOUR_ASSETS = ("cover.webp", "share.png", "claim.png", "walkthrough.mp4", "walkthrough.webm")
 _FRAMEWORK = re.compile(
     r"(?:_next/static/[\w./-]+\.(?:js|css|woff2|svg)"
     r"|(?:(?:_not-found|watch)/)?(?:__next\.[\w./-]+|index)\.txt|icon\.svg)"

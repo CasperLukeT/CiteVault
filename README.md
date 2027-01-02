@@ -1,24 +1,36 @@
 # CiteVault
 
-**Which company rule applies to this $420 receipt?** CiteVault answers employees’ policy questions and opens the exact line behind each answer. A reviewer can check the amount, the date and the policy version before making a decision.
+**Can I claim all $420?** An employee bought a monitor in December, received the invoice in January and filed four weeks after purchase. CiteVault checks the expense against seven policies and opens each answer on the original PDF page.
 
-At fictional Northstar Labs, the monthly remote-work limit fell from **$500 to $300** on January 1, 2026. With no earlier spending, the same purchase leaves **$80 to spare** on December 31 and goes **$120 over** a day later.
+**$380 fits the budget.** The purchase date sets a $500 limit, with $120 already used. Filing was on time. The January signing rules still require both a manager and a finance lead. The company and policies are fictional.
 
-**[Try the receipt](https://casperluket.github.io/CiteVault/)** · [Explore eight questions](https://casperluket.github.io/CiteVault/#workspace) · [Watch the 40-second tour](https://casperluket.github.io/CiteVault/watch/) · [Open the test report](https://casperluket.github.io/CiteVault/#results)
+**[Try the claim](https://casperluket.github.io/CiteVault/)** · [Search 24 PDFs or your own files](https://casperluket.github.io/CiteVault/#claim/library) · [Inspect all 30 checks](https://casperluket.github.io/CiteVault/#claim/report) · [Explore the RAG workspace](https://casperluket.github.io/CiteVault/#workspace)
 
-[![A $420 receipt clipped to a policy file, stamped $120 over the January limit.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
+[![A $420 monitor purchase on a year-end claim. The expense file shows $380 available, $40 over and a link to seven sources.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
 
 ## Try it in a minute
 
-1. **Move the purchase back one day.** Choose **Dec 31, 2025**. Watch the stamp change, then select **Check the original policy** and **Open PDF** to see where the $500 limit comes from.
-2. **Check both versions.** Close the PDF and select **Compare both policies**. Choose either amount to highlight its row on page 2. Try a different amount with **Try a purchase**.
-3. **Take one source away.** Close the calculator and select **Hide the older policy (v1)**. CiteVault can still verify the current limit. It can no longer calculate a change.
+1. **Show 7 sources.** Open **How much fits?** to see where $500 comes from. **Who needs to sign?** points to a different manual and year. The invoice alone cannot answer either question.
+2. **Try a signed exception.** The extra $70 and six days leave $30 after the purchase and move the deadline to February 4. Set a required PDF aside in the sources window and see why the amount disappears.
+3. **Edit claim.** Browse 120 items or start from a written question. Try an online course, a late filing or a company-issued item. **Quick check** keeps the [simple two-date example](https://casperluket.github.io/CiteVault/#receipt) available.
+
+## What changes when a claim crosses editions?
+
+[Thirty hand-checked examples](https://casperluket.github.io/CiteVault/#claim/report) compare two ways to choose PDFs. Using the filing date for every lookup matched **16/30** expected outcomes. Reading each policy’s date instructions matched **30/30**. The inputs and arithmetic stayed fixed. The examples deliberately stress year boundaries and were used in development. This measures a narrow set of rules, with no inference about real-world accuracy or reimbursements.
+
+The [24 manuals](data/claims/README.md) span **228 pages**. The browser searches the extracted paragraphs, reads clauses written in a defined format and calculates in cents. The [publication test](apps/web/e2e/claim-publication.spec.ts) changes document content, names and page order, builds fresh PDFs and checks the new result through the browser.
+
+**Bring your own text PDFs.** In [Search PDFs](https://casperluket.github.io/CiteVault/#claim/library), choose **Search your PDFs**. Keyword matching and page previews run in this tab. The files are kept separate from the expense calculation. For full-text and vector retrieval, role checks and document publication, [run the workspace locally](#run-locally).
+
+## Explore the RAG workspace
+
+[Watch the 40-second tour](https://casperluket.github.io/CiteVault/watch/) · [Open the search and answer study](https://casperluket.github.io/CiteVault/#results)
 
 In the [workspace](https://casperluket.github.io/CiteVault/#workspace), **Quick guide** gives you a different task in each folder. On a phone, the menu at the top left lists all eight questions.
 
 [![The policy workspace compares the monthly limits. A guide explains how to open the matching PDF row.](docs/workspace.png)](https://casperluket.github.io/CiteVault/#workspace)
 
-**What runs here?** The public demo replays saved searches and responses using fictional files. You can switch roles, inspect citations and change purchase amounts without a key. All the examples are public. To ask your own question, import a document or test database access controls, [run CiteVault locally](#run-locally).
+**What runs here?** The public workspace replays saved searches and responses from a separate fictional handbook. The earlier studies below use that handbook. The expense checker and PDF search run in the browser without a model key. You can switch roles, inspect citations and change purchase amounts without a key. All the examples are public. To run a new RAG query, publish a document or test database access controls, [run CiteVault locally](#run-locally).
 
 <details>
 <summary>Four more things to try in the workspace</summary>
@@ -184,7 +196,7 @@ make replay e2e e2e-api e2e-imports
 make evaluate transfer transfer-db interval-study
 ```
 
-The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
+The development workspace uses `citevault`. The benchmark and static export use `citevault_study`, which denies connections from the upload role. Integration tests use `citevault_test` with real PostgreSQL roles and disposable schemas for import tests. Browser checks cover replay, the local app and [publication through the worker](apps/web/e2e/imports.spec.ts). Stop any running preview, API and web servers first. [CI](https://github.com/CasperLukeT/CiteVault/actions/workflows/verify.yml) also rebuilds the [fictional corpus](data/seed/), published study, the [expense manuals](data/claims/), and [web contracts](apps/web/src/lib/generated/) and checks for drift before deployment.
 
 Use [the browser checks](docs/operations.md#check-evidence-in-a-browser) to follow every example and run selected scenarios in Firefox and WebKit. From the deployed revision, use `make verify-public` to [check the public files](docs/operations.md#verify-the-published-demo) against the current commit, report and source documents.
 

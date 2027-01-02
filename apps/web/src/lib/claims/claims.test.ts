@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { archive, fullText, passages, type Issue } from "./archive";
 import { assess, invalid } from "./assess";
 import { buildRules } from "./rules";
+import { related } from "./related";
 import { compare } from "./checks";
 import { readNote } from "./note";
 import { crossYear, noteExample } from "./examples";
@@ -197,4 +198,36 @@ it("extracts labelled facts for review and leaves missing, repeated and ambiguou
     filing: "",
   });
   expect(readNote("I bought a monitor and a mouse", rules).item).toBe("");
+});
+
+it("follows item aliases into another manual when the question names no budget", () => {
+  const match = related(rules, "Who approves a laptop dock?");
+  expect(match).toMatchObject({
+    product: { item: "USB hub", group: "Home office" },
+    kind: "approval",
+  });
+  expect(match?.clauses.map((f) => f.source.book.code)).toEqual([
+    "AP-401",
+    "AP-401",
+  ]);
+  expect(
+    related(rules, "When is the deadline for a monitor arm?"),
+  ).toMatchObject({ product: { item: "Monitor arm" }, kind: "deadline" });
+  expect(related(rules, "What about a gift card?")?.clauses).toHaveLength(0);
+  expect(
+    related(rules, "Laptop dock and water dispenser hire"),
+  ).toBeUndefined();
+});
+
+it("ties the signed exception in a note to the item and dates under review", () => {
+  const text =
+    "Bought a monitor on 2025-12-30 for $420, invoice 2026-01-03, filed 2026-01-27, used $120.";
+  expect(readNote(text + " Signed workspace adjustment.", rules).signed).toBe(
+    true,
+  );
+  expect(readNote(text + " Signed location change.", rules).signed).toBe(false);
+  expect(
+    readNote(text + " Without a signed workspace adjustment.", rules).signed,
+  ).toBe(false);
+  expect(readNote("A monitor arm and a monitor", rules).item).toBe("");
 });

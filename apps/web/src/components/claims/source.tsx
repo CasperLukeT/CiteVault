@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 import { basePath } from "@/lib/policy";
 import { day } from "@/lib/claims/assess";
 import type { Source } from "@/lib/claims/archive";
+import type { Selection } from "@/lib/claims/passage";
 import { Sheet } from "./sheet";
 const PageView = dynamic(() => import("./page-view"), {
   ssr: false,
@@ -20,21 +21,33 @@ export function SourceSheet({
   source,
   close,
 }: {
-  source: Source;
+  source: Source | Selection;
   close: () => void;
 }) {
-  const { book, article, paragraph } = source;
-  const [page, setPage] = useState(article.page);
+  const local = "file" in source;
+  const total = local ? source.pages : source.book.pages;
+  const cited = local ? source.page : source.article.page;
+  const [page, setPage] = useState(cited);
   const [zoom, setZoom] = useState(false);
-  const url = basePath + "/claims/" + book.file;
   return (
-    <Sheet title={book.title} kind="reader" close={close}>
+    <Sheet
+      title={local ? source.file.name : source.book.title}
+      kind="reader"
+      close={close}
+    >
       <div className="cv-quote">
         <div className="cv-small">
-          {book.code} · {day(book.from)} – {day(book.until)} · §{" "}
-          {article.section}
+          {local
+            ? "Your PDF · page " + cited
+            : source.book.code +
+              " · " +
+              day(source.book.from) +
+              " – " +
+              day(source.book.until) +
+              " · § " +
+              source.article.section}
         </div>
-        <blockquote>“{paragraph.text}”</blockquote>
+        <blockquote>“{local ? source.text : source.paragraph.text}”</blockquote>
       </div>
       <div className="cv-toolbar">
         <button
@@ -46,12 +59,12 @@ export function SourceSheet({
           <ChevronLeft size={17} />
         </button>
         <span aria-live="polite">
-          {page} / {book.pages}
+          {page} / {total}
         </span>
         <button
           className="cv-square"
           aria-label="Next page"
-          disabled={page >= book.pages}
+          disabled={page >= total}
           onClick={() => setPage(page + 1)}
         >
           <ChevronRight size={17} />
@@ -63,21 +76,23 @@ export function SourceSheet({
         >
           {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
         </button>
-        {page !== article.page && (
-          <button className="cv-inline" onClick={() => setPage(article.page)}>
+        {page !== cited && (
+          <button className="cv-inline" onClick={() => setPage(cited)}>
             Cited page
           </button>
         )}
-        <a
-          className="cv-inline"
-          href={url + "#page=" + page}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          PDF <ExternalLink size={14} />
-        </a>
+        {!local && (
+          <a
+            className="cv-inline"
+            href={basePath + "/claims/" + source.book.file + "#page=" + page}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            PDF <ExternalLink size={14} />
+          </a>
+        )}
       </div>
-      <PageView key={page} page={page} url={url} zoom={zoom} source={source} />
+      <PageView key={page} page={page} zoom={zoom} source={source} />
     </Sheet>
   );
 }

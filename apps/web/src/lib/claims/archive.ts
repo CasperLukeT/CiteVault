@@ -58,12 +58,13 @@ export function edition(book: Issue) {
 
 export function words(text: string) {
   return text
+    .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
 }
 
-function terms(text: string) {
+export function terms(text: string) {
   return words(text)
     .split(" ")
     .filter(
@@ -78,32 +79,43 @@ function terms(text: string) {
 // Every paragraph is searchable, including examples and non-binding explanations.
 // Numerical decisions have stricter requirements than ranked search results.
 export function fullText(books: Issue[]) {
+  return rank(
+    passages(books).map((source) => {
+      const { book, article, paragraph } = source;
+      const context = [
+        book.code,
+        book.title,
+        book.from.slice(0, 4),
+        book.until.slice(0, 4),
+        article.chapter,
+        article.name,
+      ].join(" ");
+      return { source, id: book.file, context, text: paragraph.text };
+    }),
+  );
+}
+
+export function rank<T>(
+  parts: { source: T; id: string; context: string; text: string }[],
+) {
   const frequency = new Map<string, number>();
-  const entries = passages(books).map((source) => {
-    const { book, article, paragraph } = source;
-    const context = [
-      book.code,
-      book.title,
-      book.from.slice(0, 4),
-      book.until.slice(0, 4),
-      article.chapter,
-      article.name,
-    ].join(" ");
-    const body = words(paragraph.text);
+  const entries = parts.map(({ source, id, context, text }) => {
+    const body = words(text);
     const tokens = terms(context + " " + body);
     const counts = new Map<string, number>();
     for (const term of tokens) counts.set(term, (counts.get(term) ?? 0) + 1);
     for (const term of counts.keys())
       frequency.set(term, (frequency.get(term) ?? 0) + 1);
-    return { source, counts, body, length: tokens.length };
+    return { source, id, counts, body, length: tokens.length };
   });
   const average = entries.reduce((n, e) => n + e.length, 0) / entries.length;
   return (query: string, within?: string) => {
-    const targets = [...new Set(terms(query))];
     const phrase = words(query);
+    const tokens = terms(query);
+    const targets = [...new Set(tokens.length ? tokens : phrase.split(" "))];
     const results = [];
-    for (const { source, counts, body, length } of entries) {
-      if (within && source.book.file !== within) continue;
+    for (const { source, id, counts, body, length } of entries) {
+      if (within && id !== within) continue;
       let score = 0,
         matched = 0;
       for (const token of targets) {
@@ -115,7 +127,12 @@ export function fullText(books: Issue[]) {
           (Math.log(1 + (entries.length - df + 0.5) / (df + 0.5)) * tf * 2.2) /
           (tf + 1.2 * (0.25 + (0.75 * length) / average));
       }
-      if (!matched && phrase) continue;
+      if (
+        !matched &&
+        phrase &&
+        (tokens.length || !(" " + body + " ").includes(" " + phrase + " "))
+      )
+        continue;
       if (phrase && (" " + body + " ").includes(" " + phrase + " "))
         score *= 1.75;
       results.push({ source, score, matched });

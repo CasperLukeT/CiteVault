@@ -51,22 +51,26 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         await expect(tag("description")).toHaveAttribute("content", /\$420/);
         await expect(tag("image")).toHaveAttribute(
           "content",
-          base + "watch/share.png",
+          base + (path ? "watch/share.png" : "watch/claim.png"),
         );
         await expect(tag("image:alt")).toHaveAttribute(
           "content",
-          /\$500.*\$300/,
+          path ? /\$500.*\$300/ : /\$420.*\$380.*\$40/,
         );
         await expect(
           page.locator('head link[rel="canonical"]'),
         ).toHaveAttribute("href", base + path);
       }
-      const response = await page.request.get("./watch/share.png");
-      expect(response.headers()["content-type"]).toContain("image/png");
-      const image = await response.body();
-      expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([
-        1200, 630,
-      ]);
+      for (const imageName of ["share", "claim"]) {
+        const response = await page.request.get(
+          "./watch/" + imageName + ".png",
+        );
+        expect(response.headers()["content-type"]).toContain("image/png");
+        const image = await response.body();
+        expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([
+          1200, 630,
+        ]);
+      }
     });
 
     test("leave the video and transcript accessible without scripts", async ({

@@ -37,6 +37,14 @@ pnpm --dir apps/web test
 
 To experiment on a copy, duplicate the source folder and edit its clauses. Keep the two articles per page, the boxed first paragraph, the date header and the clause syntax. Pass the copy and a new output directory to `publish.py --build SOURCE TARGET`. Use `--index-only TARGET` to re-extract from PDFs in the same print layout. Running the script without arguments rebuilds this collection in place.
 
+## Search across budgets and personal files
+
+Try **Who signs for a monitor?** in the [policy library](https://casperluket.github.io/CiteVault/#claim/library). The buying guide maps the item to Home office. That term leads to the relevant approval rule in both editions, even though neither mentions a monitor. You can change the topic to view deadlines or paperwork. The other keyword matches remain available below. Unrecognized or ambiguous items fall back to ordinary text search. A related passage does not itself authorize a payment.
+
+**Search your PDFs** reads a separate selection of local files with PDF.js. Page text is grouped into nearby lines and ranked in the browser. The reader highlights the shortest group of lines covering the best set of matching words. This mode does not calculate an expense from arbitrary prose. It works with selectable text and can miss the intended reading order in scans, complex tables or multi-column layouts. See [the file limits](../../docs/operations.md#check-a-multi-document-claim).
+
+The [library browser test](../../apps/web/e2e/claim-library.spec.ts) selects the original manuals under new names, includes a broken file, searches for text on a later page and checks for outgoing requests beyond static assets. Other tests change the bytes behind a known PDF link, force the index to fail and restore each dependency.
+
 ## What the checks prove
 
 [Inspect all 30 cases](https://casperluket.github.io/CiteVault/#claim/report). The [expected outcomes](../../apps/web/src/lib/claims/checks.ts) were written by hand and used during development. A hit requires the right status. For calculable claims it also requires the amount within budget, deadline and signers. A late claim still has a budget calculation.

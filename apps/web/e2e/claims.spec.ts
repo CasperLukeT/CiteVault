@@ -22,6 +22,13 @@ test(
       page.getByRole("region", { name: "Expense record" }),
     ).toContainText("$40");
     await proof.click();
+    await button(page, "$300 edition").click();
+    await expect(link(page, /^PDF$/)).toHaveAttribute(
+      "href",
+      /limits-2026\.pdf#page=10/,
+    );
+    await expect(page.getByTestId("claim-highlight")).toBeInViewport();
+    await close(page);
     const limit = button(page, "How much fits?");
     await limit.click();
     await expect(page.getByTestId("claim-highlight")).toBeInViewport();
@@ -128,9 +135,14 @@ test(
       page.getByRole("dialog", { name: "Claim checks" }),
     ).toContainText("16/30");
     await expect(page.getByText("30/30")).toBeVisible();
+    await button(page, "See where the results differ").click();
+    await expect(page.locator(".cv-case[open] summary")).toContainText(
+      "Monitor",
+    );
     await link(page, "Earlier search").click();
     await expect(page.getByText("Questions with all the facts")).toBeVisible();
     await button(page, "Back to claims").click();
+    await expect(page.locator(".cv-case[open] summary")).toBeInViewport();
     await page.getByLabel("Only differences").check();
     await expect(page.locator(".cv-case")).toHaveCount(14);
     await page
@@ -139,6 +151,17 @@ test(
       .click();
     await button(page, "Open this claim").click();
     await expect(page.getByRole("status")).toContainText("Jan 13, 2026");
+    await button(page, "Course").click();
+    await expect(page.getByRole("status")).toContainText("$1,250");
+    await button(page, "Your claim").click();
+    await expect(page.getByRole("status")).toContainText("Jan 13, 2026");
+    await link(page, "Full report").click();
+    await expect(page.getByLabel("Only differences")).toBeChecked();
+    await expect(page.locator(".cv-case[open] summary")).toContainText(
+      "Taxi fare",
+    );
+    await expect(page.locator(".cv-case[open] summary")).toBeInViewport();
+    await close(page);
     await link(page, "Search PDFs").click();
     await page.getByLabel("Search all passages").fill("Outreach monthly limit");
     await page
