@@ -52,13 +52,13 @@ test(
     await expect(mark).toBeVisible();
     if (isMobile)
       await page.getByRole("button", { name: "Back to answer" }).click();
-    await page.getByLabel("Remove v1 evidence").check();
+    await page.getByLabel("Hide the older policy (v1)").check();
     await expect(
       page.getByText("Partial evidence", { exact: true }),
     ).toBeVisible();
     await expect(page.getByText("40%", { exact: true })).toHaveCount(0);
     await expect(page.getByText("$200", { exact: true })).toHaveCount(0);
-    await page.getByLabel("Remove v1 evidence").uncheck();
+    await page.getByLabel("Hide the older policy (v1)").uncheck();
     await expect(page.getByText("Amounts verified")).toBeVisible();
     expect(failures).toEqual([]);
   },
@@ -72,7 +72,7 @@ test("clears the answer and viewer on a persona change", async ({
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await openQuestion(page, isMobile, "Restricted case");
   await expect(page.getByText("Insufficient evidence")).toBeVisible();
-  const picker = page.getByLabel("Demo persona");
+  const picker = page.getByLabel("View as role");
   await picker.selectOption("hr_security");
   await expect(
     page
@@ -257,12 +257,12 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     if (isMobile)
       await page.getByRole("button", { name: "Back to answer" }).click();
 
-    await page.getByRole("button", { name: "Answer checks" }).click();
-    const checks = page.getByRole("dialog", { name: "Answer checks" });
+    await page.getByRole("button", { name: "Check the answer" }).click();
+    const checks = page.getByRole("dialog", { name: "Check the answer" });
     await expect(checks).toContainText(
       "Some terms did not match the selected passage. Check “phone”.",
     );
-    await expect(checks).toContainText("No answer generation");
+    await expect(checks).toContainText("No AI draft");
     await page.keyboard.press("Escape");
     const edit = page.getByRole("button", { name: "Edit question" });
     await edit.press("Enter");
@@ -310,7 +310,7 @@ if (process.env.CITEVAULT_TEST_LIVE) {
       await expect(reuse).toBeInViewport();
       if (edition.endsWith("v1")) {
         await expect(
-          page.getByRole("button", { name: "Retrieval X-Ray" }),
+          page.getByRole("button", { name: "How we searched" }),
         ).toHaveCount(0);
         await expect(
           page.getByText("Search scope", { exact: true }),
@@ -400,7 +400,7 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     const second = await context.newPage();
     await second.goto("./#workspace");
     await expect(second.getByText("Amounts verified")).toBeVisible();
-    await second.getByLabel("Demo persona").selectOption("hr_security");
+    await second.getByLabel("View as role").selectOption("hr_security");
     await expect(second.getByText("Amounts verified")).toBeVisible();
     await openQuestion(page, isMobile, "Restricted case");
     await expect(

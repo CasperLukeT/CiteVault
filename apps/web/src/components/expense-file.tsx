@@ -32,7 +32,7 @@ export function CoverHeader({ resultsHref }: { resultsHref: string }) {
       <Brand />
       <nav aria-label="Explore CiteVault">
         <a className="open" href="#workspace">
-          Open workspace <ArrowUpRight size={17} />
+          Explore questions <ArrowUpRight size={17} />
         </a>
         <a href={resultsHref} className="full-report" onClick={visitReport}>
           Full report <ArrowRight size={17} />
@@ -272,9 +272,12 @@ export function ExpenseFile({ rules, earlier, setEarlier, onCompare }: Props) {
     return (
       <main className="loading">
         <h1>Expense file unavailable</h1>
-        <p>The library no longer matches the two editions in this example.</p>
+        <p>
+          This example needs two versions of the remote work policy. Choose
+          Explore questions to see the policies available now.
+        </p>
         <a className="text-link" href="#workspace">
-          Open workspace <ArrowRight size={17} />
+          Explore questions <ArrowRight size={17} />
         </a>
       </main>
     );
@@ -312,15 +315,15 @@ export function ExpenseFile({ rules, earlier, setEarlier, onCompare }: Props) {
               New rule<span>.</span>
             </h1>
             <p className="intro">
-              The monthly limit dropped from{" "}
+              CiteVault answers policy questions and shows the source. The
+              monthly limit fell from{" "}
               <b>
                 {usd(rules.previous.limit)} to {usd(rules.current.limit)}
               </b>
-              . Change the date on this <b>{usd(balance.price)} receipt</b> to
-              see which rule applies.
+              . Try both dates on this <b>{usd(balance.price)} receipt</b>.
             </p>
             <div className="picker">
-              <div className="sub mono">Purchase date</div>
+              <div className="sub mono">Change the purchase date</div>
               <div className="dates" role="group" aria-label="Purchase date">
                 {[precedingDay(cutoff), cutoff].map((day) => (
                   <button
@@ -349,8 +352,9 @@ export function ExpenseFile({ rules, earlier, setEarlier, onCompare }: Props) {
               the date!
             </span>
             <span className="hand2">
-              Jan 1<br />
-              switch!
+              one day
+              <br />
+              apart!
             </span>
             <svg
               width="100"
@@ -378,7 +382,7 @@ export function ExpenseFile({ rules, earlier, setEarlier, onCompare }: Props) {
       <footer className="foot">
         <span>Fictional example &nbsp; / &nbsp; All amounts in USD</span>
         <a href="#workspace" className="phone-open">
-          Open workspace <ArrowUpRight size={16} />
+          Explore questions <ArrowUpRight size={16} />
         </a>
         {replay && (
           <a href={basePath + "/watch/"}>

@@ -167,7 +167,9 @@ export function Inspector({
           </g>
         </svg>
         <h2>No source selected</h2>
-        <p>Choose a policy from the vault to inspect its pages.</p>
+        <p>
+          Choose a document under Policy files or open a source from an answer.
+        </p>
       </section>
     );
   }

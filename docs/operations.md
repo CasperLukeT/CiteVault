@@ -40,7 +40,7 @@ Expect USD 500 per month, page 2. Change only the day to `2026-01-01`. The respo
 
 ## Investigate a search
 
-In a [local workspace](../README.md), open **Retrieval X-Ray** after a query and copy the trace ID at the bottom. The JSON and stream endpoints also return `X-CiteVault-Trace-Id`. Static replays carry no operational ID.
+In a [local workspace](../README.md), open **How we searched** after a query and copy the trace ID at the bottom. The JSON and stream endpoints also return `X-CiteVault-Trace-Id`. Static replays carry no operational ID.
 
 For a direct development installation, run the summary from the repository root. Replace the example UUID to inspect one request.
 

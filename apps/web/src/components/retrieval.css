@@ -652,3 +652,64 @@ html:has(.trace-modal[open]) {
 .trace-heading .icon:focus-visible {
   outline-color: #fff4d6;
 }
+
+.trace-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 22px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.trace-intro p {
+  flex: 1 1 32ch;
+  color: #274256;
+  max-width: 80ch;
+}
+.trace-intro button,
+.raw-signals summary {
+  font-size: 13px;
+  font-weight: 650;
+  color: #184677;
+  min-height: 36px;
+  padding: 8px 0;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.trace-intro button:hover,
+.raw-signals summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trace-rows.simple-ranks thead th:first-child {
+  width: 62%;
+}
+.trace-rows.simple-ranks thead th:nth-child(2) {
+  width: 15%;
+}
+.trace-rows.simple-ranks thead th:last-child {
+  width: 23%;
+}
+.hit-rule .raw-signals {
+  margin-top: 10px;
+}
+@media (max-width: 800px) {
+  .trace-intro {
+    margin: 10px 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 450px) {
+  .trace-rows.simple-ranks thead th:first-child {
+    width: 57%;
+  }
+  .trace-rows.simple-ranks thead th:last-child {
+    width: 28%;
+  }
+  .trace-intro button {
+    width: 100%;
+    text-align: left;
+  }
+}

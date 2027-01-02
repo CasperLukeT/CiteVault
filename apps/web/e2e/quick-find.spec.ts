@@ -92,7 +92,7 @@ test("rebuild shortcuts for each role and jump to the answer study", async ({
   const open = page.getByRole("button", { name: /^Quick find/ });
   const dialog = page.getByRole("dialog", { name: "Quick find" });
   const input = dialog.getByRole("combobox");
-  const role = page.getByLabel("Demo persona");
+  const role = page.getByLabel("View as role");
   await open.click();
   await input.fill("SEC217");
   await expect(dialog.getByRole("option")).toHaveCount(0);

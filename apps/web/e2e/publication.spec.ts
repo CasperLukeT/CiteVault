@@ -118,7 +118,7 @@ if (
     );
     await reading.close();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByLabel("Demo persona")).toHaveValue("employee");
+    await expect(page.getByLabel("View as role")).toHaveValue("employee");
     await expect(
       page.getByText("Both editions have been superseded."),
     ).toBeVisible();

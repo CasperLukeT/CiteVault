@@ -16,14 +16,14 @@ const decisions = {
 
 const gates = {
   partial:
-    "Only part of this comparison has evidence. A single edition cannot establish the change.",
-  weak: "The passages did not meet the relevance threshold for generation. A low score can also hide a correct source.",
-  ready: "The selected sections met the search threshold.",
+    "Only one version has a matching source. That tells us its limit, but we need both versions to calculate a change.",
+  weak: "The search was too uncertain to ask Gemini. A low score can still hide a useful source.",
+  ready: "The search found a close match.",
   blocked:
     "The question included an instruction that could interfere with checking policy evidence.",
   conflict:
     "Check the selected editions and any dates in the question. No answer was generated.",
-  too_long: "The evidence exceeded the input budget.",
+  too_long: "The matching text was too long to check in one request.",
 };
 
 const support = {
@@ -40,7 +40,7 @@ function reason(
 ) {
   const gap = review.extract_gap;
   if (gap?.split_across_sentences)
-    return "The reader found the words across the paragraph. No single sentence tied them together.";
+    return "The words appeared in different sentences. We couldn’t verify the connection between them.";
   if (gap)
     return (
       "Some terms did not match the selected passage. Check " +
@@ -76,12 +76,12 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
     <dialog
       ref={dialog}
       className="checks-dialog"
-      aria-label="Answer checks"
+      aria-label="Check the answer"
       onCancel={close}
     >
       <header>
         <ListChecks size={18} />
-        <span>Answer checks</span>
+        <span>Check the answer</span>
         <button
           className="icon"
           aria-label="Close answer checks"
@@ -95,9 +95,10 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
         <p>
           {reason(review, trace)}{" "}
           {money
-            ? "CiteVault checks the expense category, currency, amount and period in the original rows. It calculates any change independently of Gemini."
+            ? "CiteVault checks the category, currency, amount and period in the original table." +
+              (result.difference ? " It calculates the difference itself." : "")
             : origin === "model"
-              ? "Quotes are matched to source text. Linked paraphrases can still omit conditions or change the meaning."
+              ? "You can open the original wording below. A paraphrase can leave out a condition even when the link is right."
               : ""}
         </p>
         {review.evidence_rule && (
@@ -135,7 +136,7 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
         <div className="checks-rule">
           <h3>
             {!response
-              ? "No answer generation"
+              ? "No AI draft"
               : response.mode === "recorded"
                 ? "Gemini · recorded response"
                 : "Gemini · live response"}
@@ -143,33 +144,40 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
           {response && verification ? (
             <>
               <p>
-                {response.model} · {review.submitted_sources.length} passages
-                supplied.{" "}
                 {verification.submitted
                   ? verification.valid_references +
                     " of " +
                     verification.submitted +
-                    " references point to supplied passages."
+                    " references link to passages that Gemini received."
                   : "The model declined to answer."}
               </p>
-              <dl className="checks-stats">
-                <div>
-                  <dt>First token</dt>
-                  <dd>{seconds(response.first_ms)}</dd>
-                </div>
-                <div>
-                  <dt>Generation</dt>
-                  <dd>{seconds(response.duration_ms)}</dd>
-                </div>
-                <div>
-                  <dt>Total tokens</dt>
-                  <dd>{response.usage.total_tokens.toLocaleString("en-US")}</dd>
-                </div>
-              </dl>
-              <small>
-                Provider request on {response.started_utc.slice(0, 10)} UTC.
-                Excludes search, deliberate waiting and replay time.
-              </small>
+              <details className="raw-signals">
+                <summary>Model, timing and token use</summary>
+                <p>
+                  {response.model} · {review.submitted_sources.length} passages
+                  supplied.
+                </p>
+                <dl className="checks-stats">
+                  <div>
+                    <dt>First token</dt>
+                    <dd>{seconds(response.first_ms)}</dd>
+                  </div>
+                  <div>
+                    <dt>Generation</dt>
+                    <dd>{seconds(response.duration_ms)}</dd>
+                  </div>
+                  <div>
+                    <dt>Total tokens</dt>
+                    <dd>
+                      {response.usage.total_tokens.toLocaleString("en-US")}
+                    </dd>
+                  </div>
+                </dl>
+                <small>
+                  Provider request on {response.started_utc.slice(0, 10)} UTC.
+                  Excludes search, deliberate waiting and replay time.
+                </small>
+              </details>
               {verification.claims.map((claim, i) => {
                 const evidence =
                   verification.answer.evidence[claim.citation - 1];
@@ -217,8 +225,8 @@ export default function AnswerChecks({ inspection, close, show }: Props) {
           ) : (
             <p>
               {review.gate === "ready" || review.gate === "partial"
-                ? "No exact recording matched these passages. Only local extraction was available."
-                : "No passages were passed to an answer model."}
+                ? "There was no saved model response for these passages. CiteVault could only quote the source."
+                : "CiteVault did not send these passages to an AI model."}
             </p>
           )}
         </div>

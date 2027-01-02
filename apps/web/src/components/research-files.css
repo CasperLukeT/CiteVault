@@ -927,3 +927,135 @@
     font-size: 10px;
   }
 }
+
+/* A short note beside the evidence, with the full measurements one click away. */
+.report .report-home,
+.metrics-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  color: #fff1ce;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0 12px;
+}
+.report .report-home:hover,
+.metrics-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.report-home {
+  margin-left: auto;
+}
+.report-home + .back-workspace {
+  margin-left: 12px;
+}
+.report .study-zone:first-child {
+  margin-top: 12px;
+}
+.study-lead .margin-gain {
+  display: block;
+  color: #18489a;
+  font: 700 clamp(17px, 1.52vw, 22px)/1.2 var(--hand);
+  margin: 12px 0 0;
+  transform: rotate(-2deg);
+  text-align: right;
+}
+.study-lead .study-chart .study-footnote:not(.eyebrow) {
+  padding-top: 12px;
+  border-top: 1px dashed #9f906a;
+  text-wrap: pretty;
+  font-size: 13px;
+}
+.study-lead .follow-jump {
+  text-align: left;
+}
+.study-lead h1:focus {
+  outline: none;
+}
+.study-chart .strips {
+  height: 16px;
+}
+.case-clue {
+  background: #fff0b5;
+  border-left: 3px solid #d59d2d;
+  font-size: 14px;
+  padding: 10px 14px;
+  line-height: 1.55;
+  margin: 8px 0 13px;
+}
+.case-clue strong {
+  margin-right: 6px;
+  color: #674116;
+}
+.first-result .method-hint {
+  font-size: 13px;
+  color: #605849;
+  margin: 0 0 12px;
+}
+.method-details .metrics-toggle {
+  color: #184969;
+  margin: 4px 0 10px;
+  padding: 0;
+  text-align: left;
+}
+.simple-scores .short-method,
+.simple-scores thead th:last-child {
+  text-align: left;
+  white-space: normal;
+}
+.simple-scores .short-method {
+  color: var(--ink);
+  font:
+    450 14px/1.45 "Geist Variable",
+    sans-serif;
+}
+.method-details .simple-scores :is(th, td):nth-child(2) {
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .report .report-home {
+    padding: 0 4px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .report .report-home + .back-workspace {
+    margin-left: 4px;
+  }
+  .study-table.simple-scores tbody tr {
+    row-gap: 5px;
+  }
+  .study-table.simple-scores tbody tr .short-method {
+    grid-column: 1/-1;
+    font-size: 13px;
+    text-align: left;
+    color: #504a3d;
+  }
+  .study-table.simple-scores tbody tr td:nth-child(2) {
+    text-align: right;
+  }
+  .study-lead .study-chart .study-footnote:not(.eyebrow) {
+    font-size: 12px;
+  }
+  .study-lead .margin-gain {
+    margin-top: 7px;
+  }
+  .study-lead .study-chart .chart-row > div:first-child {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 450px) {
+  .report .masthead:has(.report-home) .brand span {
+    display: none;
+  }
+  .report .masthead:has(.report-home) {
+    gap: 4px;
+  }
+}
+@media (max-width: 355px) {
+  .report .report-home svg {
+    display: none;
+  }
+}

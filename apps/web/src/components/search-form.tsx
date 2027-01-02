@@ -191,7 +191,7 @@ export function SearchForm({
         </section>
         {pinned && !target && (
           <p role="status" className="calendar-stale">
-            This edition no longer covers the selected day. Check the date
+            The selected version no longer covers that day. Check the date
             again.
           </p>
         )}

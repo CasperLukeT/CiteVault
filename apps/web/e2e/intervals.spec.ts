@@ -102,7 +102,7 @@ if (local) {
   }, info) => {
     await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
-    const role = page.getByLabel("Demo persona");
+    const role = page.getByLabel("View as role");
     const question = page.getByLabel("Ask about a policy");
     const result = page.getByRole("region", { name: "Policy answer" });
     const query = "Who approves a USD 1,000.01 order?";

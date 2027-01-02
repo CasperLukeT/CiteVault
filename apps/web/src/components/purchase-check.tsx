@@ -149,7 +149,7 @@ function CheckDialog({
         </header>
         <div className="purchase-body">
           <h2 id="purchase-title">Remote-work allowance</h2>
-          <p>Switch dates to see which limit applies.</p>
+          <p>Change the date or price to check your own example.</p>
           <div className="purchase-grid">
             <div className="purchase-fields">
               <label>
@@ -231,7 +231,9 @@ function CheckDialog({
                   </span>
                 </label>
               </div>
-              <p id="purchase-used">USD · Prior spending stays in its month.</p>
+              <p id="purchase-used">
+                USD · Each month keeps its own spending total.
+              </p>
             </div>
             {"balance" in result ? (
               <Receipt rules={rules} balance={result.balance} show={show} />
@@ -319,10 +321,7 @@ function FilingDate({
       {search.isPending ? (
         "Checking each edition…"
       ) : search.isError || !result ? (
-        <p>
-          The filing window could not be verified for these editions. Check with
-          Finance.
-        </p>
+        <p>We couldn’t verify the filing deadline. Check with Finance.</p>
       ) : (
         <>
           <div>

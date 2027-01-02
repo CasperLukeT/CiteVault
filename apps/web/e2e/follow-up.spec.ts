@@ -67,7 +67,7 @@ test(
     await expect(report.locator(".follow-sources")).toContainText(
       "11 am to 3 pm",
     );
-    await report.getByRole("button", { name: "All methods" }).click();
+    await report.getByRole("button", { name: "Search methods" }).click();
     await report.getByRole("button", { name: "New questions" }).click();
     await expect(report.getByLabel("Choose a topic")).toHaveValue(
       "office-overlap",
@@ -188,7 +188,7 @@ test("show both sides of the comparison at narrow widths", async ({
   if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("./#results");
   const report = page.getByRole("dialog", { name: "Evaluation results" });
-  await report.getByRole("button", { name: /44 new cases/ }).click();
+  await report.getByRole("button", { name: /44 new questions/ }).click();
   await expect(
     report.getByRole("table", { name: "Answers with the same search results" }),
   ).toBeVisible();

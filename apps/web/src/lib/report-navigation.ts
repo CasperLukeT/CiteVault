@@ -8,12 +8,12 @@ import { zPersona } from "./generated/zod.gen";
 import type { Persona } from "./policy";
 
 export const reportSections = [
-  ["cases", "Case explorer"],
-  ["methods", "All methods"],
-  ["budget", "Candidate budget"],
-  ["answers", "Answers"],
+  ["cases", "Examples"],
+  ["methods", "Search methods"],
+  ["budget", "Search speed"],
+  ["answers", "Answer quality"],
   ["transfer", "New questions"],
-  ["scale", "Access filters"],
+  ["scale", "Role access"],
 ] as const;
 export type Section = (typeof reportSections)[number][0];
 export const initialReaders = [
@@ -105,9 +105,10 @@ export function readPosition(
     section: section ?? "cases",
     ...(followUp && { followUp }),
     ...(scale && { scale }),
-    sample: section
-      ? (previous?.sample ?? "lost-laptop")
-      : part || "lost-laptop",
+    sample:
+      section || hash === "#results"
+        ? (previous?.sample ?? "lost-laptop")
+        : part || "lost-laptop",
   };
 }
 
@@ -173,6 +174,11 @@ export function showSection(
     part = followUpPath(position.followUp);
   if (section === "scale" && position.scale) part = scalePath(position.scale);
   window.history.replaceState(window.history.state, "", "#results/" + part);
+  syncPosition();
+}
+
+export function showOverview() {
+  window.history.replaceState(window.history.state, "", "#results");
   syncPosition();
 }
 

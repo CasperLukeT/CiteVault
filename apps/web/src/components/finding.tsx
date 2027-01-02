@@ -144,8 +144,7 @@ export function Finding({
                 {money(String(Math.abs(delta)), after.amount.currency)}
               </strong>
             )}{" "}
-            under v{after.source.document.version}, effective{" "}
-            {effectiveDate(after.source.document)}.
+            on {effectiveDate(after.source.document)}.
           </p>
         </>
       ) : (
@@ -291,8 +290,8 @@ export function Finding({
               <div className="explanation">
                 <Info size={16} />
                 <p>
-                  A policy owner would need to confirm this. No answer was
-                  inferred from unrelated sections.
+                  Ask the policy owner to confirm this. The available files
+                  don’t give a clear answer.
                 </p>
               </div>
             )}
@@ -302,7 +301,7 @@ export function Finding({
       {evidence.length > 0 && (
         <div className="citations">
           <div className="evidence-heading">
-            <h2>Check the evidence</h2>
+            <h2>Open a source</h2>
             {action}
           </div>
           {evidence.map((entry) => {
@@ -361,12 +360,12 @@ export function RemoveEvidence({
         <span className="checkbox">
           {missing && <Check size={13} strokeWidth={3} />}
         </span>
-        <span>Remove v{scope.earlier} evidence</span>
+        <span>Hide the older policy (v{scope.earlier})</span>
       </label>
       <p>
         {missing
-          ? "The earlier edition is excluded. No change can be calculated."
-          : "Test what happens when one source is missing."}
+          ? "The earlier version is hidden. Clear the box to compare both versions."
+          : "See what CiteVault can verify with only one version."}
       </p>
     </div>
   );

@@ -66,7 +66,7 @@ if (stack === "browse" || stack === "imports") {
         await api.get(route, { headers: { "X-Forwarded-For": "203.0.113.1" } })
       ).status(),
     ).toBe(403);
-    await page.getByLabel("Demo persona").selectOption("hr_security");
+    await page.getByLabel("View as role").selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     expect(await flags()).toEqual({ ...offline, upload: stack === "imports" });
     if (stack === "browse") {

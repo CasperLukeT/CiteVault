@@ -179,7 +179,7 @@ test("keep balances separate by month and remove the result when an input is inv
   await expect(output).toContainText("$120 over the cap");
   expect(requests).toEqual([]);
   await page.keyboard.press("Escape");
-  await page.getByLabel("Remove v1 evidence").check();
+  await page.getByLabel("Hide the older policy (v1)").check();
   await expect(page.getByText("Partial evidence")).toBeVisible();
   await expect(launch).toHaveCount(0);
 });

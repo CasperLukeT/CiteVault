@@ -33,6 +33,7 @@ import {
   closeReport,
   reportSections,
   showSection,
+  showOverview,
   type Section,
   type ReportPosition,
 } from "@/lib/report-navigation";
@@ -93,9 +94,7 @@ function StudyLead({
 }) {
   const keyword = summary.methods.fts;
   const full = summary.methods.fts_parent;
-  const hybrid = summary.methods.standard_parent;
-  const dense = summary.methods.dense_parent;
-  if (!keyword || !full || !hybrid || !dense) return null;
+  if (!keyword || !full) return null;
   const improved = full.complete - keyword.complete;
   const date = new Intl.DateTimeFormat("en-US", {
     month: "short",
@@ -106,56 +105,49 @@ function StudyLead({
   return (
     <section className="study-lead">
       <span className="study-tag" aria-hidden="true">
-        Research · {summary.total} cases
+        Policy tests · {summary.total} questions
       </span>
       <span className="binder" aria-hidden="true">
         <i />
         <i />
       </span>
       <div>
-        <p className="eyebrow">Search & answer study · {date}</p>
-        <h1>
-          {improved > 0 ? (
-            <>
-              Same search.
-              <br />
-              <em>{improved} more</em> complete cases.
-            </>
-          ) : (
-            "How much evidence did search find?"
-          )}
+        <p className="eyebrow">Finding the evidence · {date}</p>
+        <h1 tabIndex={-1}>
+          Did search find
+          <br />
+          <em>the whole rule?</em>
         </h1>
         <p>
-          Keyword search found every required passage for{" "}
+          We asked {summary.answerable} questions that the sample policies could
+          answer. With just the matching lines, CiteVault found all the facts it
+          needed for{" "}
           <strong>
             {keyword.complete} of {summary.answerable}
-          </strong>{" "}
-          questions. Including the surrounding section raised that to{" "}
-          <strong>{full.complete}</strong>.{" "}
-          {hybrid.complete === dense.complete
-            ? "Vector search and reranked hybrid search tied at " +
-              hybrid.complete +
-              " with the same section budget."
-            : "Reranked hybrid search reached " + hybrid.complete + "."}
+          </strong>
+          . Reading the full policy sections raised that to{" "}
+          <strong>
+            {full.complete} of {summary.answerable}
+          </strong>
+          .
         </p>
-        <button className="study-cta" onClick={() => explore("lost-laptop")}>
-          Inspect the laptop case <ArrowRight size={17} />
+        <button className="study-cta" onClick={() => explore("jury-duty")}>
+          See the missing sentence <ArrowRight size={17} />
         </button>
         <button className="answer-jump" onClick={answers}>
-          See answer results <ChevronRight size={16} />
+          Check the answers <ChevronRight size={16} />
         </button>
       </div>
       <div className="study-chart">
         <span className="tape" aria-hidden="true" />
-        <h2>Questions with complete evidence</h2>
+        <h2>Questions with all the facts</h2>
         <p>
-          A case counts only when the context includes every required passage.
+          Each square stands for one question. Both tests used the same keyword
+          search.
         </p>
         {[
-          { name: "Keyword · one passage per section", result: keyword },
-          { name: "Keyword · full sections", result: full },
-          { name: "Vector · full sections", result: dense },
-          { name: "Hybrid + reranker · full sections", result: hybrid },
+          { name: "One passage per section", result: keyword },
+          { name: "Full sections", result: full },
         ].map(({ name, result }) => (
           <div className="chart-row" key={name}>
             <div>
@@ -172,15 +164,16 @@ function StudyLead({
             </div>
           </div>
         ))}
+        {improved > 0 && (
+          <span className="margin-gain">+{improved} with the same search</span>
+        )}
         <p className="study-footnote">
-          {summary.total} synthetic cases · {summary.total - summary.answerable}{" "}
-          expected refusals excluded. Local policy checks raised complete
-          answers from {summary.generation.answer.complete} to{" "}
-          {summary.generation.policy_evidence.totals.complete} on the same saved
-          responses.
+          This counts what CiteVault found before writing an answer. We tested
+          the other {summary.total - summary.answerable} questions separately to
+          check whether CiteVault declined to answer when it should.
         </p>
         <button className="follow-jump" onClick={follow}>
-          See how it handled 44 new cases <ArrowRight size={15} />
+          See what happened on 44 new questions <ArrowRight size={15} />
         </button>
       </div>
     </section>
@@ -190,21 +183,31 @@ function StudyLead({
 function inspectCopy(entry: StudyCase) {
   switch (entry.id) {
     case "lost-laptop":
-      return "The question says “took my work laptop.” The policy calls it a “missing device.” Compare the first keyword match with the vector result.";
+      return "The policy says “missing device.” A search by meaning finds the hotline even though the employee uses different words.";
     case "phone-ticket":
-      return "Both passages are in the right section. The web portal and phone have different start rules. Compare the hybrid list before and after reranking.";
+      return "The timer starts differently for phone and web requests. Sorting the matches again puts the wrong rule first. Try including the full section.";
     case "jury-duty":
-      return "The table gives the allowance and recipient. A separate sentence establishes that the limit applies per event. Both passages are required.";
+      return "The table gives 10 working days. Is that per year or per event? Include full sections to see both searches pick up the missing rule.";
     case "home-claim-window":
-      return "Both filing rules ranked below the threshold for generation. The documents use the same sentence with different numbers of calendar days.";
+      return "Both editions use almost the same sentence. The number of days changed. Jump to the answer to see why CiteVault quoted the rules directly.";
     case "overseas-hotel":
       return "The question asks about a hotel abroad. The table calls this international lodging. Check the domestic and international limits on the same page.";
     default:
       return entry.evidence.length === 0
-        ? "No accessible answer was expected. A nearby passage can still rank first. Check whether the system refused below."
-        : "Compare the first retrieved passages with the required sources below. A relevant heading alone can miss a necessary detail.";
+        ? "This person has no policy that answers the question. A similar passage could be misleading. Did CiteVault decline to answer?"
+        : "Do the matches include everything this person needs? Compare the two searches, then check the recorded answer.";
   }
 }
+
+const searchNotes: Record<string, string> = {
+  fts: "Looks for words from the question.",
+  fts_cover: "Favors matching words that appear close together.",
+  dense: "Looks for similar meaning, even with different words.",
+  rrf: "Combines the lists from keyword and meaning searches.",
+  standard_rank: "Scores the best 20 combined matches again.",
+  reserve_rank: "Keeps the top two from each search before scoring again.",
+  union_rank: "Scores every distinct match from both lists again.",
+};
 
 function Outcome({
   study,
@@ -224,6 +227,7 @@ function Outcome({
   const hit = result.first ? study.passages[result.first] : null;
   return (
     <div className="first-result">
+      <p className="method-hint">{searchNotes[method]}</p>
       <div className="case-label">
         <strong>{label}</strong>
         {result.complete !== null && (
@@ -250,11 +254,11 @@ function Outcome({
           <p>{hit.content}</p>
         </>
       ) : (
-        <p>No ranked passage.</p>
+        <p>No passage matched.</p>
       )}
       {result.complete !== null && (
         <small>
-          Evidence in context · {result.found.filter(Boolean).length}/
+          Required passages found · {result.found.filter(Boolean).length}/
           {result.found.length}
         </small>
       )}
@@ -276,6 +280,10 @@ function CaseDetail({
   const [right, setRight] = useState(
     item.id === "phone-ticket" ? "standard_rank" : "dense",
   );
+  const condition =
+    item.id === "jury-duty"
+      ? item.evidence.find((e) => e.source.content.includes("per event"))
+      : undefined;
   return (
     <div className="case-detail">
       <div className="case-meta">
@@ -286,7 +294,11 @@ function CaseDetail({
         </span>
       </div>
       <h3 tabIndex={-1}>{item.question}</h3>
-      <p>{inspectCopy(item)}</p>
+      <p>
+        {condition && expand
+          ? "The table gives 10 working days. The sentence next to it explains how often the allowance applies."
+          : inspectCopy(item)}
+      </p>
       <div className="case-actions">
         <button
           className="jump-outcome"
@@ -303,7 +315,7 @@ function CaseDetail({
         <CopyCaseLink target={item.id} />
       </div>
       <div className="case-controls">
-        <strong>First match by method</strong>
+        <strong>Compare the searches</strong>
         <label>
           <input
             type="checkbox"
@@ -313,6 +325,12 @@ function CaseDetail({
           Include full sections
         </label>
       </div>
+      {condition && (
+        <div className="case-clue" role="status">
+          <strong>{expand ? "Now included" : "The missing sentence"}</strong>“
+          {condition.source.content}”
+        </div>
+      )}
       <div className="case-compare">
         {[
           { method: left, set: setLeft, side: "Left" },
@@ -482,6 +500,9 @@ function Explorer({
 
 function Methods({ summary }: { summary: Summary }) {
   const [expand, setExpand] = useState(true);
+  const [scores, setScores] = useState(false);
+  const hits = (key: string) =>
+    summary.methods[methodKey(key, expand)]?.complete;
   const contrast = summary.comparisons.find(
     (c) =>
       c.baseline === (expand ? "fts_parent" : "rrf") &&
@@ -490,7 +511,7 @@ function Methods({ summary }: { summary: Summary }) {
   return (
     <div className="method-details">
       <div className="case-controls">
-        <h3>Search methods</h3>
+        <h3>Which search found the most?</h3>
         <label>
           <input
             type="checkbox"
@@ -501,11 +522,14 @@ function Methods({ summary }: { summary: Summary }) {
         </label>
       </div>
       <p>
-        Identical questions, personas and edition filters. Each method gets four
-        distinct sections, split evenly across editions for a comparison.
+        Out of {summary.answerable} questions, searching by meaning (vector)
+        found every required passage for <strong>{hits("dense")}</strong>.
+        Combining it with keyword search and sorting the matches again found{" "}
+        <strong>{hits("standard_rank")}</strong>. Keywords alone found{" "}
+        <strong>{hits("fts")}</strong>.
       </p>
       <div
-        className="study-table"
+        className={"study-table" + (scores ? "" : " simple-scores")}
         role="region"
         aria-label="Method scores"
         tabIndex={0}
@@ -514,11 +538,16 @@ function Methods({ summary }: { summary: Summary }) {
           <thead>
             <tr>
               <th>Method</th>
-              <th>Complete</th>
-              <th>Recall@5</th>
-              <th>MRR</th>
-              <th>nDCG@5</th>
-              <th>Mean chars</th>
+              <th>All facts found</th>
+              {!scores && <th>How it works</th>}
+              {scores && (
+                <>
+                  <th>Recall@5</th>
+                  <th>MRR</th>
+                  <th>nDCG@5</th>
+                  <th>Mean chars</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -530,37 +559,63 @@ function Methods({ summary }: { summary: Summary }) {
                   <td>
                     {score.complete}/{score.answerable}
                   </td>
-                  <td data-field="Recall@5">{percent(score.recall_at_5)}</td>
-                  <td data-field="MRR">{decimal(score.mrr)}</td>
-                  <td data-field="nDCG@5">{decimal(score.ndcg_at_5)}</td>
-                  <td data-field="Mean chars">
-                    {Math.round(score.mean_context_chars)}
-                  </td>
+                  {!scores && (
+                    <td className="short-method">{searchNotes[name]}</td>
+                  )}
+                  {scores && (
+                    <>
+                      <td data-field="Recall@5">
+                        {percent(score.recall_at_5)}
+                      </td>
+                      <td data-field="MRR">{decimal(score.mrr)}</td>
+                      <td data-field="nDCG@5">{decimal(score.ndcg_at_5)}</td>
+                      <td data-field="Mean chars">
+                        {Math.round(score.mean_context_chars)}
+                      </td>
+                    </>
+                  )}
                 </tr>
               ) : null;
             })}
           </tbody>
         </table>
       </div>
-      {contrast && (
-        <div className="paired">
-          <h4>
-            {expand
-              ? "Reranked hybrid vs. keyword, both with full sections"
-              : "Reranked hybrid vs. hybrid, single passages"}
-          </h4>
-          <p>
-            {contrast.wins} improved · {contrast.losses} worse · {contrast.ties}{" "}
-            unchanged. The change in complete evidence was{" "}
-            {(contrast.difference * 100).toFixed(1)} percentage points. The 95%
-            bootstrap interval runs from {(contrast.low * 100).toFixed(1)} to{" "}
-            {(contrast.high * 100).toFixed(1)} points across {contrast.groups}{" "}
-            fact groups.
-          </p>
-        </div>
-      )}
+      <button
+        className="metrics-toggle"
+        aria-pressed={scores}
+        onClick={() => setScores(!scores)}
+      >
+        <ChartColumn size={15} />{" "}
+        {scores
+          ? "Show plain explanations"
+          : "Show ranking scores and text length"}
+      </button>
       <details>
-        <summary>How to read these numbers</summary>
+        <summary>How we compared the searches</summary>
+        <p>
+          Every search used the same questions, roles and policy versions. Each
+          could select four different sections, split evenly between versions
+          for a comparison. “Include full sections” changes how much of each
+          section CiteVault reads.
+        </p>
+        {contrast && (
+          <div className="paired">
+            <h4>
+              {expand
+                ? "Reranked hybrid vs. keyword, both with full sections"
+                : "Reranked hybrid vs. hybrid, single passages"}
+            </h4>
+            <p>
+              {contrast.wins} improved · {contrast.losses} worse ·{" "}
+              {contrast.ties} unchanged. The change in complete evidence was{" "}
+              {(contrast.difference * 100).toFixed(1)} percentage points. The
+              95% bootstrap interval runs from {(contrast.low * 100).toFixed(1)}{" "}
+              to {(contrast.high * 100).toFixed(1)} points across{" "}
+              {contrast.groups} fact groups.
+            </p>
+          </div>
+        )}
+        <h4>How to read the ranking scores</h4>
         <p>
           Recall@5 counts required sections among the first five unique
           sections. MRR rewards a relevant first hit. nDCG@5 gives more credit
@@ -580,23 +635,42 @@ function Methods({ summary }: { summary: Summary }) {
 
 function Budget({ summary }: { summary: Summary }) {
   const { timings } = summary;
+  const { standard, union } = timings.measurements;
   return (
     <div className="method-details">
-      <h3>Can merging rankings lose the best hit?</h3>
-      <p>
-        Yes. With 25 candidates per search and an RRF constant of 60, a passage
-        ranked last on both lists scores 2/85. A passage ranked first on just
-        one scores 1/61. Twenty shared results can fill every place before the
-        reranker sees a unique match.
-      </p>
-      <div className="paired">
-        <h4>What happened on this corpus</h4>
+      <h3>Is a longer search worth the wait?</h3>
+      {standard && union && (
         <p>
-          {summary.losses_at_cut} of {summary.answerable} answerable cases lost
-          a complete set of required passages at the cut. The first keyword hit
-          dropped out in {summary.keyword_first_removed} of {summary.total}{" "}
-          cases. The first vector hit dropped out in{" "}
-          {summary.dense_first_removed}.
+          Checking every match took <strong>{ms(union.p50_ms)}</strong> on a
+          typical run. Checking just the top 20 took{" "}
+          <strong>{ms(standard.p50_ms)}</strong>.
+          {summary.methods.standard_rank?.complete ===
+            summary.methods.union_rank?.complete && (
+            <>
+              {" "}
+              Both found all the required facts for{" "}
+              <strong>
+                {summary.methods.standard_rank?.complete} of{" "}
+                {summary.answerable}
+              </strong>{" "}
+              questions when reading one passage per section.
+            </>
+          )}
+        </p>
+      )}
+      <div className="paired">
+        <h4>What could a shorter list miss?</h4>
+        <p>
+          A passage matching both the words and the meaning can push another
+          useful result off the list.{" "}
+          {summary.losses_at_cut === 0 ? (
+            "Here, every question that had all the facts before the cut still had them afterwards."
+          ) : (
+            <>
+              The cut left {summary.losses_at_cut} of {summary.answerable}{" "}
+              questions missing facts they had before.
+            </>
+          )}
         </p>
       </div>
       <div
@@ -608,18 +682,18 @@ function Budget({ summary }: { summary: Summary }) {
         <table>
           <thead>
             <tr>
-              <th>Candidate pool</th>
-              <th>Mean pairs</th>
-              <th>Complete¹</th>
-              <th>p50</th>
-              <th>p95</th>
+              <th>Matches checked</th>
+              <th>Avg. pairs</th>
+              <th>All facts</th>
+              <th>Median</th>
+              <th>95th percentile</th>
             </tr>
           </thead>
           <tbody>
             {[
-              ["standard", "RRF top 20"],
-              ["reserve", "Top two reserved"],
-              ["union", "Full union"],
+              ["standard", "Top 20"],
+              ["reserve", "Keep top two per search"],
+              ["union", "All matches"],
             ].map(([key, label]) => {
               if (!key) return null;
               const row = timings.measurements[key],
@@ -627,12 +701,12 @@ function Budget({ summary }: { summary: Summary }) {
               return row && quality ? (
                 <tr key={key}>
                   <th scope="row">{label}</th>
-                  <td data-field="Mean pairs">{row.mean_pairs?.toFixed(1)}</td>
-                  <td data-field="Complete¹">
+                  <td data-field="Avg. pairs">{row.mean_pairs?.toFixed(1)}</td>
+                  <td data-field="All facts">
                     {quality.complete}/{quality.answerable}
                   </td>
-                  <td data-field="p50">{ms(row.p50_ms)}</td>
-                  <td data-field="p95">{ms(row.p95_ms)}</td>
+                  <td data-field="Median">{ms(row.p50_ms)}</td>
+                  <td data-field="95th pct.">{ms(row.p95_ms)}</td>
                 </tr>
               ) : null;
             })}
@@ -640,16 +714,32 @@ function Budget({ summary }: { summary: Summary }) {
         </table>
       </div>
       <p>
-        ¹ One passage per selected section. Timing covers candidate selection
-        and local reranking for {timings.trials * summary.total} warm
-        measurements per method on {timings.platform}. The cut applies per
-        edition. Embedding and answer generation are excluded.
+        We timed the step that picks and sorts passages. Each pair is a question
+        and a passage. Half the runs finished within the median time, and 95%
+        within the last column’s time.
       </p>
-      <p>
-        <a href={repo + "/blob/main/apps/api/tests/test_fusion.py"}>
-          Read the synthetic regression test <ArrowUpRight size={14} />
-        </a>
-      </p>
+      <details>
+        <summary>How we combined, cut and timed the lists</summary>
+        <p>
+          With 25 candidates per search and an RRF constant of 60, a passage
+          ranked last on both lists scores 2/85. A passage ranked first on just
+          one scores 1/61. Twenty shared results can fill every place before the
+          reranker sees a unique match.
+        </p>
+        <p>
+          The first keyword hit dropped out in {summary.keyword_first_removed}{" "}
+          of {summary.total} cases. The first vector hit dropped out in{" "}
+          {summary.dense_first_removed}. Timing covers candidate selection and
+          local reranking for {timings.trials * summary.total} warm measurements
+          per method on {timings.platform}. The cut applies per edition.
+          Embedding and answer generation are excluded.
+        </p>
+        <p>
+          <a href={repo + "/blob/main/apps/api/tests/test_fusion.py"}>
+            Read the synthetic regression test <ArrowUpRight size={14} />
+          </a>
+        </p>
+      </details>
     </div>
   );
 }
@@ -681,9 +771,14 @@ function Results({ study, position }: ReportProps & { study: Study }) {
   }
   function showPanel(next: Section) {
     switchTab(next);
-    requestAnimationFrame(() =>
-      panel.current?.scrollIntoView({ block: "start" }),
-    );
+    requestAnimationFrame(() => {
+      panel.current
+        ?.querySelector<HTMLButtonElement>(
+          '.study-tabs button[aria-pressed="true"]',
+        )
+        ?.focus({ preventScroll: true });
+      panel.current?.scrollIntoView({ block: "start" });
+    });
   }
   function explore(id: string) {
     setGeneration((n) => n + 1);
@@ -696,7 +791,9 @@ function Results({ study, position }: ReportProps & { study: Study }) {
     const frame = requestAnimationFrame(() => {
       visited.current = href;
       if (href === "#results") {
-        panel.current?.closest(".report")?.scrollTo(0, 0);
+        const report = panel.current?.closest(".report");
+        report?.scrollTo(0, 0);
+        report?.querySelector("h1")?.focus({ preventScroll: true });
       } else if (section === "cases" && requested) {
         showCase(panel.current, true);
       } else {
@@ -709,12 +806,14 @@ function Results({ study, position }: ReportProps & { study: Study }) {
   if (!current) return <p role="alert">No cases are available.</p>;
   return (
     <div className="study-body">
-      <StudyLead
-        summary={summary}
-        explore={explore}
-        answers={() => showPanel("answers")}
-        follow={() => showPanel("transfer")}
-      />
+      {href === "#results" && (
+        <StudyLead
+          summary={summary}
+          explore={explore}
+          answers={() => showPanel("answers")}
+          follow={() => showPanel("transfer")}
+        />
+      )}
       <div className="study-zone" ref={panel}>
         <nav className="study-tabs" aria-label="Report sections">
           {reportSections.map(([key, title]) => {
@@ -734,12 +833,12 @@ function Results({ study, position }: ReportProps & { study: Study }) {
                 <span className="short-tab" aria-hidden="true">
                   {
                     {
-                      cases: "Case",
+                      cases: "Examples",
                       methods: "Methods",
-                      budget: "Budget",
-                      answers: "Answers",
+                      budget: "Speed",
+                      answers: "Answer quality",
                       transfer: "New questions",
-                      scale: "Filters",
+                      scale: "Access",
                     }[key]
                   }
                 </span>
@@ -750,11 +849,12 @@ function Results({ study, position }: ReportProps & { study: Study }) {
         <div hidden={section !== "cases"}>
           {!requested && (
             <p role="status">
-              That case is unavailable. Showing a sample from the study.
+              We couldn’t find that question. Here’s another example you can
+              explore.
             </p>
           )}
           <div className="shortlist">
-            <span>Try a case</span>
+            <span>Try a question</span>
             {featured.map(([id, label]) => (
               <button key={id} onClick={() => explore(id)}>
                 {label}
@@ -863,7 +963,7 @@ function StudyLoader({ position }: ReportProps) {
   if (resource.isError)
     return (
       <div role="alert" className="loading">
-        The results could not be verified.
+        We couldn’t verify the test results. Reload them to try again.
         <button className="text-link" onClick={() => void resource.refetch()}>
           Try again
         </button>
@@ -872,7 +972,7 @@ function StudyLoader({ position }: ReportProps) {
   if (!resource.data)
     return (
       <div className="loading" role="status">
-        Opening the evaluation…
+        Opening the policy test report…
       </div>
     );
   return <Results study={resource.data} position={position} />;
@@ -905,7 +1005,12 @@ export default function Report({
     >
       <header className="masthead">
         <Brand />
-        <span className="mast-label">Evaluation results</span>
+        <span className="mast-label">Policy test report</span>
+        {position.href !== "#results" && (
+          <button className="report-home" onClick={showOverview}>
+            <BookOpen size={15} aria-hidden="true" /> Summary
+          </button>
+        )}
         <button className="back-workspace" onClick={closeReport}>
           <ArrowLeft size={16} />{" "}
           {fromReceipt ? "Back to receipt" : "Back to workspace"}

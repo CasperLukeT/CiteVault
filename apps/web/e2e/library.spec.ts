@@ -111,7 +111,7 @@ test("manager files disappear with a role change", async ({
 }) => {
   await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
-  const persona = page.getByLabel("Demo persona");
+  const persona = page.getByLabel("View as role");
   await persona.selectOption("manager");
   await open(page, isMobile, "Review Cycle Guide");
   await expect(
@@ -152,7 +152,7 @@ test("filter the vault using only departments visible to the selected persona", 
   ).toHaveCount(1);
   if (!process.env.CITEVAULT_TEST_LIVE) {
     if (isMobile) await page.keyboard.press("Escape");
-    await page.getByLabel("Demo persona").selectOption("hr_security");
+    await page.getByLabel("View as role").selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     await expect(

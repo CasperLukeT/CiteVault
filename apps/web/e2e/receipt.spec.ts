@@ -49,10 +49,8 @@ test(
       await expect(proof).toBeFocused();
     }
     await report.click();
-    await expect(
-      page.getByText("Questions with complete evidence"),
-    ).toBeVisible();
-    await button("All methods").click();
+    await expect(page.getByText("Questions with all the facts")).toBeVisible();
+    await button("Search methods").click();
     await button("Back to receipt").click();
     await expect(report).toHaveAttribute("href", "#results/methods");
     await expect(button("Dec 31, 2025")).toHaveAttribute(
@@ -76,13 +74,13 @@ test(
       "aria-pressed",
       "true",
     );
-    await page.getByRole("link", { name: "Open workspace" }).click();
+    await page.getByRole("link", { name: "Explore questions" }).click();
     await expect(page.getByText("Amounts verified")).toBeInViewport();
     if (isMobile) await button("Open menu").click();
     await button("Hotel limit").click();
     const home = page.getByRole("link", { name: "CiteVault receipt" });
     await home.click();
-    await page.getByRole("link", { name: "Open workspace" }).click();
+    await page.getByRole("link", { name: "Explore questions" }).click();
     await expect(page.locator(".answer-tab")).toContainText("Hotel limit");
     await home.click();
     await proof.click();
@@ -141,7 +139,7 @@ test("show both date choices and the result on a short screen and keep each tab 
   await page.getByRole("button", { name: "Check the original policy" }).click();
   await audit();
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Open workspace" }).click();
+  await page.getByRole("link", { name: "Explore questions" }).click();
   await expect(page.getByText("Amounts verified")).toBeVisible();
   if (!isMobile)
     await page.getByRole("separator", { name: "Resize answer" }).press("Home");

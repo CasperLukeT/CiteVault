@@ -16,7 +16,7 @@ if (local) {
     await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     expect(calls).toEqual(["/api/v1/demo/session", "/api/v1/query/stream"]);
-    await page.getByLabel("Demo persona").selectOption("manager");
+    await page.getByLabel("View as role").selectOption("manager");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     expect(calls).toEqual([
       "/api/v1/demo/session",
@@ -35,7 +35,7 @@ test(
     await expect(page.getByText("Amounts verified")).toBeVisible();
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("button", { name: "Restricted case" }).click();
-    const role = page.getByLabel("Demo persona");
+    const role = page.getByLabel("View as role");
     const question = page.getByRole("heading", {
       name: /escalation deadline for a sealed case/,
     });
@@ -101,7 +101,7 @@ test("discard a delayed HR response after a switch to Employee", async ({
       }
     },
   );
-  const switcher = page.getByLabel("Demo persona");
+  const switcher = page.getByLabel("View as role");
   await switcher.selectOption("hr_security");
   try {
     expect(await delayed.promise).toContain("Juniper");
@@ -111,9 +111,9 @@ test("discard a delayed HR response after a switch to Employee", async ({
     release.resolve();
   }
   await complete.promise;
-  await page.getByRole("button", { name: "Retrieval X-Ray" }).click();
+  await page.getByRole("button", { name: "How we searched" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Retrieval X-Ray" }),
+    page.getByRole("dialog", { name: "How we searched" }),
   ).toContainText("Employee");
   await expect(page.locator("body")).not.toContainText(
     /Juniper|Restricted Case Handling/,
@@ -129,7 +129,7 @@ test("read both persona and results links on the first screen", async ({
 }, testInfo) => {
   await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
-  await page.getByLabel("Demo persona").selectOption("hr_security");
+  await page.getByLabel("View as role").selectOption("hr_security");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const width of isMobile ? [320, 360, 371, 390] : [1024, 1280, 1366]) {
@@ -148,10 +148,10 @@ test("read both persona and results links on the first screen", async ({
     expect
       .soft(gap, "gap before Results at " + width)
       .toBeGreaterThanOrEqual(5);
-    await expect(page.getByRole("link", { name: "Results" })).toBeInViewport({
+    await expect(page.getByRole("link", { name: "Report" })).toBeInViewport({
       ratio: 1,
     });
-    await expect(page.getByLabel("Demo persona")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel("View as role")).toBeInViewport({ ratio: 1 });
     if (width === 320 || width === 371 || width === 1366)
       await page.screenshot({
         path: testInfo.outputPath("role-" + width + ".png"),
@@ -173,10 +173,10 @@ if (local) {
         .join("\n");
       await route.fulfill({ response, body: incomplete });
     });
-    await page.getByLabel("Remove v1 evidence").check();
+    await page.getByLabel("Hide the older policy (v1)").check();
     await expect(page.getByRole("article").getByRole("alert")).toBeVisible();
-    await expect(page.getByLabel("Remove v1 evidence")).toBeChecked();
-    await expect(page.getByLabel("Remove v1 evidence")).toBeFocused();
+    await expect(page.getByLabel("Hide the older policy (v1)")).toBeChecked();
+    await expect(page.getByLabel("Hide the older policy (v1)")).toBeFocused();
     await expect(page.getByText("Amounts verified")).toHaveCount(0);
     await expect(page.getByText("Partial evidence")).toHaveCount(0);
     await page.unroute("**/api/v1/query/stream");
@@ -224,7 +224,7 @@ if (local) {
     ).toBeUndefined();
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await expect(page.locator(".figure")).toContainText("$300");
-    await page.getByRole("button", { name: /Retrieval X-Ray/ }).click();
+    await page.getByRole("button", { name: /How we searched/ }).click();
     await expect(page.locator(".trace-id code")).toHaveText(/^[0-9a-f-]{36}$/);
     expect(attempts).toBe(1);
   });

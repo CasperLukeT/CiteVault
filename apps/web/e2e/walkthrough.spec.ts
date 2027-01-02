@@ -92,9 +92,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
       await expect(
         page.getByRole("link", { name: "Try the demo" }),
       ).toBeInViewport();
-      await expect(
-        page.getByRole("link", { name: "Results" }),
-      ).toBeInViewport();
+      await expect(page.getByRole("link", { name: "Report" })).toBeInViewport();
       const scenes = chapters(page);
       await expect(scenes).toHaveCount(6);
       await scenes.last().click();
@@ -144,10 +142,8 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         v.nodes.map((n) => [n.target, n.failureSummary]),
       ]),
     ).toEqual([]);
-    await page.getByRole("link", { name: "Results" }).click();
-    await expect(
-      page.getByText("Questions with complete evidence"),
-    ).toBeVisible();
+    await page.getByRole("link", { name: "Report" }).click();
+    await expect(page.getByText("Questions with all the facts")).toBeVisible();
   });
 
   test("serve a seekable MP4 download", async ({ request }) => {

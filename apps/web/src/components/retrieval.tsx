@@ -20,7 +20,7 @@ import "./retrieval.css";
 type Search = SearchTrace["ranking"][number];
 type Candidate = Search["passages"][number];
 type Passage = Pick<Evidence, "source" | "excerpt">;
-type Tab = "All passages" | "In context" | "Outside cut";
+type Tab = "All passages" | "Kept" | "Skipped early";
 
 function citation(result: Answer, hit: Candidate) {
   return result.evidence.find(
@@ -32,7 +32,7 @@ function stage(hit: Candidate, index: number | undefined) {
   if (index) return "Cited [" + index + "]";
   if (hit.selected === "direct") return "Section match";
   if (hit.selected === "sibling") return "Same section";
-  return hit.rerank_rank === null ? "Outside cut" : "Not selected";
+  return hit.rerank_rank === null ? "Skipped early" : "Not selected";
 }
 
 function snippet(hit: Candidate) {
@@ -165,13 +165,13 @@ function Scores({
       <div className="hit-rule">
         <p>
           {hit.selected === "sibling"
-            ? "Another passage brought this section into context. Keeping the full section also included this " +
+            ? "Another passage led this section. Reading the whole section brought in this " +
               (source.kind === "table_row" ? "row." : "paragraph.")
             : hit.selected === "direct"
-              ? "This was the highest reranked passage in one of the selected sections."
+              ? "This match led its section. CiteVault kept the whole section to include nearby conditions."
               : hit.rerank_rank === null
-                ? "This passage fell below the candidate cut before reranking."
-                : "Other sections ranked higher. This passage stayed outside the final context."}
+                ? "This match was too far down the first list to get a second look."
+                : "Other sections ranked higher. CiteVault left this passage out."}
         </p>
         {leader && (
           <button
@@ -181,18 +181,21 @@ function Scores({
             <CornerUpLeft size={14} /> Show the section match
           </button>
         )}
-        <dl className="score-list">
-          {scores.map(([key, score]) => (
-            <div key={key}>
-              <dt>{key}</dt>
-              <dd className="numeric">{score?.toFixed(4) ?? "—"}</dd>
-            </div>
-          ))}
-        </dl>
-        <small>
-          Each score has its own scale. None measures the probability that the
-          answer is correct.
-        </small>
+        <details className="raw-signals">
+          <summary>Scores for this passage</summary>
+          <dl className="score-list">
+            {scores.map(([key, score]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd className="numeric">{score?.toFixed(4) ?? "—"}</dd>
+              </div>
+            ))}
+          </dl>
+          <small>
+            Each score has its own scale. None measures the probability that the
+            answer is correct.
+          </small>
+        </details>
       </div>
     </div>
   );
@@ -210,6 +213,7 @@ function EditionTable({
   const { result, trace } = inspection;
   const [filter, setFilter] = useState<Tab>("All passages");
   const [focused, setFocused] = useState("");
+  const [technical, setTechnical] = useState(false);
   const card = useRef<HTMLElement>(null);
   const rows = branch.passages.toSorted(
     (a, b) => (a.rerank_rank ?? Infinity) - (b.rerank_rank ?? Infinity),
@@ -221,8 +225,8 @@ function EditionTable({
   const removed = candidates.filter((h) => h.rerank_rank === null);
   const choices = {
     "All passages": rows,
-    "In context": kept,
-    "Outside cut": removed,
+    Kept: kept,
+    "Skipped early": removed,
   } satisfies Record<Tab, Candidate[]>;
   const list = choices[filter];
   const selected =
@@ -238,10 +242,10 @@ function EditionTable({
         )
       : undefined;
   const steps = [
-    [candidates.length, "Unique matches"],
-    [ranked.length, "Reranked"],
+    [candidates.length, "Matches"],
+    [ranked.length, "Rechecked"],
     [direct.length, "Sections"],
-    [kept.length, "In context"],
+    [kept.length, "Kept"],
   ] as const;
   function show(hit: Candidate) {
     setFocused(hit.source.passage_id);
@@ -259,16 +263,31 @@ function EditionTable({
   if (branch.omitted)
     return (
       <p className="trace-empty">
-        This edition was deliberately left out before retrieval. No passages
-        were scored or cited.
+        This version was deliberately left out. Nothing from it was searched or
+        cited.
       </p>
     );
   if (!rows.length)
     return (
-      <p className="trace-empty">There were no matches within this scope.</p>
+      <p className="trace-empty">
+        No accessible passages matched this question and policy selection.
+      </p>
     );
   return (
     <>
+      <div className="trace-intro">
+        <p>
+          Choose a passage to see why it was kept or skipped. Rank 1 is the
+          closest match. Arrows show how many places a passage moved after a
+          second check.
+        </p>
+        <button
+          aria-pressed={technical}
+          onClick={() => setTechnical(!technical)}
+        >
+          {technical ? "Show fewer columns" : "Show all rankings"}
+        </button>
+      </div>
       <ol className="trace-steps">
         {steps.map(([n, label]) => (
           <li key={label}>
@@ -283,24 +302,22 @@ function EditionTable({
             role="group"
             aria-label="Filter passages"
           >
-            {(["All passages", "In context", "Outside cut"] as const).map(
-              (f) => (
-                <button
-                  key={f}
-                  aria-pressed={filter === f}
-                  onClick={() => {
-                    setFilter(f);
-                    setFocused("");
-                  }}
-                >
-                  {f} <span>{choices[f].length}</span>
-                </button>
-              ),
-            )}
+            {(["All passages", "Kept", "Skipped early"] as const).map((f) => (
+              <button
+                key={f}
+                aria-pressed={filter === f}
+                onClick={() => {
+                  setFilter(f);
+                  setFocused("");
+                }}
+              >
+                {f} <span>{choices[f].length}</span>
+              </button>
+            ))}
           </div>
           {list.length ? (
             <div
-              className="trace-rows"
+              className={technical ? "trace-rows" : "trace-rows simple-ranks"}
               role="region"
               aria-label="Ranked passages"
               tabIndex={0}
@@ -314,11 +331,15 @@ function EditionTable({
                 <thead>
                   <tr>
                     <th scope="col">Passage</th>
-                    <th scope="col" title="Full-text search rank">
-                      FTS<span> rank</span>
-                    </th>
-                    <th scope="col">Vector</th>
-                    <th scope="col">RRF</th>
+                    {technical && (
+                      <>
+                        <th scope="col" title="Full-text search rank">
+                          FTS<span> rank</span>
+                        </th>
+                        <th scope="col">Vector</th>
+                      </>
+                    )}
+                    <th scope="col">{technical ? "RRF" : "First"}</th>
                     <th scope="col">Final</th>
                   </tr>
                 </thead>
@@ -354,8 +375,12 @@ function EditionTable({
                             </span>
                           </button>
                         </th>
-                        <td>{h.fts_rank ?? "—"}</td>
-                        <td>{h.dense_rank ?? "—"}</td>
+                        {technical && (
+                          <>
+                            <td>{h.fts_rank ?? "—"}</td>
+                            <td>{h.dense_rank ?? "—"}</td>
+                          </>
+                        )}
                         <td>{h.rrf_rank ?? "—"}</td>
                         <td>
                           <span className="final-rank">
@@ -371,19 +396,26 @@ function EditionTable({
             </div>
           ) : (
             <p className="trace-empty">
-              {filter === "Outside cut"
-                ? "All matches fit within the reranking budget."
+              {filter === "Skipped early"
+                ? "Every match got a second look."
                 : "No passages match this filter."}
             </p>
           )}
           <p className="trace-method">
-            {trace.embedding !== "unavailable"
-              ? "Reciprocal rank fusion (RRF, k = 60) combines PostgreSQL full-text search (FTS) with vector search."
-              : "No stored vector matches this question. Only PostgreSQL full-text search (FTS) contributed to fusion."}{" "}
-            FlashRank reorders up to {trace.limit} passages per search. Arrows
-            show the change from RRF to final rank. We keep up to{" "}
-            {trace.sections_per_search} full sections.
+            A section can include several passages. We keep the whole section
+            when a match leads us to it. A dash means a passage had no rank at
+            that step.
           </p>
+          {technical && (
+            <p className="trace-method">
+              {trace.embedding !== "unavailable"
+                ? "Reciprocal rank fusion (RRF, k = 60) combines PostgreSQL full-text search (FTS) with vector search."
+                : "No stored vector matches this question. Only PostgreSQL full-text search (FTS) contributed to fusion."}{" "}
+              FlashRank reorders up to {trace.limit} passages per search. Arrows
+              show the change from RRF to final rank. We keep up to{" "}
+              {trace.sections_per_search} full sections.
+            </p>
+          )}
         </div>
         <section
           className="trace-card"
@@ -428,7 +460,7 @@ export default function Retrieval({
   return (
     <dialog
       className="trace-modal"
-      aria-label="Retrieval X-Ray"
+      aria-label="How we searched"
       ref={modal}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -439,7 +471,7 @@ export default function Retrieval({
       <header className="trace-heading">
         <div>
           <ScanSearch size={18} />
-          Retrieval X-Ray<span>{people[trace.persona]}</span>
+          How we searched<span>{people[trace.persona]}</span>
         </div>
         <button
           className="icon"

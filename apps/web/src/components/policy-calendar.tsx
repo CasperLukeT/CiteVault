@@ -100,8 +100,12 @@ export function PolicyCalendar({
           </button>
         </header>
         <div className="calendar-body">
-          <h2>Which edition applied?</h2>
-          <p>Pick the day the policy should cover.</p>
+          <h2>Which version applied?</h2>
+          <p>
+            {options.length === 2
+              ? "Try both dates below to see when the rule changed."
+              : "Pick a day to see which version applied."}
+          </p>
           <div className="calendar-fields">
             <label>
               Policy

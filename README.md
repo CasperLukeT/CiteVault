@@ -1,36 +1,53 @@
 # CiteVault
 
-**Which limit applies to this receipt?** CiteVault helps employees and reviewers check the policy in force on the purchase date. Change the date on the receipt and follow the result to the exact row in the PDF.
+**Which company rule applies to this $420 receipt?** CiteVault answers employees’ policy questions and opens the exact line behind each answer. A reviewer can check the amount, the date and the policy version before making a decision.
 
-At fictional Northstar Labs, the monthly remote-work limit fell from **$500 to $300 (−40%)** on January 1, 2026. With no prior spending, a **$420** purchase leaves $80 to spare on December 31. One day later, it exceeds the new cap by **$120**.
+At fictional Northstar Labs, the monthly remote-work limit fell from **$500 to $300** on January 1, 2026. With no earlier spending, the same purchase leaves **$80 to spare** on December 31 and goes **$120 over** a day later.
 
-**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Open the workspace](https://casperluket.github.io/CiteVault/#workspace) · [Watch the 40-second tour](https://casperluket.github.io/CiteVault/watch/) · [Results](https://casperluket.github.io/CiteVault/#results)
+**[Try the receipt](https://casperluket.github.io/CiteVault/)** · [Explore eight questions](https://casperluket.github.io/CiteVault/#workspace) · [Watch the 40-second tour](https://casperluket.github.io/CiteVault/watch/) · [Open the test report](https://casperluket.github.io/CiteVault/#results)
 
 [![A $420 receipt clipped to a policy file, stamped $120 over the January limit.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
 
-## Check the evidence
+## Try it in a minute
 
-1. Switch the receipt between **Dec 31, 2025** and **Jan 1, 2026**. Choose **Check the original policy**, then **Open PDF** to see how the date selects the monthly cap.
-2. Close the PDF and select **Compare both policies**. In the [workspace](https://casperluket.github.io/CiteVault/#workspace), select **$500** and **$300**. Check the highlighted rows on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
-3. Select **Try a purchase** and switch between the two dates. Open **Why this date?** to see the rule above the table. Then choose **When should I file?** and follow the link to the 30 or 45 calendar days in the PDF. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) counts from the next day. Finance confirms the cutoff and eligibility.
-4. Close the estimate and select **Remove v1 evidence**. Only the current limit remains. The change and the calculator disappear.
-5. Choose **Restricted case** as Employee, then select **Try as HR & Security**. The same question now has a source.
+1. **Move the purchase back one day.** Choose **Dec 31, 2025**. Watch the stamp change, then select **Check the original policy** and **Open PDF** to see where the $500 limit comes from.
+2. **Check both versions.** Close the PDF and select **Compare both policies**. Choose either amount to highlight its row on page 2. Try a different amount with **Try a purchase**.
+3. **Take one source away.** Close the calculator and select **Hide the older policy (v1)**. CiteVault can still verify the current limit. It can no longer calculate a change.
 
-[![The workspace compares both monthly limits and highlights the source row in the January edition.](docs/workspace.png)](https://casperluket.github.io/CiteVault/#workspace)
+In the [workspace](https://casperluket.github.io/CiteVault/#workspace), **Quick guide** gives you a different task in each folder. On a phone, the menu at the top left lists all eight questions.
 
-Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked. In version 2 the date rule moved from tenth place to second after reranking. The allowance row ranked first at both stages.
+[![The policy workspace compares the monthly limits. A guide explains how to open the matching PDF row.](docs/workspace.png)](https://casperluket.github.io/CiteVault/#workspace)
 
-Try **Filing deadlines** for a different decision. Both paragraphs scored too low for generation. The app can still quote the matching instructions side by side. [See the original miss and both citations](https://casperluket.github.io/CiteVault/#results/home-claim-window).
+**What runs here?** The public demo replays saved searches and responses using fictional files. You can switch roles, inspect citations and change purchase amounts without a key. All the examples are public. To ask your own question, import a document or test database access controls, [run CiteVault locally](#run-locally).
 
-GitHub Pages replays a fixed set of PostgreSQL searches and recorded Gemini responses. Visitors need no key. All sample files, roles and benchmark examples are public. The role switch simulates different views. To test access enforcement or ask a new question, run the API locally.
+<details>
+<summary>Four more things to try in the workspace</summary>
 
-**Only know the date?** Open **Quick find** (Ctrl+K or ⌘K), type **HR-104** and choose **Search by date**. Select **Dec 31, 2025** and open v1. Click the underlined date in the viewer to try **Jan 1, 2026**. Each edition opens at its own cited row.
+- **Check a filing date.** In **Try a purchase**, choose **Why this date?** to see the rule above the table. Open **When should I file?** to follow the 30 or 45 calendar days back to the policy. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) starts counting the next day. Finance confirms the cutoff and eligibility.
+- **Find a policy by date.** Open **Quick find** (Ctrl+K or ⌘K), type **HR-104** and choose **Search by date**. Open the version for December 31, 2025. Select the underlined date in the viewer and try January 1, 2026. Compare page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
+- **Check access.** Open **Restricted case** as Employee, then select **Try as HR & Security**. The second role can cite a policy that the first role cannot read.
+- **Follow the calculation.** Open **Check the answer** to compare Gemini’s cited text with the independent arithmetic. **How we searched** shows how each passage ranked. In version 2, the purchase date rule moved from tenth to second after the second check. The allowance row ranked first both times.
 
-[Answer quality](https://casperluket.github.io/CiteVault/#results/answers) · [Engineering decisions](docs/architecture.md) · [Full HD walkthrough with English captions (MP4)](https://casperluket.github.io/CiteVault/watch/walkthrough.mp4)
+</details>
 
-## Can search find the evidence?
+## Can CiteVault find the whole rule?
 
-The [study](https://casperluket.github.io/CiteVault/#results) compares the same questions, roles and editions with a budget of four distinct sections. A matching heading alone can miss the relevant row. The largest gain here came from keeping neighboring passages. Compare [all methods](https://casperluket.github.io/CiteVault/#results/methods) or inspect the [cost of reranking more candidates](https://casperluket.github.io/CiteVault/#results/budget).
+Sometimes the missing fact is one sentence away. The [jury duty table](https://casperluket.github.io/CiteVault/#results/jury-duty) gives employees **10 working days**. Only the line above it says **per event**. Select **Include full sections** to see the difference.
+
+We wrote 40 questions about the fictional handbook. The policies could answer 30. For the other 10, the right response was to decline.
+
+| What we tested | What changed | What it means |
+| --- | --- | --- |
+| [Finding the evidence](https://casperluket.github.io/CiteVault/#results) | **20 → 29 of 30** | The same keyword search found every required passage more often when it kept the whole section. |
+| [Writing the answer](https://casperluket.github.io/CiteVault/#results/answers) | **26 → 29 of 30** | A search using both keywords and meaning found all the sources. Three checks added after reviewing mistakes recovered missing facts and citations in the same saved answers. |
+| [Knowing when to stop](https://casperluket.github.io/CiteVault/#results/coffee-budget) | **10 of 10** | The checked system declined all ten unsupported requests. A general allowance alone doesn’t establish a coffee benefit. |
+
+The two 29s measure different things. A search can find a rule that the final answer leaves out. The checks were developed using these examples, so we also tested [44 new questions](#does-it-work-on-new-questions).
+
+Compare [all seven searches](https://casperluket.github.io/CiteVault/#results/methods) or [see how much time a longer search took](https://casperluket.github.io/CiteVault/#results/budget).
+
+<details>
+<summary>Full results, costs and scoring rules for the first 40 questions</summary>
 
 <!-- retrieval-study:start -->
 
@@ -82,19 +99,28 @@ Three examples explain the trade-offs.
 
 The cases are synthetic and small. Free-form accuracy, production risk and business impact require further testing. [Study protocol and limitations](data/eval/README.md)
 
+</details>
+
 ## Does it work on new questions?
 
-**A laptop locks after five minutes. Does a phone?** In the first run, the local reader quoted the laptop rule for both devices. With Gemini, it cited the rule for the laptop and declined the phone question. [Inspect both decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock).
+**A laptop locks after five minutes. Does a phone?** In the first test, CiteVault’s built-in checks quoted the laptop rule for both devices. With Gemini, CiteVault cited the rule for the laptop and declined the phone question. [Inspect both decisions](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock).
 
-On the same retrieved passages, complete answers rose from **14/32 to 30/32** and correct refusals from **9/12 to 12/12**. Full-text and hybrid search both found all the required passages. A relevance threshold still blocked two supported answers. [See the misses, timing and controls](data/eval/transfer/README.md).
+Of the 44 new questions, 32 had an answer and 12 tested when to decline. Given the same passages, adding Gemini took complete answers from **14/32 to 30/32** and correct refusals from **9/12 to 12/12**. Both searches found the required passages. CiteVault still missed two answers because the matches scored too low. [See the misses, timing and controls](data/eval/transfer/README.md).
 
 We [published the questions and scoring code](https://github.com/CasperLukeT/CiteVault/tree/cfe8ce5ef69da2e69ca35296695bc67acf2ebd6c/data/eval/transfer) before measurement. These cases cover new facts in the same fictional handbook. Keep them separate from the regression set above.
+
+<details>
+<summary>What improved offline, and which questions got harder?</summary>
 
 **What changed offline?** After seeing the results, we added a wording check. On the same keyword results it caught [all three unsupported answers](https://casperluket.github.io/CiteVault/#results/transfer/laptop-lock/updated). It also withheld five correct answers, leaving 9/32 complete. [See a rule split over two sentences](https://casperluket.github.io/CiteVault/#results/transfer/loan-files/updated). The local reader lets you inspect the related passage and edit the question.
 
 **Who approves a $1,000 order?** Both search methods put the wrong row above the right one. Reading the entire table and its two conditions recovered this answer and a leave allowance, bringing the offline result to **11/32 complete and 12/12 correct refusals**. [Try one cent more](https://casperluket.github.io/CiteVault/#results/transfer/small-order/updated), [compare four and five years](https://casperluket.github.io/CiteVault/#results/transfer/long-service/updated) or [inspect the boundary tests](data/eval/intervals/README.md).
 
+</details>
+
 ## How the answer is built
+
+CiteVault uses retrieval-augmented generation (RAG). The Python API searches only the policy versions available to the selected role. It can quote the source, calculate a change directly from table rows or check a draft from Gemini. The React viewer opens the cited PDF row or Markdown section.
 
 [![A worker publishes the policy in PostgreSQL. FastAPI scopes both searches to one role and snapshot. CiteVault compares the two rows before linking back to the PDF.](docs/architecture.svg)](docs/architecture.md)
 
@@ -112,7 +138,7 @@ Read the [engineering decisions](docs/architecture.md) for the reasoning behind 
 
 ## Run locally
 
-Use Linux or WSL with Git, Python 3, GNU Make, [Docker Engine 28 or newer](https://docs.docker.com/engine/network/port-publishing/#publishing-ports) and a current Docker Compose plugin. The workspace runs on loopback. Use fictional documents on a trusted machine. Anyone at the keyboard can choose the HR persona.
+Use Linux or WSL with Git, Python 3, GNU Make, [Docker Engine 28 or newer](https://docs.docker.com/engine/network/port-publishing/#publishing-ports) and a current Docker Compose plugin. The workspace runs on loopback. Use fictional documents on a trusted machine. Anyone at the keyboard can select the HR role.
 
 ```sh
 git clone https://github.com/CasperLukeT/CiteVault.git
@@ -145,6 +171,8 @@ Try “What was my monthly remote-work allowance on December 31, 2025?” in the
 Run `make mcp-example` to follow both reimbursement rows into their complete policy sections via an [MCP client](docs/mcp.md). The server role is fixed at startup. [Access tests](apps/api/tests/test_access_boundaries.py) follow two restricted facts through SQL, the model inputs, the API, streamed claims and both tools.
 
 Run `make traces` to see recent outcomes and latency. Each local query has a [trace ID](docs/operations.md) for investigating a single result without storing the question or answer.
+
+[Download the 40-second walkthrough with captions (MP4)](https://casperluket.github.io/CiteVault/watch/walkthrough.mp4)
 
 ## Verify the result
 

@@ -59,7 +59,7 @@ The corpus has 134 passages. PostgreSQL can compute every permitted cosine dista
 
 Search builds an OR query from PostgreSQL's English lexemes. The text branch ranks by `ts_rank` with normalization 32. The vector branch uses cosine similarity over normalized 768-dimensional vectors in `pgvector`. Ties use a stable family, edition, section and row order. Both searches and the lookup of sibling passages share one transaction. The connection is returned before the local cross-encoder runs.
 
-The demo has recorded question vectors. When the exact model and input key are absent, local search uses the text branch alone. It labels this path in Retrieval X-Ray. It never substitutes the nearest recorded question.
+The demo has recorded question vectors. When the exact model and input key are absent, local search uses the text branch alone. It labels this path in How we searched. It never substitutes the nearest recorded question.
 
 [Retrieval](../apps/api/src/citevault/application/retrieval.py) · [SQL](../apps/api/src/citevault/adapters/db/library.py) · [Vector RLS](../apps/api/alembic/versions/0003_vectors.py)
 
@@ -77,7 +77,7 @@ The demo runs the full path to make the decisions inspectable. A high score is a
 
 The [window scorer](../apps/api/src/citevault/adapters/llm/windows.py) counts tokens on a copy of the pinned tokenizer with truncation and padding disabled. If every pair fits, it delegates to the original scorer unchanged. Otherwise it keeps each short passage intact and scores the longer ones in overlapping parts. The default width is 120 body tokens with 40 in common. A long header or question can shrink both numbers. Each substring is tokenized again with the question and label. This catches changes at word boundaries. Up to 20 pairs enter one inference batch.
 
-The highest part score represents its passage. Retrieval X-Ray shows which part won with offsets into the original text. The application still sends whole selected passages through evidence checks. It cites the original PDF box or Markdown range. If a label would leave fewer than 64 body tokens it is omitted from scoring and flagged in the trace. If the question alone would leave fewer than 64 after special tokens, search stops before embedding. A too-long rewrite is discarded. The [import experiment](../data/eval/passages/README.md) measures the additional work and compares PostgreSQL order and a 512-token limit.
+The highest part score represents its passage. How we searched shows which part won with offsets into the original text. The application still sends whole selected passages through evidence checks. It cites the original PDF box or Markdown range. If a label would leave fewer than 64 body tokens it is omitted from scoring and flagged in the trace. If the question alone would leave fewer than 64 after special tokens, search stops before embedding. A too-long rewrite is discarded. The [import experiment](../data/eval/passages/README.md) measures the additional work and compares PostgreSQL order and a 512-token limit.
 
 [Candidate cut](../apps/api/src/citevault/rag/fusion.py) · [Selection and diagnostics](../apps/api/src/citevault/rag/inspection.py) · [Candidate loss regression](../apps/api/tests/test_fusion.py)
 

@@ -40,7 +40,7 @@ test("check the answer, expanded source and partial state with axe", async ({
   ).toBeVisible();
   await checkView(page);
   await page.keyboard.press("Escape");
-  await page.getByLabel("Remove v1 evidence").check();
+  await page.getByLabel("Hide the older policy (v1)").check();
   await expect(page.getByText("Partial evidence")).toBeVisible();
   await checkView(page);
 });

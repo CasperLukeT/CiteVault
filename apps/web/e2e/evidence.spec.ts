@@ -282,7 +282,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         await page.goto("./#workspace");
         await expect(page.getByText("Amounts verified")).toBeVisible();
         if (role !== "employee") {
-          await page.getByLabel("Demo persona").selectOption(role);
+          await page.getByLabel("View as role").selectOption(role);
           await expect(page.getByText("Amounts verified")).toBeVisible();
         }
         const checked = new Set<string>();
@@ -297,7 +297,8 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
             : [false]) {
             const key = item.slug + (partial ? "-partial" : "");
             await test.step(key, async () => {
-              if (partial) await page.getByLabel("Remove v1 evidence").check();
+              if (partial)
+                await page.getByLabel("Hide the older policy (v1)").check();
               const sample = bundle.scenarios[key];
               if (!sample) throw new Error("Missing demonstration " + key);
               const { result } = sample;

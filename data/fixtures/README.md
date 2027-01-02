@@ -37,7 +37,7 @@ All commands in the main README work without a key. Keep the public demo free of
 
 1. Use `make setup db seed`. Set `CITEVAULT_GEMINI_API_KEY` in the ignored root `.env`. Do not send it to the browser or a CI job.
 2. To enable the optional developer search, launch `CITEVAULT_ENABLE_LIVE=true make api`. Run `make web` separately. Open [localhost](http://127.0.0.1:3000/#workspace) and check the permission box for one custom search. The checkbox resets on submission. Guided queries and the JSON endpoint stay offline. Restart the API without the flag to turn this option off.
-3. Live search sends the question for embedding, may request one rewrite and sends relevant passages to the answer model. Try “What is the current monthly remote-work allowance?” and open **Answer checks**. The browser sends the permission header on that one streamed request. If it fails, **Use local search** retries offline. A new external search requires another explicit choice.
+3. Live search sends the question for embedding, may request one rewrite and sends relevant passages to the answer model. Try “What is the current monthly remote-work allowance?” and open **Check the answer**. The browser sends the permission header on that one streamed request. If it fails, **Use local search** retries offline. A new external search requires another explicit choice.
 
 The default [daily limit](../../docs/operations.md#limits) is 12 live searches per database. Recording commands and worker embeddings are separate developer operations and do not use that budget.
 

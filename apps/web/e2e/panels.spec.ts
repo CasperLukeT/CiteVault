@@ -22,7 +22,7 @@ test("keep both sources and the report reachable on the first screen", async ({
     if (!width || !height) throw new Error("Invalid test viewport");
     await page.setViewportSize({ width, height });
     await expect(
-      page.getByRole("link", { name: "Results", exact: true }),
+      page.getByRole("link", { name: "Report", exact: true }),
     ).toBeInViewport({ ratio: 1 });
     for (const n of [1, 2]) {
       await expect(
@@ -33,10 +33,10 @@ test("keep both sources and the report reachable on the first screen", async ({
     }
     if (!isMobile) {
       await expect(
-        page.getByRole("button", { name: "Retrieval X-Ray" }),
+        page.getByRole("button", { name: "How we searched" }),
       ).toBeInViewport({ ratio: 1 });
       await expect(
-        page.getByRole("button", { name: "Answer checks" }),
+        page.getByRole("button", { name: "Check the answer" }),
       ).toBeInViewport({ ratio: 1 });
     } else await expect(page.getByRole("separator")).toHaveCount(0);
   }

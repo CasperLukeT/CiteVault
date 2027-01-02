@@ -59,12 +59,14 @@ const explanation = {
   invalid_document:
     "We couldn’t read every section. Use selectable text, short headings and simple tables with a header row.",
   embedding_disabled:
-    "This worker has external embeddings disabled. Submit a replacement with local text search.",
-  provider_unavailable: "Gemini did not return every requested vector.",
+    "Search by meaning is off on this server. Submit a replacement with local text search.",
+  provider_unavailable:
+    "Gemini could not prepare every passage for search. Retry with local text search.",
   parse_timeout: "The parser ran out of time. Try a shorter document.",
-  lease_expired: "The worker stopped before publishing this edition.",
+  lease_expired:
+    "Processing stopped before publication. Add a replacement to try again.",
   write_failed: "The database did not finish saving the new edition.",
-  internal_error: "The worker could not finish this document.",
+  internal_error: "We couldn’t finish importing this document.",
 };
 
 function ImportRow({
@@ -121,7 +123,7 @@ function ImportRow({
           />
           <p>
             {job.state === "queued" && !job.attempts
-              ? "Waiting for the local worker. You can close this window."
+              ? "Waiting to process this file. You can close this window."
               : "Attempt " +
                 job.attempts +
                 " of " +
@@ -377,8 +379,11 @@ function AddPolicy({
   return (
     <form onSubmit={submit} className="import-form" aria-busy={busy}>
       <fieldset className="imports-body" disabled={busy}>
-        <h2>Add to the policy vault</h2>
-        <p>Use fictional data only. Files are stored in your local library.</p>
+        <h2>Add a policy file</h2>
+        <p>
+          Use fictional data only. Check the effective date and who can read the
+          policy. Published files join your local library.
+        </p>
         <div className="import-mode" role="group" aria-label="What to import">
           <button
             type="button"
@@ -505,8 +510,8 @@ function AddPolicy({
               type="checkbox"
             />
             <span>
-              Send the title and extracted text to Google Gemini for semantic
-              search. Google may review free-tier inputs.
+              Send the title and extracted text to Google Gemini to search by
+              meaning. Google may review free-tier inputs.
             </span>
           </label>
         )}
@@ -521,7 +526,7 @@ function AddPolicy({
           {busy
             ? "Checking file…"
             : allow
-              ? "Gemini embeddings"
+              ? "Gemini search"
               : "Local text search"}
         </span>
         <button type="submit" className="import-primary" disabled={busy}>

@@ -210,3 +210,17 @@
     width: 46px;
   }
 }
+
+.checks-rule .raw-signals summary {
+  font-size: 13px;
+  font-weight: 650;
+  color: #17544b;
+  min-height: 36px;
+  padding: 8px 0;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.checks-rule .raw-signals summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

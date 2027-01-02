@@ -23,12 +23,42 @@ export interface Shortcut {
 }
 
 const reports = [
-  ["#results", "Evaluation results", "Search and answer study"],
-  ["#results/answers", "Answer quality", "Facts, citations and refusals"],
-  ["#results/methods", "Search methods", "Compare evidence retrieval"],
-  ["#results/budget", "Candidate budget", "Reranker cost and timing"],
-  ["#results/transfer", "New questions", "Answer checks and refusal pairs"],
-  ["#results/scale", "Access filters", "Vector search, pgvector and HNSW"],
+  [
+    "#results",
+    "Test report",
+    "Did search find the whole rule?",
+    "evaluation results study summary",
+  ],
+  [
+    "#results/answers",
+    "Answer quality",
+    "Check the facts and sources",
+    "facts citations refusals",
+  ],
+  [
+    "#results/methods",
+    "Search methods",
+    "Which search found the most?",
+    "compare evidence retrieval keyword vector hybrid",
+  ],
+  [
+    "#results/budget",
+    "Search speed",
+    "Is a longer search worth the wait?",
+    "candidate budget reranker cost timing",
+  ],
+  [
+    "#results/transfer",
+    "New questions",
+    "When should CiteVault decline?",
+    "answer checks refusal pairs",
+  ],
+  [
+    "#results/scale",
+    "Role access",
+    "Which matches can each role see?",
+    "access filters vector search pgvector HNSW",
+  ],
 ] as const;
 
 export function shortcuts(documents: Policy[], role: Persona): Shortcut[] {
@@ -57,11 +87,11 @@ export function shortcuts(documents: Policy[], role: Persona): Shortcut[] {
       ].join(" "),
       to: { kind: "document", item },
     })),
-    ...reports.map(([item, title, detail]): Shortcut => ({
+    ...reports.map(([item, title, detail, aliases]): Shortcut => ({
       key: item,
       title,
       detail,
-      terms: "report results evaluation",
+      terms: "report results evaluation " + aliases,
       to: { kind: "report", item },
     })),
     ...zPersona.options

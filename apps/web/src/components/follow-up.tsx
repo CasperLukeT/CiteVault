@@ -39,13 +39,14 @@ const labels: Record<Reader, string> = {
 };
 const description: Record<Reader, string> = {
   assisted:
-    "Same search as local checks. Gemini can draft an answer when the evidence clears the threshold.",
+    "Gemini drafts an answer if the sources match closely enough. Choose Local checks to see how the same passages work without Gemini.",
   local:
-    "Original checks on the same passages as Gemini. Open Offline to compare the later checks.",
-  offline: "First run with full-text search, reranking and no Gemini calls.",
-  updated: "Wording and table checks added after the first run.",
-  extraction:
-    "The first qualifying passage per edition from the hybrid results.",
+    "CiteVault applies its own rules to the same passages, without asking Gemini to write an answer.",
+  offline:
+    "The original offline version searches by keyword and reorders matches. It never calls Gemini.",
+  updated:
+    "The revised offline version checks the wording and which row of a table applies.",
+  extraction: "CiteVault quotes the first close match in each policy version.",
 };
 const highlights = [
   ["laptop-lock", "Laptop or phone"],
@@ -119,7 +120,9 @@ function Overview({
           {study.rows.length} new cases ·{" "}
           {offline ? "Offline recheck" : "First run"}
         </p>
-        <h2>{offline ? "What did the fix cost?" : "Does the rule apply?"}</h2>
+        <h2>
+          {offline ? "What did the fix cost?" : "When should CiteVault say no?"}
+        </h2>
         {offline ? (
           <p>
             The wording check prevented {wording.refused - first.refused}{" "}
@@ -130,10 +133,11 @@ function Overview({
           </p>
         ) : (
           <p>
-            With the same passages, the reader completed{" "}
-            {second.complete - first.complete} more answers with Gemini. It also
-            declined {second.refused - first.refused} questions the local reader
-            answered without enough evidence.
+            The policies covered {items.length} questions and left {n}{" "}
+            unanswered. With the same sources, adding Gemini produced{" "}
+            {second.complete - first.complete} more complete answers. It also
+            avoided {second.refused - first.refused} unsupported answers. See
+            how one word can change the answer below.
           </p>
         )}
       </div>
@@ -143,7 +147,7 @@ function Overview({
       >
         <thead>
           <tr>
-            <th scope="col">Reader</th>
+            <th scope="col">Version</th>
             <th scope="col">Complete</th>
             <th scope="col">Correct refusals</th>
             <th scope="col">Both right</th>
@@ -473,7 +477,7 @@ function Questions({
         </div>
         {index < 0 && (
           <p role="status">
-            That topic is unavailable. Showing the first question.
+            We couldn’t find that topic. Pick another question from the list.
           </p>
         )}
         <div
@@ -533,8 +537,8 @@ function Questions({
             <section className="follow-targets">
               <h3>What the answer needs</h3>
               <p>
-                Every labeled fact and its source must be present. The scorer
-                matches literal phrases.
+                We check for each fact and its source. A valid answer with
+                different wording can fail this test.
               </p>
               <ul>
                 {item.requires.map(({ facts, any_of }) => (

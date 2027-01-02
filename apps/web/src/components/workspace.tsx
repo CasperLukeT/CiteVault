@@ -67,6 +67,7 @@ import { SearchForm } from "./search-form";
 import { relatedExtract } from "@/lib/policy-rules";
 import { newerPolicy } from "@/lib/search-scope";
 import { Brand } from "./brand";
+import { QuestionGuide } from "./question-guide";
 import { FileSketch } from "./file-sketch";
 import { CoverHeader, ExpenseFile } from "./expense-file";
 import { QuickFind } from "./quick-find";
@@ -127,7 +128,7 @@ function Navigation({
   );
   return (
     <div className="nav-contents">
-      <h2 className="nav-heading">Try a question</h2>
+      <h2 className="nav-heading">Pick a question</h2>
       <div className="scenario-list">
         {scenarios.map((item) => {
           const Icon = symbols[item.slug] ?? FileText;
@@ -145,7 +146,7 @@ function Navigation({
         })}
       </div>
       <div className="vault-title">
-        <h2 className="nav-heading">Policy vault</h2>
+        <h2 className="nav-heading">Policy files</h2>
         <span className="numeric">{items.length}</span>
         {library.upload && (
           <button
@@ -237,6 +238,7 @@ export function Workspace() {
   const report = useReportPosition();
   const cover = useCover();
   const [earlier, setEarlier] = useState(false);
+  const [guide, setGuide] = useState(false);
   const resultsHref = report?.href ?? "#results";
   const [persona, setPersona] = useState<Persona>("employee");
   const [choice, setChoice] = useState("compare");
@@ -309,15 +311,15 @@ export function Workspace() {
                 href={resultsHref}
                 onClick={visitReport}
               >
-                <ChartNoAxesCombined size={16} /> <span>Results</span>
+                <ChartNoAxesCombined size={16} /> <span>Report</span>
               </a>
-              <span className="account-label">Demo persona</span>
+              <span className="account-label">View as</span>
               <label className="role-picker">
                 <UserRound size={16} />
                 <span>{people[persona]}</span>
                 <ChevronDown size={14} />
                 <select
-                  aria-label="Demo persona"
+                  aria-label="View as role"
                   value={persona}
                   onChange={(event) =>
                     setPersona(zPersona.parse(event.target.value))
@@ -338,6 +340,8 @@ export function Workspace() {
           cover={cover}
           earlier={earlier}
           setEarlier={setEarlier}
+          guide={guide}
+          setGuide={setGuide}
           persona={persona}
           selected={choice}
           onSelect={setChoice}
@@ -355,6 +359,8 @@ export function Workspace() {
 
 interface SessionProps {
   cover: boolean;
+  guide: boolean;
+  setGuide: (value: boolean) => void;
   earlier: boolean;
   setEarlier: (earlier: boolean) => void;
   persona: Persona;
@@ -405,7 +411,7 @@ function Failure({
           ? "Your demo session changed or expired."
           : error instanceof Interrupted
             ? error.message
-            : "Policy data is unavailable."}
+            : "We couldn’t load the policy files. Check your connection and try again."}
       </p>
       <button
         className="text-link"
@@ -505,7 +511,7 @@ export interface ImportActivity {
 
 const pending: Record<Progress["phase"], string> = {
   retrieve: "Looking for matching passages…",
-  rerank: "Ranking the available evidence…",
+  rerank: "Sorting the closest matches…",
   generate: "Preparing a response…",
   verify: "Checking claims against sources…",
   rewrite: "Trying one alternative search…",
@@ -532,6 +538,8 @@ function Waiting({ progress }: { progress: Progress | undefined }) {
 
 function Workbench({
   cover,
+  guide,
+  setGuide,
   earlier,
   setEarlier,
   selected,
@@ -557,6 +565,7 @@ function Workbench({
     catalog: string;
   }>();
   const viewer = useRef<HTMLDialogElement>(null);
+  const guideButton = useRef<HTMLButtonElement>(null);
   const article = useRef<HTMLElement>(null);
   const panels = usePanels();
   const isSmall = useSyncExternalStore(
@@ -720,7 +729,7 @@ function Workbench({
     if (!answer.data)
       return (
         <div className="loading" role="status">
-          Checking the two policy editions…
+          Checking the limits in both policies…
         </div>
       );
     return (
@@ -838,22 +847,44 @@ function Workbench({
             >
               <Search size={15} /> Quick find
             </button>
-            <span className="eyebrow desktop-crumb">
-              {active.request.scope?.mode === "compare"
-                ? "Version comparison"
-                : "Policy question"}
-            </span>
-            <span className="mode">
-              <span />
-              {replay
-                ? "Recorded replay"
-                : liveResult
+            {replay && (
+              <span className="eyebrow desktop-crumb">
+                {active.request.scope?.mode === "compare"
+                  ? "Compare versions"
+                  : "Policy question"}
+              </span>
+            )}
+            <button
+              ref={guideButton}
+              className="guide-toggle"
+              aria-expanded={guide}
+              aria-controls={guide ? "question-guide" : undefined}
+              onClick={() => setGuide(!guide)}
+            >
+              <BookOpen size={15} />
+              {guide ? "Close guide" : "Quick guide"}
+            </button>
+            {!replay && (
+              <span className="mode">
+                <span />
+                {liveResult
                   ? "Live Gemini"
                   : active.external && !answer.data
                     ? "Gemini requested"
                     : "Local search"}
-            </span>
+              </span>
+            )}
           </header>
+          {guide && (
+            <QuestionGuide
+              active={active}
+              choose={choose}
+              close={() => {
+                setGuide(false);
+                guideButton.current?.focus({ preventScroll: true });
+              }}
+            />
+          )}
           <h1>
             {active.request.question.replaceAll("remote-work", "remote‑work")}
           </h1>
@@ -942,8 +973,8 @@ function Workbench({
               <UserRound size={17} />
               <div>
                 <p>
-                  Keep this question and change which policies the demo persona
-                  can read.
+                  Switch roles to see how access to the policy changes this
+                  answer.
                 </p>
                 <button
                   className="text-link"
@@ -966,7 +997,7 @@ function Workbench({
                   aria-haspopup="dialog"
                   onClick={focusTrigger(() => setInspect(true))}
                 >
-                  <ScanSearch size={16} /> Retrieval X-Ray{" "}
+                  <ScanSearch size={16} /> How we searched{" "}
                   <ArrowUpRight size={14} />
                 </button>
               )}
@@ -977,7 +1008,7 @@ function Workbench({
                   onClick={focusTrigger(() => setChecking(true))}
                 >
                   <ListChecks size={16} />
-                  Answer checks <ArrowUpRight size={14} />
+                  Check the answer <ArrowUpRight size={14} />
                 </button>
               )}
               {checking && answer.data.review && (
@@ -1018,8 +1049,8 @@ function Workbench({
         )}
         {replay && (
           <footer className="replay-note">
-            <Check size={14} /> Recorded on fictional policies. No live model
-            calls.
+            <Check size={14} /> Saved demo · {scenarios.length} questions about
+            fictional policies. No live AI calls.
           </footer>
         )}
       </article>

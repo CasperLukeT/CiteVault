@@ -106,8 +106,8 @@ function FirstProbe({
         {kept.length} of {total} closest rows kept
       </h3>
       <p>
-        The grid shows the exact matches, nearest first. Each number is a
-        synthetic row ID.
+        Each number is a record in the reference list, closest first. A cross
+        marks a record this search missed.
       </p>
       <ol className="probe-grid" aria-label="Exact neighbors in rank order">
         {reference.example_ids.map((id) => {
@@ -218,16 +218,23 @@ function Results({ position, select, data }: Props & { data: ScaleStudyData }) {
       <header className="scale-lead">
         <div>
           <p className="eyebrow">
-            SQL test · {count(data.population)} synthetic rows
+            Search by role · {count(data.population)} simulated records
           </p>
-          <h2>A full list can miss better matches.</h2>
+          <h2>Does search miss records you can see?</h2>
           <p>
-            With 1% access, Strict · 40 returned {data.k} rows every time but
-            kept only{" "}
-            <strong>
-              {pct(recall(comparison(data, "employee", "strict_40"), data.k))}
-            </strong>{" "}
-            of the closest matches. Pick a role and method to compare.
+            Each role can see a different share of the records. We asked for the{" "}
+            {data.k} best matches within that share.
+            {method === "exact" ? (
+              " The exact scan checks every visible record. It gives us a reference list for the other searches."
+            ) : (
+              <>
+                {" "}
+                In the {people[role]} view, <strong>{names[method]}</strong>{" "}
+                found <strong>{pct(recall(selected, data.k))}</strong> of those
+                matches across all searches.
+              </>
+            )}{" "}
+            Choose a role or a method to compare.
           </p>
         </div>
         <CopyCaseLink key={role + method} target={active} />
@@ -289,9 +296,9 @@ function Results({ position, select, data }: Props & { data: ScaleStudyData }) {
             })}
           </div>
           <p className="scale-key">
-            Kept is the share of the exact top {data.k} found across{" "}
-            {data.queries} queries and {data.builds} index builds. Shorter time
-            bars mean faster SQL.
+            “Kept” is the share of the {data.k} best accessible matches found
+            across {data.queries} searches and {data.builds} builds of the
+            index. Shorter time bars mean a faster database search.
           </p>
         </div>
         <div aria-live="polite" aria-atomic="true" className="sr-only">

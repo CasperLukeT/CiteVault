@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import type { Study, Summary, Sample } from "@/lib/study";
 import { replay, type Evidence } from "@/lib/policy";
@@ -6,7 +7,7 @@ import { ruleNotes } from "@/lib/policy-rules";
 import "./answer-study.css";
 
 const labels = {
-  complete: "All labeled facts and sources",
+  complete: "All required facts and sources",
   incomplete: "Missing a fact or citation",
   declined: "Answer missed",
   refused: "Correct refusal",
@@ -95,10 +96,11 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
       aria-label="Recorded outcome"
       tabIndex={-1}
     >
-      <h4>What reached the reader?</h4>
+      <h4>What answer did CiteVault give?</h4>
       <p className="sample-caption">
-        Fixed search · hybrid + reranker, full sections. The method controls
-        above only change the search comparison.
+        This saved answer used full sections from the combined, re-ranked
+        search. The controls above let you compare searches without changing the
+        answer.
       </p>
       <div
         role="group"
@@ -156,7 +158,7 @@ export function SampleAnswer({ study, id, open }: Proof & { id: string }) {
           <ResultText score={row.without_category} study={study} open={open} />
           <small>
             {row.answer.outcome === "refused"
-              ? "The general allowance does not establish a separate entitlement for this item."
+              ? "A general spending limit doesn’t tell us whether this item qualifies."
               : "The category check rejects the paraphrase even though the row is correct."}
           </small>
         </div>
@@ -203,7 +205,7 @@ const examples = [
   [
     "coffee-budget",
     "An unsupported benefit",
-    "A real allowance row is insufficient evidence for a new expense category.",
+    "Does a home office budget cover coffee?",
   ],
   [
     "overseas-hotel",
@@ -231,34 +233,43 @@ export function AnswerStudy({
 }) {
   const { generation: g, answerable: total, retry } = summary;
   const negative = summary.total - total;
+  const [all, setAll] = useState(false);
   const extra = retry.trials.length + retry.answer_calls;
   const rules = g.policy_evidence;
   const arms = [
-    { label: "Extract a matching passage", score: g.extraction },
-    { label: "Extraction + local rules", score: rules.local_only },
-    { label: "Gemini + source checks", score: g.without_category },
-    { label: "Base run with category check", score: g.answer },
-    { label: "Base + one optional rewrite", score: retry.totals },
-    { label: "Base + local rules", score: rules.totals, highlight: true },
+    { label: "First matching passage", score: g.extraction },
+    { label: "First passage with policy rules", score: rules.local_only },
+    { label: "Gemini with citation checks", score: g.without_category },
+    { label: "Original answer checks", baseline: true, score: g.answer },
+    { label: "Original checks and one retry if needed", score: retry.totals },
+    {
+      label: "With three extra policy rules",
+      score: rules.totals,
+      highlight: true,
+    },
   ];
   return (
     <div className="answer-study">
       <div className="answer-study-lead">
         <div>
-          <p className="eyebrow">Original answer study</p>
-          <h2>
-            Local checks raised complete answers from {g.answer.complete} to{" "}
-            {rules.totals.complete} out of {total}.
-          </h2>
+          <p className="eyebrow">
+            Writing the answer · {summary.total} questions
+          </p>
+          <h2>Did the answers include every fact?</h2>
           <p>
-            Search found every required passage for {total} questions. We
-            studied the errors, added three rules and replayed the same searches
-            and drafts. No extra model calls were needed. The system still
-            declined all {rules.totals.refused} questions without an accessible
-            answer.
+            This test used both keywords and meaning to find sources for all{" "}
+            {total} questions the policies could answer. Only{" "}
+            <strong>{g.answer.complete} answers</strong> included every required
+            fact and source. We reviewed the mistakes and applied three extra
+            rules to the same drafts.{" "}
+            <strong>
+              {rules.totals.complete} of {total}
+            </strong>{" "}
+            passed. CiteVault also declined all {rules.totals.refused} questions
+            it couldn’t support.
           </p>
           <button className="study-cta" onClick={() => explore("jury-duty")}>
-            Find the missing leave condition <ArrowRight size={16} />
+            See the jury duty example <ArrowRight size={16} />
           </button>
         </div>
         <div
@@ -267,42 +278,58 @@ export function AnswerStudy({
           aria-label="Answer comparison"
         >
           <p>
-            Complete answers <span>Correct refusals</span>
+            All facts cited <span>Correct refusals</span>
           </p>
-          {arms.map(({ label, score, highlight }) => (
-            <div key={label} className={highlight ? "main-arm" : undefined}>
-              <div>
-                <strong>{label}</strong>
-                {highlight && <small>No retry</small>}
+          {arms
+            .filter((row) => all || row.baseline || row.highlight)
+            .map(({ label, score, highlight }) => (
+              <div key={label} className={highlight ? "main-arm" : undefined}>
+                <div>
+                  <strong>{label}</strong>
+                  {highlight && <small>No retry</small>}
+                </div>
+                <div className="arm-score">
+                  <span className="arm-track" aria-hidden="true">
+                    <span
+                      style={{ width: (100 * score.complete) / total + "%" }}
+                    />
+                  </span>
+                  <span>
+                    {score.complete}/{total}
+                  </span>
+                  <span>
+                    {score.refused}/{negative}
+                  </span>
+                </div>
               </div>
-              <div className="arm-score">
-                <span className="arm-track" aria-hidden="true">
-                  <span
-                    style={{ width: (100 * score.complete) / total + "%" }}
-                  />
-                </span>
-                <span>
-                  {score.complete}/{total}
-                </span>
-                <span>
-                  {score.refused}/{negative}
-                </span>
-              </div>
-            </div>
-          ))}
+            ))}
+          <button
+            className="compare-answers"
+            aria-expanded={all}
+            onClick={() => setAll(!all)}
+          >
+            {all
+              ? "Show just before and after"
+              : `Compare all ${arms.length} approaches`}{" "}
+            <ChevronRight size={15} />
+          </button>
         </div>
       </div>
-      <p className="answer-difference">
-        The base run checks Gemini’s citations, numbers and expense categories.
-        The last two rows test separate changes to that run. Local checks
-        improved {rules.effect.wins} answers, lost {rules.effect.losses} and
-        tied on {rules.effect.ties}. The paired gain was{" "}
-        {(rules.effect.difference * 100).toFixed(1)} percentage points (95%
-        group bootstrap interval {(rules.effect.low * 100).toFixed(1)} to{" "}
-        {(rules.effect.high * 100).toFixed(1)}). With the same local rules,
-        using Gemini added {rules.over_local_only.wins} complete answers over
-        extraction and lost {rules.over_local_only.losses}.
-      </p>
+      <details className="answer-difference">
+        <summary>How we compared the answers</summary>
+        <p>
+          We combined keyword and vector search, reranked the matches and sent
+          full sections to Gemini. The original checks cover citations, numbers
+          and expense categories. We tested the retry and the extra rules
+          separately. Local checks improved {rules.effect.wins} answers, lost{" "}
+          {rules.effect.losses} and tied on {rules.effect.ties}. The paired gain
+          was {(rules.effect.difference * 100).toFixed(1)} percentage points
+          (95% group bootstrap interval {(rules.effect.low * 100).toFixed(1)} to{" "}
+          {(rules.effect.high * 100).toFixed(1)}). With the same local rules,
+          using Gemini added {rules.over_local_only.wins} complete answers over
+          extraction and lost {rules.over_local_only.losses}.
+        </p>
+      </details>
       <div className="answer-examples">
         {examples.map(([id, label, description]) => (
           <button key={id} onClick={() => explore(id)}>

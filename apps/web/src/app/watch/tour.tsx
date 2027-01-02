@@ -29,12 +29,12 @@ const chapters = [
   {
     start: 19.5,
     title: "Find the purchase date rule",
-    text: "A paragraph above the table says to use the purchase date. Retrieval X-Ray shows it moving from tenth place after rank fusion to second after reranking. The allowance row selected the section, which also brought in this paragraph.",
+    text: "The sentence above the table says to use the purchase date. Open “How we searched” to see it move from tenth place to second when CiteVault checks the matches again. The top result brings in the whole section, including that sentence.",
   },
   {
     start: 27.75,
-    title: "Remove the earlier source",
-    text: "With the earlier edition excluded, CiteVault still shows the current $300 cap. It withdraws the comparison and the purchase calculator because both editions are required.",
+    title: "Hide the older policy",
+    text: "Hide the older file and CiteVault still shows the current $300 limit. It needs both versions to compare the amounts and run the calculator.",
   },
   {
     start: 32,
@@ -54,9 +54,9 @@ const cues = [
   [13.5, "December 31 leaves $80 to spare."],
   [16.5, "One day later, the same receipt is $120 over."],
   [19.5, "The policy says to use the purchase date."],
-  [22.75, "How did the date rule rank?"],
-  [25, "Reranking moved it from 10th to 2nd."],
-  [27.75, "Without v1, only the current limit remains."],
+  [22.75, "Where did the date rule appear?"],
+  [25, "A second check moved it from 10th to 2nd."],
+  [27.75, "Hide the old policy. Only $300 remains."],
   [32, "Can an employee see the escalation deadline?"],
   [35.75, "HR can verify the six-hour deadline."],
 ] as const;

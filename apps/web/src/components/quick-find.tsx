@@ -30,7 +30,7 @@ import "./quick-find.css";
 const categories = {
   question: { icon: MessageCircleQuestion, label: "Question" },
   document: { icon: FileText, label: "Policy" },
-  report: { icon: ChartNoAxesCombined, label: "Results" },
+  report: { icon: ChartNoAxesCombined, label: "Report" },
   role: { icon: UserRound, label: "Persona" },
 };
 
@@ -172,7 +172,9 @@ export function QuickFind({ library, family, close, select }: Props) {
         {!choices.length && (
           <div className="quick-empty">
             <h2>No matches in this view</h2>
-            <p>Try a policy code like HR-104, a question or a role.</p>
+            <p>
+              Try a few words from a question, a code like HR-104 or a role.
+            </p>
             <button
               onClick={() => {
                 setQuery("");

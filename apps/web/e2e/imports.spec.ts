@@ -126,8 +126,8 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await expect(line).toHaveText(sentence);
     await expect(line).toBeInViewport({ ratio: 0.98 });
     if (isMobile) await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Retrieval X-Ray" }).click();
-    const dialog = page.getByRole("dialog", { name: "Retrieval X-Ray" });
+    await page.getByRole("button", { name: "How we searched" }).click();
+    const dialog = page.getByRole("dialog", { name: "How we searched" });
     const details = dialog.getByRole("region", { name: "Passage details" });
     if (isMobile)
       await dialog.getByRole("button", { name: /Cited \[1\]/ }).click();
@@ -167,7 +167,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     await search.click();
     await expect(answer).toContainText("Shorter question needed");
     await expect(
-      page.getByRole("button", { name: "Retrieval X-Ray" }),
+      page.getByRole("button", { name: "How we searched" }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: "Edit question" }).click();
     await expect(input).toHaveValue(oversized);
@@ -324,11 +324,11 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     });
     await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
-    const persona = page.getByLabel("Demo persona");
+    const persona = page.getByLabel("View as role");
     await persona.selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const dialog = await open(page, isMobile);
-    await expect(dialog.getByText("Add to the policy vault")).toBeVisible();
+    await expect(dialog.getByText("Add a policy file")).toBeVisible();
     await shot(page, info, "new-policy");
     const result = await new AxeBuilder({ page })
       .include(".imports-dialog")
@@ -423,7 +423,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     const title = "Travel guide " + code;
     await page.clock.setFixedTime(new Date("2026-04-22T23:45:00Z"));
     await page.goto("./#workspace");
-    await page.getByLabel("Demo persona").selectOption("hr_security");
+    await page.getByLabel("View as role").selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const dialog = await open(page, isMobile);
     const file = dialog.getByLabel("Policy file");
@@ -478,7 +478,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     const code = "FI-" + randomInt(100000, 1000000);
     const title = "Benefits " + code;
     await page.goto("./#workspace");
-    await page.getByLabel("Demo persona").selectOption("hr_security");
+    await page.getByLabel("View as role").selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const dialog = await open(page, isMobile);
     for (const version of [1, 2]) {
@@ -537,10 +537,10 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     ).toBeVisible();
     await shot(page, info, "pdf-citation");
     if (isMobile) await page.keyboard.press("Escape");
-    await page.getByLabel("Remove v1 evidence").check();
+    await page.getByLabel("Hide the older policy (v1)").check();
     await expect(page.getByText("Partial evidence")).toBeVisible();
     await expect(page.getByText("$200", { exact: true })).toHaveCount(0);
-    await page.getByLabel("Remove v1 evidence").uncheck();
+    await page.getByLabel("Hide the older policy (v1)").uncheck();
     await expect(page.getByText("$200", { exact: true })).toBeVisible();
 
     // The editor is composing another v1 vs v2 question while v3 publishes.

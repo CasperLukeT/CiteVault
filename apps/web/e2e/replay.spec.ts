@@ -49,9 +49,9 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         "content",
         "no-referrer",
       );
-      await page.getByRole("link", { name: "Results" }).click();
+      await page.getByRole("link", { name: "Report" }).click();
       await expect(
-        page.getByText("Questions with complete evidence"),
+        page.getByText("Questions with all the facts"),
       ).toBeVisible();
       expect([...origins]).toEqual([new URL(page.url()).origin]);
       expect(tourRequests).toEqual([]);

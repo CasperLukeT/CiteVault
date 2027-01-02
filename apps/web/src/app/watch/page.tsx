@@ -22,7 +22,7 @@ export default function Watch() {
         </a>
         <span className="mast-label">Product tour</span>
         <a className="watch-study" href={home + "#results"}>
-          <ChartNoAxesCombined size={17} /> Results
+          <ChartNoAxesCombined size={17} /> Report
         </a>
         <a className="try-demo" href={home + "#workspace"}>
           Try the demo <ArrowUpRight size={17} />
@@ -33,8 +33,8 @@ export default function Watch() {
           Does a <span>$420</span> receipt fit the limit?
         </h1>
         <p className="watch-intro">
-          Move the purchase by one day and follow each amount to the policy in
-          force.
+          Change the date by one day. See how CiteVault finds the right limit
+          and shows the original policy.
         </p>
         <Tour />
         <footer>

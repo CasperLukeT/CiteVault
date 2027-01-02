@@ -14,7 +14,7 @@ test(
     const choices = study.getByRole("group", {
       name: "Compare search methods",
     });
-    const tab = report.getByRole("button", { name: "Access filters" });
+    const tab = report.getByRole("button", { name: "Role access" });
     await expect(tab).toHaveAttribute("aria-pressed", "true");
     await expect(
       study.getByText("134 of 13,400 rows visible"),
@@ -67,7 +67,7 @@ test(
       0,
     );
     await report.getByRole("button", { name: "Back to workspace" }).click();
-    const link = page.getByRole("link", { name: "Results", exact: true });
+    const link = page.getByRole("link", { name: "Report", exact: true });
     await expect(link).toHaveAttribute(
       "href",
       "#results/scale/hr_security/relaxed_160_pool_100",
@@ -92,7 +92,7 @@ test("hold the linked section in view while loading and after retry", async ({
   });
   const report = page.getByRole("dialog", { name: "Evaluation results" });
   await page.goto("./#results/scale/manager/strict_160");
-  const tab = report.getByRole("button", { name: "Access filters" });
+  const tab = report.getByRole("button", { name: "Role access" });
   const top = () =>
     report
       .getByRole("navigation", { name: "Report sections" })
