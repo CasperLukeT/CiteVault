@@ -18,7 +18,7 @@
 
 [Thirty hand-checked examples](https://casperluket.github.io/CiteVault/#claim/report) compare two ways to choose PDFs. Using the filing date for every lookup matched **16/30** expected outcomes. Reading each policy’s date instructions matched **30/30**. The inputs and arithmetic stayed fixed. The examples deliberately stress year boundaries and were used in development. This measures a narrow set of rules, with no inference about real-world accuracy or reimbursements.
 
-The [24 manuals](data/claims/README.md) span **228 pages**. The browser searches the extracted paragraphs, reads clauses written in a defined format and calculates in cents. The [publication test](apps/web/e2e/claim-publication.spec.ts) changes document content, names and page order, builds fresh PDFs and checks the new result through the browser.
+The [24 manuals](data/claims/README.md) span **228 pages**. The browser searches the extracted paragraphs, reads clauses written in a defined format and calculates in cents. A [separate test with 2,256 pages](data/claims/README.md#try-longer-manuals) replaces the monitor with a scanner and changes the policies. It checks all eight citations, including a signed exception on page 105.
 
 **Bring your own text PDFs.** In [Search PDFs](https://casperluket.github.io/CiteVault/#claim/library), choose **Search your PDFs**. Keyword matching and page previews run in this tab. The files are kept separate from the expense calculation. For full-text and vector retrieval, role checks and document publication, [run the workspace locally](#run-locally).
 

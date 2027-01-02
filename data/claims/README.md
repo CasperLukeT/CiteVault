@@ -59,3 +59,26 @@ Both use the same PDF collection, inputs and arithmetic. Even earlier spending s
 [An end-to-end test](../../apps/web/e2e/claim-publication.spec.ts) changes a product, alias, department, limit, approver, threshold, page position and filenames. It typesets new manuals into a temporary directory, extracts them and serves the alternate collection to a real browser. The browser has to decline the old item, calculate the new balance and open the relocated clause. [Unit tests](../../apps/web/src/lib/claims/claims.test.ts) exercise all listed names across four boundary dates and remove or duplicate each required document.
 
 The [earlier retrieval and answer study](../../data/eval/study.json) uses its own frozen sources. This claim checker does not call Gemini, rewrite the study or enforce private access controls. The [local workspace](../../README.md#run-locally) handles separately ingested documents and role-based retrieval.
+
+## Try longer manuals
+
+Could the opening result be a fixed response? The [publication tests](../../apps/web/e2e/claim-publication.spec.ts) start with drafts and run the same publisher as the public library. Playwright serves the new PDFs and index to an unchanged application. The original monitor disappears, so the first calculation must stop.
+
+One test moves a pen tablet into a new department and moves its limit to page 13. A second test builds 24 manuals of 81 to 106 pages each, **2,256 pages** in total. Generated audit notes contain plausible but conflicting amounts and signers outside the binding clauses. These notes test page depth and rule selection in the supported layout. They do not add real company data to the public library.
+
+The second test enters the alias **document wand**. Eight passages in seven files explain the result for a portable scanner.
+
+| Check | Expected outcome |
+| --- | --- |
+| Budget and signers | The December limit of $455.36 less $120 gives $335.36. The crew lead and CFO must sign. |
+| File on January 27 | The 26-day window closed on January 25. The claim is late. |
+| Add the signed amendment | Page 105 grants $97.53 and four days. The claim is on time with $12.89 left after purchase. |
+| Remove the amendment and file on January 25 | The claim is on time and $84.64 over budget. |
+
+Follow the [local setup](../../README.md#run-locally) through installation of Chromium and `make replay`. With the preview stopped, run the two publication tests from the repository root.
+
+```sh
+pnpm --dir apps/web exec playwright test claim-publication.spec.ts --workers=2
+```
+
+The longer test checks every PDF link, quoted passage and visible highlight at desktop and mobile widths. Both collections live in temporary test directories. No public assets or database rows change.
