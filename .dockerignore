@@ -32,3 +32,5 @@ apps/web/src/app/watch/**
 !data/eval/latest_report.json
 !docker/nginx.conf
 !docker/*.Dockerfile
+!data/claims/editions/*.pdf
+!data/claims/editions/index.json

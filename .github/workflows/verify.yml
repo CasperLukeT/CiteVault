@@ -40,6 +40,7 @@ jobs:
       - name: Rebuild contracts and the fictional corpus
         run: |
           uv run --frozen --project apps/api python data/seed/build_seed_pdfs.py
+          uv run --frozen --project apps/api python data/claims/publish.py --check
           uv run --frozen --directory apps/api python -m citevault.evaluation.release
           make transfer
           make vector-replay

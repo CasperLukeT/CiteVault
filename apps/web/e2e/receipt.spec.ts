@@ -8,7 +8,7 @@ test(
   async ({ page, isMobile }, info) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto("./");
+    await page.goto("./#receipt");
     const report = page.getByRole("link", { name: "Full report" });
     const button = (name: string | RegExp) =>
       page.getByRole("button", { name });
@@ -95,7 +95,7 @@ test("show both date choices and the result on a short screen and keep each tab 
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#receipt");
   await expect(page.locator(".stamp")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const sizes = isMobile

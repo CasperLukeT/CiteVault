@@ -122,9 +122,9 @@ contracts:
 	$(WEB) run contracts
 
 lint:
-	$(API) ruff check src tests alembic ../../scripts ../../data/seed/build_seed_pdfs.py
-	$(API) ruff format --check src tests alembic ../../scripts ../../data/seed/build_seed_pdfs.py
-	$(API) mypy src tests alembic ../../scripts ../../data/seed/build_seed_pdfs.py
+	$(API) ruff check src tests alembic ../../scripts ../../data/seed/build_seed_pdfs.py ../../data/claims/publish.py
+	$(API) ruff format --check src tests alembic ../../scripts ../../data/seed/build_seed_pdfs.py ../../data/claims/publish.py
+	$(API) mypy src tests alembic ../../scripts ../../data/seed/build_seed_pdfs.py ../../data/claims/publish.py
 	$(WEB) run lint
 	$(WEB) run typecheck
 

@@ -33,3 +33,5 @@ apps/web/.artifacts/
 apps/web/next-env.d.ts
 .DS_Store
 Thumbs.db
+
+/apps/web/public/claims/

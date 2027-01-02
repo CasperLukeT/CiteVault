@@ -124,10 +124,49 @@ function subscribeRoute(sync: () => void) {
   };
 }
 
+function claimView() {
+  const hash = window.location.hash;
+  if (hash === "#claim/report") return "report";
+  if (hash === "#claim/library") return "library";
+  if (
+    !hash ||
+    hash === "#claim" ||
+    (hash.startsWith("#results") && window.history.state?.fromClaim === true)
+  )
+    return "desk";
+  return null;
+}
+export function useClaimView() {
+  return useSyncExternalStore(subscribeRoute, claimView, () => "desk" as const);
+}
+
+export function visitClaims(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.button ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey
+  )
+    return;
+  event.preventDefault();
+  event.currentTarget.focus({ preventScroll: true });
+  window.history.pushState({ fromDesk: true }, "", event.currentTarget.hash);
+  syncPosition();
+}
+export function backToDesk() {
+  if (window.history.state?.fromDesk) {
+    window.history.back();
+    return;
+  }
+  window.history.replaceState(window.history.state, "", "#claim");
+  syncPosition();
+}
+
 function isCover() {
   const hash = window.location.hash;
   return (
-    !hash ||
+    claimView() !== null ||
     hash === "#receipt" ||
     (hash.startsWith("#results") && window.history.state?.fromReceipt === true)
   );
@@ -156,7 +195,11 @@ export function visitReport(event: MouseEvent<HTMLAnchorElement>) {
 export function openReport(href: string) {
   if (href !== "#results" && !href.startsWith("#results/")) return;
   window.history.pushState(
-    { citeVaultVisit: true, fromReceipt: isCover() },
+    {
+      citeVaultVisit: true,
+      fromReceipt: isCover(),
+      fromClaim: claimView() !== null,
+    },
     "",
     href,
   );

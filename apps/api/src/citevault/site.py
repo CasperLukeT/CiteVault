@@ -42,6 +42,21 @@ def credentials() -> list[bytes]:
     return [value.encode() for key in KEYS for value in (os.getenv(key), local.get(key)) if value]
 
 
+def claim_files(root: Path) -> dict[str, bytes]:
+    directory = root / "data/claims/editions"
+    index = (directory / "index.json").read_bytes()
+    files = {"claims/index.json": index}
+    for issue in json.loads(index):
+        name = issue["file"]
+        if not re.fullmatch(r"[a-z0-9-]+\.pdf", name) or "claims/" + name in files:
+            raise ValueError("Invalid manual filename")
+        data = (directory / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != issue["sha256"]:
+            raise ValueError("Published manual differs from the indexed PDF")
+        files["claims/" + name] = data
+    return files
+
+
 def inputs() -> dict[str, bytes]:
     expected = {
         f"demo/{doc.document_id}.{doc.source_type.suffix}": source(doc) for doc in editions()
@@ -56,6 +71,7 @@ def inputs() -> dict[str, bytes]:
     expected["scale.json"] = (ROOT / "data/eval/scale/reader.json").read_bytes()
     for asset in TOUR_ASSETS:
         expected["watch/" + asset] = (ROOT / "docs/walkthrough" / asset).read_bytes()
+    expected.update(claim_files(ROOT))
     return expected
 
 

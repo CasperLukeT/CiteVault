@@ -29,7 +29,9 @@ import "./expense-file.css";
 export function CoverHeader({ resultsHref }: { resultsHref: string }) {
   return (
     <header className="head">
-      <Brand />
+      <a href="#claim" aria-label="CiteVault expense desk">
+        <Brand />
+      </a>
       <nav aria-label="Explore CiteVault">
         <a className="open" href="#workspace">
           Explore questions <ArrowUpRight size={17} />
@@ -119,40 +121,7 @@ function Receipt({
           </div>
         </div>
       </div>
-      <svg className="clip" viewBox="0 0 70 170" aria-hidden="true" fill="none">
-        <defs>
-          <linearGradient id="metal" x1="0" x2="1" y1=".1" y2=".2">
-            <stop stopColor="#65655b" />
-            <stop offset=".18" stopColor="#f9faf7" />
-            <stop offset=".4" stopColor="#868791" />
-            <stop offset=".59" stopColor="#e6e9e9" />
-            <stop offset=".85" stopColor="#8f9491" />
-            <stop offset="1" stopColor="#50545a" />
-          </linearGradient>
-          <path
-            id="wire"
-            d="M8 62V37C8 3 57 4 57 37v98c0 26-35 26-35 0V59c0-17 20-17 20 0v57"
-          />
-        </defs>
-        <use
-          href="#wire"
-          stroke="#484b4b"
-          strokeWidth="8"
-          strokeLinecap="round"
-        />
-        <use
-          href="#wire"
-          stroke="url(#metal)"
-          strokeWidth="6.4"
-          strokeLinecap="round"
-        />
-        <use
-          href="#wire"
-          stroke="#fff9"
-          strokeWidth="1.9"
-          transform="translate(-1 -2)"
-        />
-      </svg>
+      <PaperClip />
     </div>
   );
 }
@@ -371,16 +340,13 @@ export function ExpenseFile({ rules, earlier, setEarlier, onCompare }: Props) {
           </div>
 
           <Receipt date={date} rule={rule} balance={balance} />
-          <div className="pencil" aria-hidden="true">
-            <div className="lead"></div>
-            <div className="paint"></div>
-            <div className="ferrule"></div>
-            <div className="rubber"></div>
-          </div>
+          <Pencil />
         </div>
       </main>
       <footer className="foot">
-        <span>Fictional example &nbsp; / &nbsp; All amounts in USD</span>
+        <a href="#claim">
+          Check a full claim <ArrowRight size={17} />
+        </a>
         <a href="#workspace" className="phone-open">
           Explore questions <ArrowUpRight size={16} />
         </a>
@@ -401,5 +367,54 @@ export function ExpenseFile({ rules, earlier, setEarlier, onCompare }: Props) {
           document.body,
         )}
     </>
+  );
+}
+
+export function PaperClip() {
+  return (
+    <svg className="clip" viewBox="0 0 70 170" aria-hidden="true" fill="none">
+      <defs>
+        <linearGradient id="metal" x1="0" x2="1" y1=".1" y2=".2">
+          <stop stopColor="#65655b" />
+          <stop offset=".18" stopColor="#f9faf7" />
+          <stop offset=".4" stopColor="#868791" />
+          <stop offset=".59" stopColor="#e6e9e9" />
+          <stop offset=".85" stopColor="#8f9491" />
+          <stop offset="1" stopColor="#50545a" />
+        </linearGradient>
+        <path
+          id="wire"
+          d="M8 62V37C8 3 57 4 57 37v98c0 26-35 26-35 0V59c0-17 20-17 20 0v57"
+        />
+      </defs>
+      <use
+        href="#wire"
+        stroke="#484b4b"
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+      <use
+        href="#wire"
+        stroke="url(#metal)"
+        strokeWidth="6.4"
+        strokeLinecap="round"
+      />
+      <use
+        href="#wire"
+        stroke="#fff9"
+        strokeWidth="1.9"
+        transform="translate(-1 -2)"
+      />
+    </svg>
+  );
+}
+export function Pencil() {
+  return (
+    <div className="pencil" aria-hidden="true">
+      <div className="lead"></div>
+      <div className="paint"></div>
+      <div className="ferrule"></div>
+      <div className="rubber"></div>
+    </div>
   );
 }

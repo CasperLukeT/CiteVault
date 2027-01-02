@@ -41,6 +41,8 @@ def test_published_case_links_exist_in_both_studies() -> None:
         if link.startswith(PAGE + "#")
     }
     sections = {
+        "claim/library",
+        "claim/report",
         "workspace",
         "results",
         "results/answers",

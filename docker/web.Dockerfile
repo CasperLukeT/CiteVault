@@ -6,6 +6,7 @@ COPY apps/web/package.json apps/web/pnpm-lock.yaml ./
 RUN --mount=type=cache,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
 COPY apps/web ./
+COPY data/claims/editions /srv/data/claims/editions
 COPY data/eval/study.json /srv/data/eval/study.json
 COPY data/eval/transfer/reader.json /srv/data/eval/transfer/reader.json
 COPY data/eval/scale/reader.json /srv/data/eval/scale/reader.json

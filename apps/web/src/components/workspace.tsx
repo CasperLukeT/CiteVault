@@ -39,6 +39,7 @@ import { focusTrigger } from "@/lib/dialog";
 import {
   openReport,
   useCover,
+  useClaimView,
   useReportPosition,
   visitReport,
 } from "@/lib/report-navigation";
@@ -70,6 +71,7 @@ import { Brand } from "./brand";
 import { QuestionGuide } from "./question-guide";
 import { FileSketch } from "./file-sketch";
 import { CoverHeader, ExpenseFile } from "./expense-file";
+import { ClaimDesk, initialFile } from "./claims/desk";
 import { QuickFind } from "./quick-find";
 import { usePanels } from "./panels";
 import type { Destination } from "@/lib/quick-find";
@@ -237,6 +239,12 @@ function Navigation({
 export function Workspace() {
   const report = useReportPosition();
   const cover = useCover();
+  const claimView = useClaimView();
+  const [file, setFile] = useState(initialFile);
+  const [quickHome, setQuickHome] = useState(false);
+  useEffect(() => {
+    if (cover) setQuickHome(!claimView);
+  }, [cover, claimView]);
   const [earlier, setEarlier] = useState(false);
   const [guide, setGuide] = useState(false);
   const resultsHref = report?.href ?? "#results";
@@ -247,7 +255,7 @@ export function Workspace() {
   const [keys, setKeys] = useState("Ctrl K");
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [cover]);
+  }, [cover, !!claimView]);
   useEffect(() => {
     if (/Macintosh|iPad|iPhone/.test(navigator.userAgent)) setKeys("⌘ K");
     if (cover || !menu || report?.visible) return;
@@ -273,86 +281,99 @@ export function Workspace() {
   }, [menu, report?.visible]);
   return (
     <>
-      <div className={cover ? "case-cover" : "desk"}>
-        {cover ? (
-          <CoverHeader resultsHref={resultsHref} />
-        ) : (
-          <header className="masthead">
-            <button
-              className="icon menu-button"
-              aria-label="Open menu"
-              disabled={!menu}
-              aria-haspopup="dialog"
-              onClick={focusTrigger(() => menu?.showModal())}
-            >
-              <Menu size={21} />
-            </button>
-            <a
-              href="#receipt"
-              aria-label="CiteVault receipt"
-              className="home-link"
-            >
-              <Brand />
-            </a>
-            <span className="mast-label">Policy workspace</span>
-            <div className="mast-actions">
+      {claimView ? (
+        <ClaimDesk
+          view={claimView}
+          file={file}
+          setFile={setFile}
+          resultsHref={resultsHref}
+        />
+      ) : (
+        <div className={cover ? "case-cover" : "desk"}>
+          {cover ? (
+            <CoverHeader resultsHref={resultsHref} />
+          ) : (
+            <header className="masthead">
               <button
-                className="quick-launch"
-                title={"Quick find (" + keys + ")"}
-                aria-keyshortcuts="Control+k Meta+k"
-                aria-haspopup="dialog"
+                className="icon menu-button"
+                aria-label="Open menu"
                 disabled={!menu}
-                onClick={focusTrigger(() => setFinding(true))}
+                aria-haspopup="dialog"
+                onClick={focusTrigger(() => menu?.showModal())}
               >
-                <Search size={16} /> <span>Quick find</span> <kbd>{keys}</kbd>
+                <Menu size={21} />
               </button>
               <a
-                className="results-link"
-                href={resultsHref}
-                onClick={visitReport}
+                href={quickHome ? "#receipt" : "#claim"}
+                aria-label={
+                  quickHome ? "CiteVault receipt" : "CiteVault expense desk"
+                }
+                className="home-link"
               >
-                <ChartNoAxesCombined size={16} /> <span>Report</span>
+                <Brand />
               </a>
-              <span className="account-label">View as</span>
-              <label className="role-picker">
-                <UserRound size={16} />
-                <span>{people[persona]}</span>
-                <ChevronDown size={14} />
-                <select
-                  aria-label="View as role"
-                  value={persona}
-                  onChange={(event) =>
-                    setPersona(zPersona.parse(event.target.value))
-                  }
+              <span className="mast-label">Policy workspace</span>
+              <div className="mast-actions">
+                <button
+                  className="quick-launch"
+                  title={"Quick find (" + keys + ")"}
+                  aria-keyshortcuts="Control+k Meta+k"
+                  aria-haspopup="dialog"
+                  disabled={!menu}
+                  onClick={focusTrigger(() => setFinding(true))}
                 >
-                  {zPersona.options.map((role) => (
-                    <option key={role} value={role}>
-                      {people[role]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </header>
-        )}
-        <Session
-          key={persona}
-          cover={cover}
-          earlier={earlier}
-          setEarlier={setEarlier}
-          guide={guide}
-          setGuide={setGuide}
-          persona={persona}
-          selected={choice}
-          onSelect={setChoice}
-          changeRole={setPersona}
-          finding={finding && !report?.visible}
-          setFinding={setFinding}
-          menu={menu}
-          setMenu={setMenu}
-        />
-      </div>
-      {report && <Report position={report} fromReceipt={cover} />}
+                  <Search size={16} /> <span>Quick find</span> <kbd>{keys}</kbd>
+                </button>
+                <a
+                  className="results-link"
+                  href={resultsHref}
+                  onClick={visitReport}
+                >
+                  <ChartNoAxesCombined size={16} /> <span>Report</span>
+                </a>
+                <span className="account-label">View as</span>
+                <label className="role-picker">
+                  <UserRound size={16} />
+                  <span>{people[persona]}</span>
+                  <ChevronDown size={14} />
+                  <select
+                    aria-label="View as role"
+                    value={persona}
+                    onChange={(event) =>
+                      setPersona(zPersona.parse(event.target.value))
+                    }
+                  >
+                    {zPersona.options.map((role) => (
+                      <option key={role} value={role}>
+                        {people[role]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </header>
+          )}
+          <Session
+            key={persona}
+            cover={cover}
+            earlier={earlier}
+            setEarlier={setEarlier}
+            guide={guide}
+            setGuide={setGuide}
+            persona={persona}
+            selected={choice}
+            onSelect={setChoice}
+            changeRole={setPersona}
+            finding={finding && !report?.visible}
+            setFinding={setFinding}
+            menu={menu}
+            setMenu={setMenu}
+          />
+        </div>
+      )}
+      {report && (
+        <Report position={report} fromReceipt={cover} fromClaim={!!claimView} />
+      )}
     </>
   );
 }

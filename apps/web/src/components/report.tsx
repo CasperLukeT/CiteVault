@@ -981,7 +981,8 @@ function StudyLoader({ position }: ReportProps) {
 export default function Report({
   position,
   fromReceipt,
-}: ReportProps & { fromReceipt: boolean }) {
+  fromClaim,
+}: ReportProps & { fromReceipt: boolean; fromClaim: boolean }) {
   const { visible } = position;
   const dialog = useRef<HTMLDialogElement>(null);
   const [client] = useState(() => new QueryClient());
@@ -1013,7 +1014,11 @@ export default function Report({
         )}
         <button className="back-workspace" onClick={closeReport}>
           <ArrowLeft size={16} />{" "}
-          {fromReceipt ? "Back to receipt" : "Back to workspace"}
+          {fromClaim
+            ? "Back to claims"
+            : fromReceipt
+              ? "Back to receipt"
+              : "Back to workspace"}
         </button>
       </header>
       <QueryClientProvider client={client}>

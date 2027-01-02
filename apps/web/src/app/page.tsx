@@ -3,8 +3,8 @@ import { caseMetadata } from "./case-metadata";
 
 export const metadata = caseMetadata(
   "",
-  "CiteVault · Which limit applies to this receipt?",
-  "A $420 purchase fits the old $500 limit and exceeds the new one by $120. Compare the policy versions, change the purchase date and check both PDF rows.",
+  "CiteVault · Which limit applies to a year-end purchase?",
+  "Can I claim all $420? Check the budget, deadline and signatures across seven policies. Try your own amounts or find the original passages in 24 PDFs.",
 );
 
 export default function Home() {
