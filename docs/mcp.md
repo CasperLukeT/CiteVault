@@ -56,7 +56,7 @@ The server connects through `citevault_app`, a read-only login. It does not init
 | `search_policies` | `query`, 2–600 characters | Up to four matching sections, each with a ranked excerpt, document ID, edition, effective date, status, file digest and source coordinates. |
 | `get_policy_section` | `document_id` and `section_query` | The complete cited section in reading order, with the same immutable file reference. |
 
-The only optional search argument is `include_superseded`. Set it to the boolean `true` for historical search. Active and superseded editions then compete for the same four places. A ranked history search can miss an edition. For a guaranteed independent search budget per side use the [comparison view](https://casperluket.github.io/CiteVault/).
+The only optional search argument is `include_superseded`. Set it to the boolean `true` for historical search. Active and superseded editions then compete for the same four places. A ranked history search can miss an edition. For a guaranteed independent search budget per side use the [comparison view](https://casperluket.github.io/CiteVault/#workspace).
 
 1. Call `search_policies` with `{"query":"What is the current monthly remote-work allowance?"}`.
 2. Copy the first hit's `source.document_id` and pass `source.section_path` as `section_query`. A unique full heading also works, ignoring case. A path takes precedence over a heading.

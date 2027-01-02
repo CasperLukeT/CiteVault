@@ -1,4 +1,9 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from "react";
 import { zPersona } from "./generated/zod.gen";
 import type { Persona } from "./policy";
 
@@ -110,11 +115,50 @@ function syncPosition() {
   window.dispatchEvent(new Event("citevault:report"));
 }
 
+function subscribeRoute(sync: () => void) {
+  const events = ["hashchange", "popstate", "citevault:report"];
+  for (const event of events) window.addEventListener(event, sync);
+  return () => {
+    for (const event of events) window.removeEventListener(event, sync);
+  };
+}
+
+function isCover() {
+  const hash = window.location.hash;
+  return (
+    !hash ||
+    hash === "#receipt" ||
+    (hash.startsWith("#results") && window.history.state?.fromReceipt === true)
+  );
+}
+
+export function useCover() {
+  return useSyncExternalStore(subscribeRoute, isCover, () => true);
+}
+
+export function visitReport(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey ||
+    event.button !== 0
+  )
+    return;
+  event.preventDefault();
+  event.currentTarget.focus({ preventScroll: true });
+  openReport(event.currentTarget.hash);
+}
+
 // One browser history entry per visit. Switching tabs or selecting a case
 // changes the shareable address without adding steps to Back.
 export function openReport(href: string) {
   if (href !== "#results" && !href.startsWith("#results/")) return;
-  window.history.pushState({ citeVaultVisit: true }, "", href);
+  window.history.pushState(
+    { citeVaultVisit: true, fromReceipt: isCover() },
+    "",
+    href,
+  );
   syncPosition();
 }
 
@@ -140,7 +184,7 @@ export function closeReport() {
   window.history.replaceState(
     window.history.state,
     "",
-    location.pathname + location.search,
+    location.pathname + location.search + "#workspace",
   );
   syncPosition();
 }
@@ -153,11 +197,7 @@ export function useReportPosition() {
       setPosition((previous) => readPosition(previous, hash));
     };
     sync();
-    const events = ["hashchange", "popstate", "citevault:report"];
-    for (const event of events) window.addEventListener(event, sync);
-    return () => {
-      for (const event of events) window.removeEventListener(event, sync);
-    };
+    return subscribeRoute(sync);
   }, []);
   return position;
 }

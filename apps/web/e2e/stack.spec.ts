@@ -17,7 +17,7 @@ if (stack === "browse" || stack === "imports") {
       if (/^https?:/.test(r.url())) origins.add(new URL(r.url()).origin);
     });
 
-    const root = await page.goto("./");
+    const root = await page.goto("./#workspace");
     expect(root?.headers()["x-frame-options"]).toBe("DENY");
     expect(root?.headers()["x-content-type-options"]).toBe("nosniff");
     expect(root?.headers()["content-security-policy"]).toContain(

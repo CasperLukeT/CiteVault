@@ -14,9 +14,12 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: ^6.0.1
         version: 6.0.1
-      '@fontsource-variable/newsreader':
+      '@fontsource/anton':
         specifier: ^6.0.2
         version: 6.0.2
+      '@fontsource/kalam':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@tanstack/react-query':
         specifier: ^5.109.0
         version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
@@ -100,8 +103,11 @@ packages:
   '@fontsource-variable/jetbrains-mono@6.0.1':
     resolution: {integrity: sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg==}
 
-  '@fontsource-variable/newsreader@6.0.2':
-    resolution: {integrity: sha512-J/tEijqr59CT1pYd9BJm9T4//7VwRXf9xJWiJGX+6UNB4NFwPFhygn+LNa39tUslAWvBQKbL4AELk/3fY1NL5w==}
+  '@fontsource/anton@6.0.2':
+    resolution: {integrity: sha512-qCIkpE46xn17LiksvUl7EGnLELVqJ9MZv/naEbLQnxaZ9CdawSM59TyXr2vJMVRuZwA5AOAD8wZ6a7FbHiFOUQ==}
+
+  '@fontsource/kalam@6.0.0':
+    resolution: {integrity: sha512-qV6+Zc2RP8VnBJzlouNwpksFGiatWH66DVt7Vi0jdHjKPt+xi0UfgBGI02e6TkQ9CeWJ/UIrTkQxpbOzc8TI/Q==}
 
   '@hey-api/codegen-core@0.9.1':
     resolution: {integrity: sha512-s97jL1dgTMuiMHv2BZ1X4Tgd99Mf9GOvGdNqNcGwIMmnR+PgYNoraj4Zvp134MKsNCap/m7k0r0vKKnl56pj4w==}
@@ -1470,7 +1476,9 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@6.0.1': {}
 
-  '@fontsource-variable/newsreader@6.0.2': {}
+  '@fontsource/anton@6.0.2': {}
+
+  '@fontsource/kalam@6.0.0': {}
 
   '@hey-api/codegen-core@0.9.1':
     dependencies:

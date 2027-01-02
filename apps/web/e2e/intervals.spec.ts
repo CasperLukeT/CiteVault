@@ -100,7 +100,7 @@ if (local) {
     page,
     isMobile,
   }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const role = page.getByLabel("Demo persona");
     const question = page.getByLabel("Ask about a policy");

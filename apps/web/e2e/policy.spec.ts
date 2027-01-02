@@ -14,7 +14,7 @@ test(
     page.on("console", (message) => {
       if (message.type() === "error") failures.push(message.text());
     });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await expect(page.getByText("$200", { exact: true })).toBeVisible();
     await expect(page.getByText("40%", { exact: true })).toBeVisible();
@@ -68,7 +68,7 @@ test("clears the answer and viewer on a persona change", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await openQuestion(page, isMobile, "Restricted case");
   await expect(page.getByText("Insufficient evidence")).toBeVisible();
@@ -96,7 +96,7 @@ test(
   "follow the first citation and return with the keyboard",
   { tag: "@compat" },
   async ({ page, isMobile }) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     const first = page.getByRole("button", {
       name: "Show citation 1 for version 1",
     });
@@ -127,7 +127,7 @@ test("a mismatched source file cannot be highlighted", async ({
       body: "another edition",
     }),
   );
-  await page.goto("./");
+  await page.goto("./#workspace");
   if (isMobile)
     await page
       .getByRole("button", { name: "Show citation 2 for version 2" })
@@ -143,7 +143,7 @@ test("the library keeps old editions available only on request", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   const history = page.getByRole("checkbox", { name: "Show past files" });
@@ -165,7 +165,7 @@ test("can return to the exact cited page after browsing", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await openQuestion(page, isMobile, "Current limit");
   await page
     .getByRole("button", { name: "Show citation 1 for version 2" })
@@ -181,7 +181,7 @@ test("no horizontal overflow on small screens", async ({ page, isMobile }) => {
   await page.setViewportSize(
     isMobile ? { width: 320, height: 640 } : { width: 1152, height: 720 },
   );
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const width of isMobile
@@ -230,7 +230,7 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     page,
     isMobile,
   }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     const input = page.getByRole("textbox", { name: "Ask about a policy" });
     const answer = page.getByRole("region", { name: "Policy answer" });
     const query =
@@ -291,7 +291,7 @@ if (process.env.CITEVAULT_TEST_LIVE) {
   test("correct a conflicting edition without retyping the question", async ({
     page,
   }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     const input = page.getByRole("textbox", { name: "Ask about a policy" });
     const picker = page.getByRole("combobox", { name: "Search scope" });
     const answer = page.getByRole("region", { name: "Policy answer" });
@@ -352,7 +352,7 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     page,
     isMobile,
   }) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     const input = page.getByRole("textbox", { name: "Ask about a policy" });
     const selector = page.getByRole("combobox", { name: "Search scope" });
     const lookup = async (q: string) => {
@@ -395,10 +395,10 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     context,
     isMobile,
   }) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const second = await context.newPage();
-    await second.goto("./");
+    await second.goto("./#workspace");
     await expect(second.getByText("Amounts verified")).toBeVisible();
     await second.getByLabel("Demo persona").selectOption("hr_security");
     await expect(second.getByText("Amounts verified")).toBeVisible();
@@ -418,7 +418,7 @@ test(
   "follow each cited edition from the viewer without transferring page coordinates",
   { tag: "@compat" },
   async ({ page, isMobile }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     if (isMobile) {
       await page.setViewportSize({ width: 320, height: 568 });
@@ -511,7 +511,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
       await route.fulfill({ response, body: altered });
     });
     const received = page.waitForResponse(snapshot);
-    await page.goto("./");
+    await page.goto("./#workspace");
     const compromised = await received;
     expect(await compromised.text()).toContain('"change":"-201"');
     const retry = page

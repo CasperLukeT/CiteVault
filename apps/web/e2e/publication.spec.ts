@@ -15,7 +15,7 @@ if (
   }) => {
     test.setTimeout(60000);
     await page.clock.install();
-    await page.goto("./");
+    await page.goto("./#workspace");
     const launch = page.getByRole("button", { name: "Try a purchase" });
     await launch.click();
     await page.getByLabel("Purchase price").fill("313.12");
@@ -23,7 +23,7 @@ if (
 
     // A second employee view has both a completed dated answer and an open picker.
     const reading = await page.context().newPage();
-    await reading.goto("./");
+    await reading.goto("./#workspace");
     const byDate = reading.getByRole("button", { name: "Search by date" });
     const picker = reading.getByRole("dialog", { name: "Search by date" });
     const entry = reading.getByLabel("Ask about a policy");

@@ -3,11 +3,14 @@ html:has(.trace-modal[open]) {
 }
 .trace-modal {
   margin: auto;
-  border-radius: 12px;
+  border-radius: 3px;
   width: min(1100px, 94vw);
   max-width: 100vw;
   max-height: 94dvh;
-  background: var(--paper);
+  background:
+    linear-gradient(90deg, #14345b0e 1px, transparent 1px) center/20px 20px,
+    linear-gradient(#14345b0e 1px, transparent 1px) center/20px 20px,
+    #e6eef1;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-top: 68px;
@@ -34,7 +37,7 @@ html:has(.trace-modal[open]) {
   border-bottom: 1px solid var(--rule);
   justify-content: space-between;
   padding: 13px 26px 13px 32px;
-  background: #fffefa;
+  background: #1d4058;
 }
 .trace-heading > div {
   color: var(--deep);
@@ -59,8 +62,10 @@ html:has(.trace-modal[open]) {
   flex-wrap: wrap;
 }
 .trace-title h2 {
-  font: 520 31px/1.14 var(--serif);
-  letter-spacing: -0.03em;
+  font: 400 31px/1.14 var(--display);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #17364a;
   overflow-wrap: anywhere;
   flex: 1 0 min(450px, 100%);
 }
@@ -78,7 +83,7 @@ html:has(.trace-modal[open]) {
   padding: 6px 12px;
   color: #4b564f;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .trace-editions button[aria-pressed="true"] {
   background: var(--deep);
@@ -134,7 +139,7 @@ html:has(.trace-modal[open]) {
   max-height: clamp(240px, 40dvh, 450px);
   overflow: auto;
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 3px;
   background: white;
   margin: 14px 0;
   scroll-padding-top: 42px;
@@ -157,7 +162,7 @@ html:has(.trace-modal[open]) {
 }
 .trace-rows thead th {
   padding-block: 10px;
-  background: #f3f3ed;
+  background: #bfd7e2;
   color: #50574e;
   font-size: 12px;
   font-weight: 570;
@@ -237,11 +242,11 @@ html:has(.trace-modal[open]) {
   padding: 8px 0 0;
 }
 .trace-rows tbody tr:hover {
-  background: #f8faf5;
+  background: #edf4f9;
 }
 .trace-rows tbody tr.trace-active {
-  background: #edf5ee;
-  box-shadow: inset 3px 0 var(--accent);
+  background: #ffedb4;
+  box-shadow: inset 4px 0 #b45122;
 }
 .final-rank {
   gap: 5px;
@@ -264,19 +269,20 @@ html:has(.trace-modal[open]) {
 .trace-method,
 .hit-rule small,
 .trace-note {
-  color: #5f665e;
+  color: #495661;
   font-size: 12px;
   line-height: 1.65;
 }
 .trace-card {
   scroll-margin-top: 10px;
-  border-radius: 10px;
+  border-radius: 3px;
 }
 .hit-card {
   padding: 20px 23px;
-  border: 1px solid #dadfd3;
-  background: #fff;
-  border-radius: 10px;
+  border: 1px solid #c8b996;
+  box-shadow: 0 2px 6px #38231420;
+  background: var(--card);
+  border-radius: 3px;
   overflow-wrap: anywhere;
 }
 .hit-head {
@@ -292,7 +298,7 @@ html:has(.trace-modal[open]) {
   gap: 4px;
 }
 .hit-card h3 {
-  font: 550 26px/1.12 var(--serif);
+  font: 710 25px/1.15 var(--sans);
   letter-spacing: -0.03em;
   margin: 19px 0 4px;
 }
@@ -559,4 +565,90 @@ html:has(.trace-modal[open]) {
   .trace-rows button strong {
     font-size: 11px;
   }
+}
+
+.trace-modal {
+  --rule: #b4c6cf;
+  --muted: #494f58;
+  --ink: #172e3e;
+  --deep: #13374d;
+  --accent: #125368;
+  box-shadow: var(--shadow);
+}
+.trace-heading > div,
+.trace-heading > div span,
+.trace-heading .icon {
+  color: #fff4da;
+}
+.trace-heading > div {
+  font-weight: 700;
+}
+.trace-heading .icon:hover:not(:disabled) {
+  background: #ffffff33;
+}
+.trace-modal .trace-editions button,
+.trace-modal .trace-pills button {
+  border: 1px solid #91a6b0;
+  background: #f9fbfc;
+  color: #163448;
+}
+.trace-modal .trace-editions button[aria-pressed="true"],
+.trace-modal .trace-pills button[aria-pressed="true"] {
+  color: #fff4d6;
+  background: #214962;
+  border-color: #193e56;
+}
+.trace-steps {
+  border-block: 1.5px dashed #708e9e;
+}
+.trace-steps strong {
+  font-family: var(--mono);
+  letter-spacing: -0.05em;
+  font-weight: 650;
+}
+.trace-steps li {
+  font-weight: 550;
+  color: #334e61;
+}
+.trace-rows thead th {
+  color: #1d3443;
+  font-weight: 660;
+}
+.trace-rows tbody tr:nth-child(even):not(.trace-active):not(:hover) {
+  background: #f8faf9;
+}
+.hit-card {
+  position: relative;
+}
+.hit-card:before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 5%;
+  height: 14px;
+  width: 50px;
+  transform: rotate(5deg);
+  background: #dcb84f90;
+}
+.hit-head span:first-child {
+  color: #134e41;
+  font: 640 12px var(--mono);
+  text-transform: uppercase;
+}
+.hit-open {
+  font-weight: 640;
+  color: #204485;
+}
+.trace-empty {
+  background: var(--graph);
+  border-inline-start: 4px solid #547690;
+}
+.trace-rows button:focus-visible {
+  outline-offset: 0;
+}
+.trace-modal :focus-visible {
+  outline-color: #97521e;
+}
+.trace-heading .icon:focus-visible {
+  outline-color: #fff4d6;
 }

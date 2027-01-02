@@ -1,19 +1,22 @@
 # CiteVault
 
-**Which limit applies to this receipt?** CiteVault helps employees and reviewers check the policy in force on the purchase date. Open either amount to see the exact PDF row.
+**Which limit applies to this receipt?** CiteVault helps employees and reviewers check the policy in force on the purchase date. Change the date on the receipt and follow the result to the exact row in the PDF.
 
 At fictional Northstar Labs, the monthly remote-work limit fell from **$500 to $300 (−40%)** on January 1, 2026. With no prior spending, a **$420** purchase leaves $80 to spare on December 31. One day later, it exceeds the new cap by **$120**.
 
-**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Watch the 40-second tour](https://casperluket.github.io/CiteVault/watch/) · [Results](https://casperluket.github.io/CiteVault/#results)
+**[Open the interactive demo](https://casperluket.github.io/CiteVault/)** · [Open the workspace](https://casperluket.github.io/CiteVault/#workspace) · [Watch the 40-second tour](https://casperluket.github.io/CiteVault/watch/) · [Results](https://casperluket.github.io/CiteVault/#results)
 
-[![CiteVault compares the two monthly limits and highlights the current value in its source table.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
+[![A $420 receipt clipped to a policy file, stamped $120 over the January limit.](docs/preview.png)](https://casperluket.github.io/CiteVault/)
 
 ## Check the evidence
 
-1. Select **$500** and **$300**. Check the highlighted rows on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
-2. Select **Try a purchase** and switch between the two dates. Open **Why this date?** to see the rule above the table. Then choose **When should I file?** and follow the link to the 30 or 45 calendar days in the PDF. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) counts from the next day. Finance confirms the cutoff and eligibility.
-3. Close the estimate and select **Remove v1 evidence**. Only the current limit remains. The change and the calculator disappear.
-4. Choose **Restricted case** as Employee, then select **Try as HR & Security**. The same question now has a source.
+1. Switch the receipt between **Dec 31, 2025** and **Jan 1, 2026**. Choose **Check the original policy**, then **Open PDF** to see how the date selects the monthly cap.
+2. Close the PDF and select **Compare both policies**. In the [workspace](https://casperluket.github.io/CiteVault/#workspace), select **$500** and **$300**. Check the highlighted rows on page 2 of [v1](data/seed/docs/remote-work-v1.pdf) and [v2](data/seed/docs/remote-work-v2.pdf).
+3. Select **Try a purchase** and switch between the two dates. Open **Why this date?** to see the rule above the table. Then choose **When should I file?** and follow the link to the 30 or 45 calendar days in the PDF. The [estimate](docs/architecture.md#013--use-the-purchase-date-only-when-the-policy-says-to) counts from the next day. Finance confirms the cutoff and eligibility.
+4. Close the estimate and select **Remove v1 evidence**. Only the current limit remains. The change and the calculator disappear.
+5. Choose **Restricted case** as Employee, then select **Try as HR & Security**. The same question now has a source.
+
+[![The workspace compares both monthly limits and highlights the source row in the January edition.](docs/workspace.png)](https://casperluket.github.io/CiteVault/#workspace)
 
 Open **Answer checks** to compare Gemini’s cited text with the independent calculation. **Retrieval X-Ray** shows how each passage ranked. In version 2 the date rule moved from tenth place to second after reranking. The allowance row ranked first at both stages.
 
@@ -117,7 +120,7 @@ cd CiteVault
 make up
 ```
 
-Open the [local workspace](http://127.0.0.1:3000/). Ask “How much is the ergonomic equipment limit?” Change the edition above the input to check the previous amount. Choose **HR & Security** to [publish a new policy](docs/imports.md) and see what changes for a manager.
+Open the [local workspace](http://127.0.0.1:3000/#workspace). Ask “How much is the ergonomic equipment limit?” Change the edition above the input to check the previous amount. Choose **HR & Security** to [publish a new policy](docs/imports.md) and see what changes for a manager.
 
 To test [how CiteVault handles an edition mismatch](docs/architecture.md#014--check-which-edition-the-question-requires), select **All current policies** and ask “What was the previous monthly remote-work allowance?” When prompted to choose an earlier edition, click **Reuse question**, select **Remote Work Policy · v1** and submit again to see the $500 row.
 
@@ -135,7 +138,7 @@ Run `make verify-local` to [check access, both PDF files and the missing-source 
 
 For the commands below, add Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24.24 and pnpm 11.25. Stop the packaged workspace first. Run `make demo` for the [static replay](http://127.0.0.1:4173/). Press Ctrl+C to stop the preview.
 
-For development against PostgreSQL, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open the [workspace](http://127.0.0.1:3000/) or the [API docs](http://127.0.0.1:8000/docs). Run `make worker` in another terminal for imports. [Private developer mode](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request to an external model.
+For development against PostgreSQL, run `make setup db seed`, then `make api` and `make web` in separate terminals. Open the [workspace](http://127.0.0.1:3000/#workspace) or the [API docs](http://127.0.0.1:8000/docs). Run `make worker` in another terminal for imports. [Private developer mode](data/fixtures/README.md#private-developer-mode) requires an explicit server setting and permission for each request to an external model.
 
 Try “What was my monthly remote-work allowance on December 31, 2025?” in the local workspace. Choose **By date**, confirm **HR-104** and the day, then review and submit the question. The [edition check](docs/architecture.md#014--check-which-edition-the-question-requires) blocks a stale or inaccessible version before returning any passages.
 

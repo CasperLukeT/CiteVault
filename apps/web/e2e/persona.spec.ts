@@ -13,7 +13,7 @@ if (local) {
         if (path.startsWith("/api/v1/")) calls.push(path);
       }
     });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     expect(calls).toEqual(["/api/v1/demo/session", "/api/v1/query/stream"]);
     await page.getByLabel("Demo persona").selectOption("manager");
@@ -31,7 +31,7 @@ test(
   "keep the sealed-case question when switching demo views from its answer",
   { tag: "@compat" },
   async ({ page, isMobile }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("button", { name: "Restricted case" }).click();
@@ -71,7 +71,7 @@ test("discard a delayed HR response after a switch to Employee", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("button", { name: "Restricted case" }).click();
@@ -127,7 +127,7 @@ test("read both persona and results links on the first screen", async ({
   page,
   isMobile,
 }, testInfo) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await page.getByLabel("Demo persona").selectOption("hr_security");
   await expect(page.getByText("Amounts verified")).toBeVisible();
@@ -163,7 +163,7 @@ if (local) {
   test("interrupted SSE never displays an unverified answer and can retry", async ({
     page,
   }) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await page.route("**/api/v1/query/stream", async (route) => {
       const response = await route.fetch();
@@ -205,7 +205,7 @@ if (local) {
         json: { detail: "Daily allowance exhausted." },
       });
     });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await page
       .getByLabel("Ask about a policy")

@@ -101,7 +101,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
         )
         .toBe("succeeded");
     }
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const scope = page.getByLabel("Search scope");
     const input = page.getByLabel("Ask about a policy");
@@ -266,7 +266,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
       await route.fulfill({ response });
     });
     await page.clock.install();
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const scope = page.getByLabel("Search scope");
     await expect(scope).not.toContainText(title);
@@ -322,7 +322,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
       if (request.headers()["x-citevault-external-processing"])
         provider.push(request.url());
     });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const persona = page.getByLabel("Demo persona");
     await persona.selectOption("hr_security");
@@ -422,7 +422,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     const code = "HR-" + randomInt(100000, 1000000);
     const title = "Travel guide " + code;
     await page.clock.setFixedTime(new Date("2026-04-22T23:45:00Z"));
-    await page.goto("./");
+    await page.goto("./#workspace");
     await page.getByLabel("Demo persona").selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const dialog = await open(page, isMobile);
@@ -477,7 +477,7 @@ if (process.env.CITEVAULT_TEST_IMPORTS === "1") {
     test.setTimeout(80000);
     const code = "FI-" + randomInt(100000, 1000000);
     const title = "Benefits " + code;
-    await page.goto("./");
+    await page.goto("./#workspace");
     await page.getByLabel("Demo persona").selectOption("hr_security");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const dialog = await open(page, isMobile);

@@ -26,7 +26,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
         if (url.pathname.includes("/watch/")) tourRequests.push(url.pathname);
       });
 
-      await page.goto("./");
+      await page.goto("./#workspace");
       await expect(page.getByText("Amounts verified")).toBeVisible();
       await page
         .getByRole("button", { name: "Show citation 2 for version 2" })

@@ -36,7 +36,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { zPersona, zDepartment } from "@/lib/generated/zod.gen";
 import { focusTrigger } from "@/lib/dialog";
-import { openReport, useReportPosition } from "@/lib/report-navigation";
+import {
+  openReport,
+  useCover,
+  useReportPosition,
+  visitReport,
+} from "@/lib/report-navigation";
 import { activity, importsKey, pendingImport, type Job } from "@/lib/imports";
 import {
   ask,
@@ -62,6 +67,8 @@ import { SearchForm } from "./search-form";
 import { relatedExtract } from "@/lib/policy-rules";
 import { newerPolicy } from "@/lib/search-scope";
 import { Brand } from "./brand";
+import { FileSketch } from "./file-sketch";
+import { CoverHeader, ExpenseFile } from "./expense-file";
 import { QuickFind } from "./quick-find";
 import { usePanels } from "./panels";
 import type { Destination } from "@/lib/quick-find";
@@ -228,6 +235,8 @@ function Navigation({
 
 export function Workspace() {
   const report = useReportPosition();
+  const cover = useCover();
+  const [earlier, setEarlier] = useState(false);
   const resultsHref = report?.href ?? "#results";
   const [persona, setPersona] = useState<Persona>("employee");
   const [choice, setChoice] = useState("compare");
@@ -235,8 +244,11 @@ export function Workspace() {
   const [finding, setFinding] = useState(false);
   const [keys, setKeys] = useState("Ctrl K");
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [cover]);
+  useEffect(() => {
     if (/Macintosh|iPad|iPhone/.test(navigator.userAgent)) setKeys("⌘ K");
-    if (!menu || report?.visible) return;
+    if (cover || !menu || report?.visible) return;
     function shortcut(event: KeyboardEvent) {
       if (
         event.defaultPrevented ||
@@ -253,92 +265,98 @@ export function Workspace() {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [menu, report?.visible]);
+  }, [cover, menu, report?.visible]);
   useEffect(() => {
     if (report?.visible || !menu) setFinding(false);
   }, [menu, report?.visible]);
   return (
     <>
-      <header className="masthead">
-        <button
-          className="icon menu-button"
-          aria-label="Open menu"
-          disabled={!menu}
-          aria-haspopup="dialog"
-          onClick={focusTrigger(() => menu?.showModal())}
-        >
-          <Menu size={21} />
-        </button>
-        <Brand />
-        <span className="mast-label">Policy workspace</span>
-        <div className="mast-actions">
-          <button
-            className="quick-launch"
-            title={"Quick find (" + keys + ")"}
-            aria-keyshortcuts="Control+k Meta+k"
-            aria-haspopup="dialog"
-            disabled={!menu}
-            onClick={focusTrigger(() => setFinding(true))}
-          >
-            <Search size={16} /> <span>Quick find</span> <kbd>{keys}</kbd>
-          </button>
-          <a
-            className="results-link"
-            href={resultsHref}
-            onClick={(event) => {
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.altKey ||
-                event.shiftKey ||
-                event.button !== 0
-              )
-                return;
-              event.preventDefault();
-              event.currentTarget.focus({ preventScroll: true });
-              openReport(resultsHref);
-            }}
-          >
-            <ChartNoAxesCombined size={16} /> <span>Results</span>
-          </a>
-          <span className="account-label">Demo persona</span>
-          <label className="role-picker">
-            <UserRound size={16} />
-            <span>{people[persona]}</span>
-            <ChevronDown size={14} />
-            <select
-              aria-label="Demo persona"
-              value={persona}
-              onChange={(event) =>
-                setPersona(zPersona.parse(event.target.value))
-              }
+      <div className={cover ? "case-cover" : "desk"}>
+        {cover ? (
+          <CoverHeader resultsHref={resultsHref} />
+        ) : (
+          <header className="masthead">
+            <button
+              className="icon menu-button"
+              aria-label="Open menu"
+              disabled={!menu}
+              aria-haspopup="dialog"
+              onClick={focusTrigger(() => menu?.showModal())}
             >
-              {zPersona.options.map((role) => (
-                <option key={role} value={role}>
-                  {people[role]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </header>
-      {report && <Report position={report} />}
-      <Session
-        key={persona}
-        persona={persona}
-        selected={choice}
-        onSelect={setChoice}
-        changeRole={setPersona}
-        finding={finding && !report?.visible}
-        setFinding={setFinding}
-        menu={menu}
-        setMenu={setMenu}
-      />
+              <Menu size={21} />
+            </button>
+            <a
+              href="#receipt"
+              aria-label="CiteVault receipt"
+              className="home-link"
+            >
+              <Brand />
+            </a>
+            <span className="mast-label">Policy workspace</span>
+            <div className="mast-actions">
+              <button
+                className="quick-launch"
+                title={"Quick find (" + keys + ")"}
+                aria-keyshortcuts="Control+k Meta+k"
+                aria-haspopup="dialog"
+                disabled={!menu}
+                onClick={focusTrigger(() => setFinding(true))}
+              >
+                <Search size={16} /> <span>Quick find</span> <kbd>{keys}</kbd>
+              </button>
+              <a
+                className="results-link"
+                href={resultsHref}
+                onClick={visitReport}
+              >
+                <ChartNoAxesCombined size={16} /> <span>Results</span>
+              </a>
+              <span className="account-label">Demo persona</span>
+              <label className="role-picker">
+                <UserRound size={16} />
+                <span>{people[persona]}</span>
+                <ChevronDown size={14} />
+                <select
+                  aria-label="Demo persona"
+                  value={persona}
+                  onChange={(event) =>
+                    setPersona(zPersona.parse(event.target.value))
+                  }
+                >
+                  {zPersona.options.map((role) => (
+                    <option key={role} value={role}>
+                      {people[role]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </header>
+        )}
+        <Session
+          key={persona}
+          cover={cover}
+          earlier={earlier}
+          setEarlier={setEarlier}
+          persona={persona}
+          selected={choice}
+          onSelect={setChoice}
+          changeRole={setPersona}
+          finding={finding && !report?.visible}
+          setFinding={setFinding}
+          menu={menu}
+          setMenu={setMenu}
+        />
+      </div>
+      {report && <Report position={report} fromReceipt={cover} />}
     </>
   );
 }
 
 interface SessionProps {
+  cover: boolean;
+  earlier: boolean;
+  setEarlier: (earlier: boolean) => void;
   persona: Persona;
   selected: string;
   onSelect: (slug: string) => void;
@@ -448,6 +466,7 @@ function Library(props: SessionProps) {
     );
   return (
     <Workbench
+      key={props.cover ? "receipt" : "workspace"}
       {...props}
       library={library.data}
       refresh={() => refresh({ cancelRefetch: false })}
@@ -512,6 +531,9 @@ function Waiting({ progress }: { progress: Progress | undefined }) {
 }
 
 function Workbench({
+  cover,
+  earlier,
+  setEarlier,
   selected,
   onSelect,
   changeRole,
@@ -527,7 +549,9 @@ function Workbench({
   refresh: () => Promise<unknown>;
   imports: ImportActivity | undefined;
 }) {
-  const [active, setActive] = useState<Scenario>(() => findScenario(selected));
+  const [active, setActive] = useState<Scenario>(() =>
+    findScenario(cover ? "compare" : selected),
+  );
   const [selection, setSelection] = useState<{
     source: Selection;
     catalog: string;
@@ -589,7 +613,9 @@ function Workbench({
     ...(active.external ? { gcTime: 0 } : {}),
   });
   const primary = answer.data?.result.evidence.at(
-    answer.data.review?.table_lookup ? 0 : -1,
+    answer.data.review?.table_lookup || (active.slug === "compare" && earlier)
+      ? 0
+      : -1,
   );
   const related = answer.data && relatedExtract(answer.data);
   const gate = answer.data?.review?.gate;
@@ -686,6 +712,26 @@ function Workbench({
       },
     });
   }
+  if (cover) {
+    if (answer.isError)
+      return (
+        <Failure error={answer.error} retry={() => void answer.refetch()} />
+      );
+    if (!answer.data)
+      return (
+        <div className="loading" role="status">
+          Checking the two policy editions…
+        </div>
+      );
+    return (
+      <ExpenseFile
+        rules={allowances}
+        earlier={earlier}
+        setEarlier={setEarlier}
+        onCompare={() => onSelect("compare")}
+      />
+    );
+  }
   const nav = (
     <Navigation
       library={library}
@@ -721,8 +767,30 @@ function Workbench({
     />
   );
 
+  const fileNumber =
+    scenarios.findIndex((item) => item.slug === active.slug) + 1;
+  const FileIcon = symbols[active.slug] ?? FileText;
+  const source = focused?.doc;
   return (
-    <main className="workbench" style={panels?.style}>
+    <main
+      className="workbench"
+      style={panels?.style}
+      data-file={active.slug}
+      data-edition={source?.status}
+    >
+      <div className="file-tab index-tab" aria-hidden="true">
+        <BookOpen size={15} /> Index
+      </div>
+      <div className="file-tab answer-tab" key={active.slug} aria-hidden="true">
+        <FileIcon size={15} />{" "}
+        {fileNumber
+          ? String(fileNumber).padStart(2, "0") + " / " + active.label
+          : "Custom search"}
+      </div>
+      <div className="file-tab original-tab" aria-hidden="true">
+        <FileText size={14} />{" "}
+        {source ? source.code + " / v" + source.version : "Source"}
+      </div>
       {finding && (
         <QuickFind
           library={library}
@@ -853,6 +921,7 @@ function Workbench({
                 allowances && (
                   <PurchaseCheck
                     rules={allowances}
+                    earlier={earlier}
                     library={library}
                     catalog={catalog}
                   />
@@ -931,6 +1000,7 @@ function Workbench({
             </div>
           )}
         </div>
+        {answer.data && <FileSketch file={active.slug} />}
         {!replay && (
           <SearchForm
             family={active.request.scope?.family ?? focused?.doc.family}

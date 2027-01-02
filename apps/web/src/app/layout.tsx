@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/jetbrains-mono";
-import "@fontsource-variable/newsreader";
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/kalam/latin-700.css";
 import "./globals.css";
+import "./desk.css";
 
 export const metadata: Metadata = {
   title: "CiteVault · Policy evidence",

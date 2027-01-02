@@ -32,7 +32,7 @@
   align-items: center;
 }
 .follow-header h2 {
-  font: 510 clamp(36px, 3.8vw, 52px)/1.02 var(--serif);
+  font: 510 clamp(36px, 3.8vw, 52px)/1.02 var(--sans);
   letter-spacing: -0.04em;
   margin: 16px 0 9px;
   text-wrap: balance;
@@ -283,7 +283,7 @@
   font-weight: 620;
 }
 .follow-spread h3 {
-  font: 520 clamp(24px, 2.25vw, 32px)/1.14 var(--serif);
+  font: 520 clamp(24px, 2.25vw, 32px)/1.14 var(--sans);
   letter-spacing: -0.026em;
   text-wrap: pretty;
 }

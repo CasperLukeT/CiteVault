@@ -21,7 +21,7 @@ test(
   "inspect the independent calculation, follow the first quote and remove the earlier edition",
   { tag: "@compat" },
   async ({ page, isMobile }, testInfo) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await page.getByRole("button", { name: "Answer checks" }).click();
     const dialog = page.getByRole("dialog", { name: "Answer checks" });
     await expect(
@@ -114,7 +114,7 @@ test(
   "compare low scoring deadlines, see the local decision, then remove the older source",
   { tag: "@compat" },
   async ({ page, isMobile }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     await page
@@ -177,7 +177,7 @@ if (local) {
   test("quote the frequency with its own link, then withhold an unsupported annual total", async ({
     page,
   }) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     const input = page.getByLabel("Ask about a policy");
     const result = page.getByRole("region", { name: "Policy answer" });
     await input.fill("Moving home allowance per event?");
@@ -194,7 +194,7 @@ if (local) {
     page.on("request", (r) => {
       if (r.url().includes("query/stream")) urls.push(r.url());
     });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await expect(page.getByText(/Send this question/)).toHaveCount(0);
     await page

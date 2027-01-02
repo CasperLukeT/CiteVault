@@ -6,7 +6,7 @@ test(
   { tag: "@compat" },
   async ({ page, isMobile }, info) => {
     if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const quick = page.getByRole("dialog", { name: "Quick find" });
     await page.getByRole("button", { name: /^Quick find/ }).click();
@@ -108,7 +108,7 @@ if (process.env.CITEVAULT_TEST_LIVE) {
     isMobile,
   }, info) => {
     if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto("./");
+    await page.goto("./#workspace");
     const question = page.getByRole("textbox", { name: "Ask about a policy" });
     const answer = page.getByRole("region", { name: "Policy answer" });
     const scope = page.getByLabel("Search scope");

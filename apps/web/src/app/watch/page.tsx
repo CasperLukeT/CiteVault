@@ -17,12 +17,14 @@ export default function Watch() {
   return (
     <>
       <header className="masthead watch-header">
-        <Brand />
+        <a className="home-link" aria-label="CiteVault receipt" href={home}>
+          <Brand />
+        </a>
         <span className="mast-label">Product tour</span>
         <a className="watch-study" href={home + "#results"}>
           <ChartNoAxesCombined size={17} /> Results
         </a>
-        <a className="try-demo" href={home}>
+        <a className="try-demo" href={home + "#workspace"}>
           Try the demo <ArrowUpRight size={17} />
         </a>
       </header>

@@ -5,7 +5,7 @@ test("quick find has a name when the tablet header shows only an icon", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   const launch = page.getByRole("button", { name: "Quick find", exact: true });
   for (const width of [760, 761, 768, 900, 901]) {
@@ -27,7 +27,7 @@ test(
   "find the cited PDF with the keyboard and preserve the original question",
   { tag: "@compat" },
   async ({ page, isMobile }, info) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     const open = page.getByRole("button", { name: /^Quick find/ });
     await open.focus();
@@ -87,7 +87,7 @@ test(
 test("rebuild shortcuts for each role and jump to the answer study", async ({
   page,
 }, info) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   const open = page.getByRole("button", { name: /^Quick find/ });
   const dialog = page.getByRole("dialog", { name: "Quick find" });

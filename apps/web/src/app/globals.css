@@ -1,15 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #1b2421;
-  --muted: #656962;
-  --soft: #777a72;
-  --paper: #faf9f5;
-  --rule: #e5e3db;
-  --accent: #196448;
-  --deep: #124e3b;
-  --wash: #e5f0e9;
-  --serif: "Newsreader Variable", Georgia, serif;
+  --ink: #27231d;
+  --desk:
+    radial-gradient(ellipse at 38% 10%, #29544b79, transparent 71%),
+    linear-gradient(90deg, #ffffff06 1px, transparent 1px) center/41px 41px,
+    linear-gradient(#ffffff06 1px, transparent 1px) center/41px 41px, #112f2d;
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --display: "Anton", Impact, "Arial Narrow", var(--sans);
+  --hand: "Kalam", "Segoe Print", cursive;
+  --blue: #20459a;
+  --sheet: linear-gradient(117deg, #fffefa, #fffaeb);
+  --manila: linear-gradient(120deg, #fae3b2, #ebc481);
+  --shadow: 0 1px 3px #37190328, 0 16px 42px #12151636;
+  --muted: #655b4a;
+  --soft: #716754;
+  --paper: #fcf7e9;
+  --rule: #d8cab0;
+  --accent: #0f5a50;
+  --deep: #11463e;
+  --wash: #e1eee3;
   --mono: "JetBrains Mono Variable", monospace;
   --top: 72px;
   color: var(--ink);
@@ -86,16 +97,14 @@ svg {
   border-bottom: 1px solid var(--rule);
 }
 .brand {
-  gap: 10px;
-  color: var(--deep);
+  gap: 9px;
+  color: #fff3d4;
+  font: 800 29px/1 var(--sans);
+  letter-spacing: -0.06em;
 }
-.brand span {
-  font-family: var(--serif);
-  font-size: 30px;
-  font-weight: 650;
-  letter-spacing: -1.55px;
-  line-height: 1;
-  padding-top: 7px;
+.brand svg {
+  width: auto;
+  height: 34px;
 }
 .mast-label {
   border-left: 1px solid #d5d8ce;
@@ -443,7 +452,7 @@ svg {
   background: #679884;
 }
 h1 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(33px, 2.8vw, 52px);
   font-weight: 505;
   letter-spacing: -0.037em;
@@ -841,7 +850,7 @@ h1 {
 }
 .markdown-paper h2,
 .markdown-paper h3 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   letter-spacing: -0.02em;
   font-weight: 550;
   line-height: 1.2;
@@ -1314,7 +1323,7 @@ h1 {
   font-size: 14px;
 }
 .empty h2 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 24px;
   color: var(--ink);
   font-weight: 530;

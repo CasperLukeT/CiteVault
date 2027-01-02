@@ -19,7 +19,7 @@ test("check the answer, expanded source and partial state with axe", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   if (!isMobile) await expect(page.getByTestId("highlight")).toBeVisible();

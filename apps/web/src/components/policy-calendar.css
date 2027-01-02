@@ -8,8 +8,8 @@ dialog.policy-calendar {
   color: var(--ink);
   overflow: auto;
   overscroll-behavior: contain;
-  border-radius: 14px;
-  background: white;
+  border-radius: 5px;
+  background: var(--card);
   box-shadow: 0 24px 80px #10231d30;
 }
 .policy-calendar::backdrop {
@@ -41,8 +41,9 @@ dialog.policy-calendar {
   line-height: 1.55;
 }
 .calendar-body h2 {
-  font: 500 32px/1.08 var(--serif);
-  letter-spacing: -0.03em;
+  font: 400 32px/1.12 var(--display);
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 .calendar-body > p {
   margin-top: 5px;
@@ -67,7 +68,7 @@ dialog.policy-calendar {
 .calendar-fields input,
 .calendar-fields select {
   display: block;
-  background: white;
+  background: var(--card);
   width: 100%;
   min-width: 0;
   height: 44px;
@@ -76,7 +77,7 @@ dialog.policy-calendar {
     system-ui,
     sans-serif;
   border: 1px solid #c9cfc5;
-  border-radius: 7px;
+  border-radius: 3px;
   padding: 0 10px;
   margin-top: 6px;
   color: var(--ink);
@@ -109,7 +110,7 @@ dialog.policy-calendar {
   border: 1px solid var(--rule);
   font-weight: 500;
   min-height: 36px;
-  border-radius: 6px;
+  border-radius: 3px;
   padding: 5px 10px;
 }
 .calendar-switch button[aria-pressed="true"] {
@@ -121,12 +122,15 @@ dialog.policy-calendar {
 }
 .calendar-result {
   align-items: flex-start;
-  background: #edf4ef;
+  background: var(--graph);
+  box-shadow:
+    0 2px 6px #432b201c,
+    inset 0 3px #ae462b;
   color: var(--deep);
   padding: 18px;
   margin: 20px 0;
   gap: 14px;
-  border-radius: 9px;
+  border-radius: 2px;
   overflow-wrap: anywhere;
 }
 .calendar-seal {
@@ -134,11 +138,14 @@ dialog.policy-calendar {
   display: grid;
   place-items: center;
   font: 500 15px var(--mono);
-  background: white;
+  background: var(--card);
   padding: 8px;
   min-width: 40px;
-  border: 1px solid #bdd0c2;
-  border-radius: 7px;
+  border: 2px solid currentColor;
+  color: var(--rubber);
+  font-weight: 700;
+  transform: rotate(-4deg);
+  border-radius: 3px;
 }
 .calendar-result h3 {
   font-weight: 600;
@@ -176,10 +183,10 @@ dialog.policy-calendar {
   gap: 6px;
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--card);
   box-shadow:
-    0 10px 0 10px white,
-    0 -7px 7px white;
+    0 9px 0 8px #fbf7eb,
+    0 -6px 8px #fbf7eb;
 }
 .calendar-cancel {
   color: var(--muted);
@@ -262,7 +269,10 @@ dialog.policy-calendar {
 }
 .calendar-selected + .older-edition {
   color: var(--deep);
-  background: #edf4ef;
+  background: var(--graph);
+  box-shadow:
+    0 2px 6px #432b201c,
+    inset 0 3px #ae462b;
 }
 .quick-find:has(.policy-calendar[open]) > .quick-inner {
   visibility: hidden;
@@ -319,4 +329,57 @@ dialog.quick-find:has(.policy-calendar[open])::backdrop {
   .calendar-confirm {
     padding-inline: 11px;
   }
+}
+
+.calendar-inner > header {
+  background: #9d321f;
+  color: #fff4d9;
+  font-weight: 650;
+  position: relative;
+}
+.calendar-inner > header .icon {
+  color: inherit;
+}
+.calendar-inner > header .icon:hover {
+  background: #ffffff26;
+}
+.calendar-inner > header:after {
+  content: "";
+  height: 8px;
+  position: absolute;
+  inset: auto 0 -5px;
+  background: radial-gradient(
+      circle,
+      #4b221d 0 2px,
+      #e6a680 2px 3px,
+      transparent 3px
+    )
+    center/18px 8px;
+}
+.calendar-fields select,
+.calendar-fields input {
+  background: #fffef9;
+  border-color: #998165;
+  border-radius: 3px;
+}
+.calendar-switch button[aria-pressed="true"] {
+  color: #fff3d4;
+  background: #342e26;
+  border-color: #342e26;
+}
+.calendar-confirm {
+  background: var(--ink);
+  color: #fff0c8;
+}
+.calendar-body .calendar-result.empty {
+  box-shadow: inset 3px 0 #a03520;
+}
+.calendar-seal {
+  font-family: var(--mono);
+}
+.calendar-stale,
+.calendar-selected {
+  border-radius: 2px;
+  background: #ffe9ac;
+  color: #61410a;
 }

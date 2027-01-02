@@ -315,7 +315,7 @@ html:has(.report[open]) {
 .case-detail h3,
 .method-details h3,
 .study-notes h2 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(29px, 2.4vw, 41px);
   font-weight: 540;
   letter-spacing: -0.03em;

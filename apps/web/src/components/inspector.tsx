@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  FileText,
   Minus,
   Plus,
   RotateCw,
@@ -122,7 +121,51 @@ export function Inspector({
   if (!selection) {
     return (
       <section className="inspector empty">
-        <FileText size={32} strokeWidth={1.4} />
+        <svg
+          width="163"
+          height="133"
+          viewBox="0 0 165 136"
+          fill="none"
+          aria-hidden="true"
+        >
+          <ellipse
+            cx="76"
+            cy="122"
+            rx="60"
+            ry="5"
+            fill="#58492d"
+            opacity=".14"
+          />
+          <g
+            stroke="#24332e"
+            strokeWidth="2.25"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path
+              fill="#edb964"
+              d="M22 114 10 41q-1-5 5-6l27-5 15 9 54-5 10 68z"
+            />
+            <path fill="#c6dbe2" d="M25 25 86 8l33 82-67 18z" />
+            <path fill="#fffdf3" d="m43 100 1-83 70-2 2 85z" />
+            <path fill="#f3d09a" d="m22 114 7-56q1-5 6-5l91-7q5 0 4 5l-8 56z" />
+            <path d="m41 67 34-3m-35 11 19-1" />
+            <path d="m119 84 26 29" strokeWidth="15" />
+            <path d="m119 84 26 29" stroke="#ff7344" strokeWidth="10" />
+            <circle cx="103" cy="64" r="31" fill="#204645" />
+            <circle cx="103" cy="64" r="25" fill="#fdf9e8" />
+            <path
+              d="M97 57q1-8 10-6c8 2 7 11 0 13q-4 1-4 5m0 7v1"
+              stroke="#264686"
+              strokeWidth="4"
+            />
+            <path
+              d="m134 36 7-10m1 19 14-4M22 19l-7-6"
+              stroke="#cc4727"
+              strokeWidth="3"
+            />
+          </g>
+        </svg>
         <h2>No source selected</h2>
         <p>Choose a policy from the vault to inspect its pages.</p>
       </section>
@@ -146,6 +189,8 @@ export function Inspector({
     <section
       className={"inspector" + (expanded ? " expanded" : "")}
       aria-label="Source viewer"
+      data-edition={doc.status}
+      data-format={doc.source_type}
     >
       <header className="inspector-head">
         <button

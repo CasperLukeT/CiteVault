@@ -30,7 +30,7 @@
   text-wrap: pretty;
 }
 .scale-lead h2 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(34px, 3.2vw, 52px);
   letter-spacing: -0.037em;
   line-height: 1.06;

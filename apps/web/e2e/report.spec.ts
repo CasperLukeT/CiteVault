@@ -19,7 +19,7 @@ test(
   "open results, inspect a missed policy and return to the same citation",
   { tag: "@compat" },
   async ({ page, isMobile }, testInfo) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(page.getByText("Amounts verified")).toBeVisible();
     await page.getByLabel("Remove v1 evidence").check();
     await expect(page.getByText("Partial evidence")).toBeVisible();

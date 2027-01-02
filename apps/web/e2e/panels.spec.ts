@@ -4,7 +4,7 @@ test("keep both sources and the report reachable on the first screen", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const sizes = isMobile
@@ -46,7 +46,7 @@ test("resize a cited page with mouse and keyboard, zoom and rotate it", async ({
   page,
   isMobile,
 }, info) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   if (isMobile) {
     await page
       .getByRole("button", { name: "Show citation 1 for version 1" })

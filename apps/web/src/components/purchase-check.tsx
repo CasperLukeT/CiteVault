@@ -46,11 +46,21 @@ interface PurchaseProps {
   rules: Allowances;
   library: Recording;
   catalog: string;
+  earlier?: boolean;
 }
 
-export function PurchaseCheck({ rules, library, catalog }: PurchaseProps) {
+export function PurchaseCheck({
+  rules,
+  library,
+  catalog,
+  earlier,
+}: PurchaseProps) {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(() => example(rules));
+  const [value, setValue] = useState(() => {
+    const initial = example(rules);
+    if (earlier) initial.date = precedingDay(initial.date);
+    return initial;
+  });
   return (
     <>
       <button

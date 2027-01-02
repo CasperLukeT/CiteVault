@@ -13,7 +13,7 @@
   padding-right: clamp(16px, 2.4vw, 36px);
 }
 .trial-entry h3 {
-  font: 520 23px/1.1 var(--serif);
+  font: 520 23px/1.1 var(--sans);
   letter-spacing: -0.025em;
   margin: 0;
 }
@@ -124,7 +124,7 @@
 }
 .trial-result strong {
   color: var(--deep);
-  font: 520 clamp(25px, 2.1vw, 32px)/1.18 var(--serif);
+  font: 520 clamp(25px, 2.1vw, 32px)/1.18 var(--sans);
   letter-spacing: -0.03em;
 }
 .trial-proof {

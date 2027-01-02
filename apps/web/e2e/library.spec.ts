@@ -9,7 +9,7 @@ test("trace the increase in the nightly hotel cap", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await open(page, isMobile, "Hotel limit");
   await expect(page.getByText(/nightly limit rose by/)).toBeVisible();
   await expect(
@@ -32,7 +32,7 @@ test("read the incident matrix on a page stored with a 90 degree rotation", asyn
   page,
   isMobile,
 }, testInfo) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await open(page, isMobile, "IT response time");
   await expect(
     page
@@ -71,7 +71,7 @@ test("open a Markdown source and verify the exact paragraph", async ({
   page,
   isMobile,
 }, testInfo) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await open(page, isMobile, "Release window");
   await expect(page.getByText("Source linked")).toBeVisible();
   await page
@@ -95,7 +95,7 @@ test("render an untrusted attachment as inert text", async ({
     external.push(route.request().url());
     return route.abort();
   });
-  await page.goto("./");
+  await page.goto("./#workspace");
   await open(page, isMobile, "Supplier Intake Notes");
   const document = page.getByRole("region", { name: "Markdown source" });
   await expect(document).toContainText("https://example.invalid/fixture.png");
@@ -109,7 +109,7 @@ test("manager files disappear with a role change", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   const persona = page.getByLabel("Demo persona");
   await persona.selectOption("manager");
@@ -129,7 +129,7 @@ test("filter the vault using only departments visible to the selected persona", 
   page,
   isMobile,
 }) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   await expect(page.getByText("Amounts verified")).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   const nav = page.getByRole(isMobile ? "dialog" : "navigation", {

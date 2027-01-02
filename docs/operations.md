@@ -8,7 +8,7 @@ Run [`make up`](../README.md#run-locally) from a fresh clone. The Makefile uses 
 | --- | --- |
 | `docker compose -f compose.yaml -f compose.imports.yaml ps -a` | PostgreSQL, web, API and worker become healthy. The one-time setup service exits with code 0. In `make browse` mode there is no running worker. |
 | [`/api/v1/health`](http://127.0.0.1:3000/api/v1/health) | `{"status":"ok"}` after model loading, with a working policy reader. A 503 can signal a grant or row-security change. Investigate before using the workspace. |
-| [Workspace](http://127.0.0.1:3000/) | The comparison opens with two cited limits. A personal search stays on the machine. Switching to HR exposes Import in the two publication modes. |
+| [Workspace](http://127.0.0.1:3000/#workspace) | The comparison opens with two cited limits. A personal search stays on the machine. Switching to HR exposes Import in the two publication modes. |
 | `make verify-local` | The same HR file returns 404 for Employee. Both allowance PDFs match their recorded digests. Removing one source suppresses the calculation. This submits two sample queries and creates no documents. |
 | `docker compose run --rm --no-deps setup python -m citevault.traces` | With PostgreSQL running, inspect local counts from a short-lived container. Append `--id` and a trace ID for details. |
 

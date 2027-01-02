@@ -11,6 +11,12 @@ import {
   ArrowUpRight,
   ArrowUp,
   BookOpen,
+  Files,
+  Gauge,
+  Database,
+  ListChecks,
+  ChartColumn,
+  MessagesSquare,
   ChevronDown,
   Check,
   ChevronRight,
@@ -44,7 +50,16 @@ import { AnswerStudy, SampleAnswer } from "./answer-study";
 import { FollowUpStudy } from "./follow-up";
 import { ScaleStudy } from "./scale-study";
 import "./report.css";
+import "./research-files.css";
 
+const dividers = {
+  cases: Files,
+  methods: ChartColumn,
+  budget: Gauge,
+  answers: ListChecks,
+  transfer: MessagesSquare,
+  scale: Database,
+};
 const repo = "https://github.com/CasperLukeT/CiteVault";
 const code = repo + "/blob/main/data/eval";
 const featured = [
@@ -90,12 +105,25 @@ function StudyLead({
   }).format(new Date(summary.timings.utc));
   return (
     <section className="study-lead">
+      <span className="study-tag" aria-hidden="true">
+        Research · {summary.total} cases
+      </span>
+      <span className="binder" aria-hidden="true">
+        <i />
+        <i />
+      </span>
       <div>
         <p className="eyebrow">Search & answer study · {date}</p>
         <h1>
-          {improved > 0
-            ? "The extra evidence was in the same section."
-            : "How much evidence did search find?"}
+          {improved > 0 ? (
+            <>
+              Same search.
+              <br />
+              <em>{improved} more</em> complete cases.
+            </>
+          ) : (
+            "How much evidence did search find?"
+          )}
         </h1>
         <p>
           Keyword search found every required passage for{" "}
@@ -118,6 +146,7 @@ function StudyLead({
         </button>
       </div>
       <div className="study-chart">
+        <span className="tape" aria-hidden="true" />
         <h2>Questions with complete evidence</h2>
         <p>
           A case counts only when the context includes every required passage.
@@ -688,28 +717,35 @@ function Results({ study, position }: ReportProps & { study: Study }) {
       />
       <div className="study-zone" ref={panel}>
         <nav className="study-tabs" aria-label="Report sections">
-          {reportSections.map(([key, title]) => (
-            <button
-              key={key}
-              aria-label={title}
-              aria-pressed={section === key}
-              onClick={() => showPanel(key)}
-            >
-              <span>{title}</span>
-              <span className="short-tab" aria-hidden="true">
-                {
+          {reportSections.map(([key, title]) => {
+            const Icon = dividers[key];
+            return (
+              <button
+                key={key}
+                data-index={key}
+                aria-label={title}
+                aria-pressed={section === key}
+                onClick={() => showPanel(key)}
+              >
+                <span>
+                  <Icon size={16} aria-hidden="true" />
+                  {title}
+                </span>
+                <span className="short-tab" aria-hidden="true">
                   {
-                    cases: "Case",
-                    methods: "Methods",
-                    budget: "Budget",
-                    answers: "Answers",
-                    transfer: "New questions",
-                    scale: "Filters",
-                  }[key]
-                }
-              </span>
-            </button>
-          ))}
+                    {
+                      cases: "Case",
+                      methods: "Methods",
+                      budget: "Budget",
+                      answers: "Answers",
+                      transfer: "New questions",
+                      scale: "Filters",
+                    }[key]
+                  }
+                </span>
+              </button>
+            );
+          })}
         </nav>
         <div hidden={section !== "cases"}>
           {!requested && (
@@ -747,26 +783,30 @@ function Results({ study, position }: ReportProps & { study: Study }) {
           <AnswerStudy summary={summary} explore={explore} />
         </div>
         {section === "transfer" && (
-          <FollowUpStudy
-            position={position.followUp}
-            select={(target) => {
-              showSection("transfer", sample, { followUp: target });
-              visited.current = location.hash;
-            }}
-            open={(match) => {
-              setProof(match);
-              viewer.current?.showModal();
-            }}
-          />
+          <div>
+            <FollowUpStudy
+              position={position.followUp}
+              select={(target) => {
+                showSection("transfer", sample, { followUp: target });
+                visited.current = location.hash;
+              }}
+              open={(match) => {
+                setProof(match);
+                viewer.current?.showModal();
+              }}
+            />
+          </div>
         )}
         {section === "scale" && (
-          <ScaleStudy
-            position={position.scale}
-            select={(target) => {
-              showSection("scale", sample, { scale: target });
-              visited.current = location.hash;
-            }}
-          />
+          <div>
+            <ScaleStudy
+              position={position.scale}
+              select={(target) => {
+                showSection("scale", sample, { scale: target });
+                visited.current = location.hash;
+              }}
+            />
+          </div>
         )}
       </div>
       {section !== "transfer" && section !== "scale" && (
@@ -838,7 +878,10 @@ function StudyLoader({ position }: ReportProps) {
   return <Results study={resource.data} position={position} />;
 }
 
-export default function Report({ position }: ReportProps) {
+export default function Report({
+  position,
+  fromReceipt,
+}: ReportProps & { fromReceipt: boolean }) {
   const { visible } = position;
   const dialog = useRef<HTMLDialogElement>(null);
   const [client] = useState(() => new QueryClient());
@@ -851,6 +894,7 @@ export default function Report({ position }: ReportProps) {
   return (
     <dialog
       className="report"
+      data-section={position.section}
       aria-label="Evaluation results"
       ref={dialog}
       onCancel={(event) => {
@@ -863,7 +907,8 @@ export default function Report({ position }: ReportProps) {
         <Brand />
         <span className="mast-label">Evaluation results</span>
         <button className="back-workspace" onClick={closeReport}>
-          <ArrowLeft size={16} /> Back to workspace
+          <ArrowLeft size={16} />{" "}
+          {fromReceipt ? "Back to receipt" : "Back to workspace"}
         </button>
       </header>
       <QueryClientProvider client={client}>

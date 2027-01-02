@@ -279,7 +279,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
           await (await page.request.get("./demo/" + role + ".json")).json(),
         );
         expect(bundle.persona).toBe(role);
-        await page.goto("./");
+        await page.goto("./#workspace");
         await expect(page.getByText("Amounts verified")).toBeVisible();
         if (role !== "employee") {
           await page.getByLabel("Demo persona").selectOption(role);

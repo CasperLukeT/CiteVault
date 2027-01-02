@@ -5,7 +5,7 @@ test(
   "follow a ranked passage to the file, return and compare editions",
   { tag: "@compat" },
   async ({ page, isMobile }, testInfo) => {
-    await page.goto("./");
+    await page.goto("./#workspace");
     await page.getByRole("button", { name: "Retrieval X-Ray" }).click();
     const dialog = page.getByRole("dialog", { name: "Retrieval X-Ray" });
     const card = dialog.getByRole("region", { name: "Passage details" });
@@ -111,7 +111,7 @@ test("distinguish the reranker cut from final context", async ({
   page,
   isMobile,
 }, testInfo) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("button", { name: "Current limit" }).click();
   await expect(

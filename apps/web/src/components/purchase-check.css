@@ -10,7 +10,7 @@
 .try-purchase {
   color: var(--deep);
   background: #eaf3ed;
-  border-radius: 6px;
+  border-radius: 3px;
   min-height: 32px;
   padding: 5px 10px;
   margin-block: -6px;
@@ -24,19 +24,21 @@
 }
 .purchase-check {
   color: var(--ink);
-  background: #fffefa;
-  border-radius: 14px;
+  background: var(--folder-grain);
+  border-radius: 3px;
   margin: auto;
   width: min(94vw, 736px);
   max-height: 93dvh;
   overscroll-behavior: contain;
-  box-shadow: 0 20px 85px #0e201c33;
+  box-shadow: var(--shadow);
+  --muted: #564729;
+  --rule: #aa936a;
 }
 .purchase-top {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #fffefa;
+  background: var(--folder-grain);
   padding: 12px 19px 12px 28px;
   color: var(--deep);
   font-weight: 600;
@@ -62,8 +64,9 @@
   padding: 27px 30px 21px;
 }
 .purchase-body h2 {
-  font: 540 34px/1.1 var(--serif);
-  letter-spacing: -0.035em;
+  font: 400 34px/1.12 var(--display);
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 .purchase-body > p,
 .purchase-body > footer,
@@ -98,8 +101,8 @@
   margin-top: 6px;
   padding: 7px 10px;
   background: white;
-  border-radius: 6px;
-  border: 1px solid #c8d1c9;
+  border-radius: 3px;
+  border: 1px solid #a69266;
   font-size: 16px;
   font-weight: 480;
   font-variant-numeric: tabular-nums;
@@ -119,7 +122,7 @@
   min-height: 35px;
   padding: 5px;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .purchase-presets button[aria-pressed="true"] {
   color: white;
@@ -164,15 +167,17 @@
 }
 .purchase-receipt {
   padding: 21px 21px 10px;
-  background: #eff5ef;
-  border: 1px solid #d6e4d8;
-  border-radius: 10px;
+  background: var(--card);
+  border: 0;
+  border-radius: 0;
+  --muted: #564e42;
+  --rule: #b6a883;
   color: var(--deep);
   overflow-wrap: anywhere;
 }
 .receipt-edition {
   font: 500 12px/1.55 var(--mono);
-  color: #3e6255;
+  color: #554b3b;
 }
 .receipt-result {
   display: flex;
@@ -184,19 +189,19 @@
   margin: 12px 0;
 }
 .receipt-result strong {
-  font-size: 38px;
+  font: 400 36px/1.12 var(--display);
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
   letter-spacing: -0.045em;
   font-weight: 550;
 }
 .receipt-result.over {
-  color: #954312;
+  color: var(--rubber);
 }
 .receipt-bar {
   display: flex;
   height: 10px;
-  background: #d2e0d6;
+  background: #ede3cb;
   overflow: hidden;
   border-radius: 3px;
   margin: 0 0 18px;
@@ -414,5 +419,86 @@
   .receipt-bar,
   .receipt-proof {
     margin-block: 8px 0;
+  }
+}
+
+.purchase-check .purchase-top {
+  background: #ffedc5;
+  border-bottom: 1px dashed #9b7236;
+  color: #36291b;
+  font-weight: 690;
+}
+.purchase-fields label {
+  font-weight: 650;
+}
+.purchase-fields input {
+  font-family: var(--mono);
+  background: #fffaf0;
+  color: var(--ink);
+}
+.purchase-check .purchase-presets button {
+  border-color: #735627;
+  color: #382911;
+  font: 640 12.5px var(--mono);
+  background: #f9e1b4;
+}
+.purchase-check .purchase-presets button[aria-pressed="true"] {
+  color: #ffebbe;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.purchase-check .purchase-presets button:hover {
+  border-color: var(--blue);
+}
+.purchase-receipt {
+  --perforation: 10px;
+  mask:
+    conic-gradient(from 135deg at top, #000 90deg, transparent 0) 0 0 /
+      var(--perforation) 56% repeat-x,
+    conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) 0 100% /
+      var(--perforation) 56% repeat-x;
+}
+.purchase-grid {
+  filter: drop-shadow(1px 3px 4px #6d481e24);
+}
+.receipt-result strong {
+  letter-spacing: 0;
+  font-weight: 400;
+  background: linear-gradient(
+    transparent 62%,
+    #ffe8a6 62% 95%,
+    transparent 95%
+  );
+}
+.receipt-bar .outside {
+  background: repeating-linear-gradient(130deg, #bf4227 0 4px, #ef8967 4px 8px);
+}
+.purchase-receipt dd {
+  font-family: var(--mono);
+}
+.receipt-proof button {
+  color: var(--blue);
+}
+.purchase-check .filing-result {
+  border-radius: 2px;
+  background: var(--graph);
+  box-shadow: inset 4px 0 #344b88;
+  color: #3e382a;
+}
+.filing-result strong {
+  font: 700 19px/1.2 var(--hand);
+  color: var(--blue);
+}
+.purchase-check .filing-toggle,
+.purchase-check .filing-result button,
+.purchase-check .purchase-reset {
+  color: #1c3e64;
+}
+.purchase-check .purchase-reset {
+  font-weight: 640;
+}
+@media (max-width: 390px) {
+  .purchase-check .purchase-presets button {
+    font-size: 11.5px;
   }
 }

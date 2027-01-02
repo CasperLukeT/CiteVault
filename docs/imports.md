@@ -10,7 +10,7 @@ Use fictional documents on a trusted local machine. Anyone at the keyboard can c
 
 From the cloned repository, run [`make up`](../README.md#run-locally). This starts the service and a text worker. If you already run the API and frontend directly, start `make worker` in another terminal. Use `CITEVAULT_ALLOW_UPLOAD=true` in your local `.env` for that direct setup.
 
-1. Save the example below as `returns.md`. Open the [workspace](http://127.0.0.1:3000/), choose **HR & Security** and open **Import** in the policy vault.
+1. Save the example below as `returns.md`. Open the [workspace](http://127.0.0.1:3000/#workspace), choose **HR & Security** and open **Import** in the policy vault.
 2. Select the file. Set the title to **Equipment returns**, code to **IT-861**, department to **IT**, audience to **Managers and HR**, and effective date to March 1, 2026. Select **Submit for import**.
 3. When the job shows **Published**, open the file and confirm the Friday deadline. In the file on disk change Friday to Monday.
 4. Choose **New version** for Equipment returns. The audience is inherited. Select the edited file, set April 1, 2026 and submit. The earlier edition should read **Superseded**.

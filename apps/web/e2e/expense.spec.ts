@@ -9,7 +9,7 @@ test(
   async ({ page }, testInfo) => {
     const failures: string[] = [];
     page.on("pageerror", (e) => failures.push(e.message));
-    await page.goto("./");
+    await page.goto("./#workspace");
     const launch = page.getByRole("button", { name: "Try a purchase" });
     await expect(launch).toBeInViewport();
     await launch.focus();
@@ -79,7 +79,7 @@ test(
   { tag: "@compat" },
   async ({ page, isMobile }, info) => {
     if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await page.getByRole("button", { name: "Try a purchase" }).click();
     const check = page.getByRole("dialog", { name: "Remote-work allowance" });
     const calls: string[] = [];
@@ -132,7 +132,7 @@ test(
 test("keep balances separate by month and remove the result when an input is invalid", async ({
   page,
 }, testInfo) => {
-  await page.goto("./");
+  await page.goto("./#workspace");
   const launch = page.getByRole("button", { name: "Try a purchase" });
   await launch.click();
   const panel = page.getByRole("dialog", { name: "Remote-work allowance" });
@@ -212,7 +212,7 @@ if (!process.env.CITEVAULT_TEST_LIVE) {
       if (!includeDraft) comparison.review = null;
       await route.fulfill({ response, json: bundle });
     });
-    await page.goto("./");
+    await page.goto("./#workspace");
     await expect(
       page.getByText("The recorded answers failed their evidence checks."),
     ).toBeVisible();
