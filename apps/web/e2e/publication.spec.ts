@@ -93,11 +93,11 @@ if (
     await reading.keyboard.press("Escape");
     await expect(result).toContainText("Check the selected editions");
     await expect(result).not.toContainText("USD 300");
-    await expect(
-      reading.getByText("This edition no longer covers the selected day.", {
-        exact: false,
-      }),
-    ).toBeVisible();
+    const warning = reading.getByRole("status").filter({
+      hasText: "The selected version no longer covers that day.",
+    });
+    await expect(warning).toBeVisible();
+    await expect(warning).toContainText("Check the date again.");
     await entry.fill(original);
     await expect(
       reading.getByRole("button", { name: "Search", exact: true }),
